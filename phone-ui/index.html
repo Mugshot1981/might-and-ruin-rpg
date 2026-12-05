@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <title>Might &amp; Ruin — RPG-bordbasis</title>
+  <link rel="stylesheet" href="/board.css">
+  <script defer src="/board.js"></script>
+</head>
+<body>
+  <header>
+    <div><p class="eyebrow">MIGHT &amp; RUIN</p><h1>RPG-bordbasis</h1></div>
+    <span id="connection" class="connection">Verbinden…</span>
+  </header>
+  <main>
+    <section class="board-panel" aria-labelledby="board-title">
+      <div class="panel-title"><h2 id="board-title">Het fysieke bord</h2><span id="counts">Wacht op metingen</span></div>
+      <svg id="board" viewBox="-181 -190 362 380" role="group" aria-label="Bord met 37 tegels"></svg>
+      <div class="legend"><span><i class="known"></i>Herkend</span><span><i class="uncertain"></i>Meten / onzeker</span><span><i class="offline"></i>Geen actuele meting</span></div>
+      <p class="hint">Tik een tegel aan. De witte pijl volgt de facing van het speelstuk.</p>
+    </section>
+    <aside>
+      <section class="card" aria-labelledby="selection-title">
+        <p class="eyebrow">GESELECTEERDE TEGEL</p>
+        <h2 id="selection-title">T19</h2>
+        <p id="selection-detail">Wacht op bordgegevens.</p>
+        <button id="led-test" disabled>Test leds op T19</button>
+      </section>
+      <section class="card" aria-labelledby="status-title">
+        <h2 id="status-title">Bordstatus</h2>
+        <p id="calibration">Kalibratie wordt gelezen…</p>
+        <div id="zones" class="zones" aria-label="Status van de zeven zones"></div>
+        <button id="audio-test" class="secondary" disabled>Test geluid</button>
+      </section>
+      <p id="action-message" class="message" role="status" aria-live="polite"></p>
+    </aside>
+  </main>
+  <footer>Bordbasis 01 · Fysieke waarnemingen</footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "source_repository": "Mugshot1981/might-and-ruin",
+  "source_branch": "main",
+  "source_commit": "bbfde4713f38811cacac7ccd6df9275e56e1a64e",
+  "source_git_blobs": {
+    "battlehex_16mb.csv": "139b2d7b4f6b98607704634b0362189cde738ac3",
+    "include/bord.h": "bb951694d55c37c85451212b5365aeeaa4695468",
+    "include/hardware37.h": "4e4a2b666fc97e5b7c27756baad071002d13ad8e",
+    "include/leduitvoer37.h": "7c5e8b062188413e781dcad1cb488a2ee0c47a58",
+    "include/sensoren.h": "0c7477f6da1a90587d619a70c052477da21ced68",
+    "platformio.ini": "95fdd7730356fa4c87a5afc47d0b10e88d5b83aa",
+    "src/audio.cpp": "8f3318c0340dd1c7a99eadf4d264e5f2d604a08e",
+    "src/bord.cpp": "0a8aa613fb215831097d94aa16abaa9e04016674",
+    "src/herkenning.cpp": "d780177e04ded5b40b7624fe204602522138ae33",
+    "src/kalibratie.cpp": "6b12fb57863a8e90921cd13adb9f05164610f3e7",
+    "src/leduitvoer37.cpp": "c46c7009c5883c4b208af54940f24b62d3987277",
+    "src/sensoren.cpp": "924e05257f21005bf856d2170372a97dc7f78679",
+    "src/spelcontroller.cpp": "e8426f7cb853454a0c543c84a552545299aca501"
+  },
+  "copied_without_content_changes": [
+    "include/bord.h",
+    "src/bord.cpp",
+    "include/hardware37.h",
+    "include/sensoren.h",
+    "src/sensoren.cpp",
+    "include/leduitvoer37.h",
+    "src/leduitvoer37.cpp",
+    "battlehex_16mb.csv"
+  ],
+  "adapted": {
+    "platformio.ini": "Same ESP32 platform, board, partitions and FastLED pins/versions; RPG environment and embedded UI.",
+    "src/physical_core.cpp": "Distances, thresholds and settling constants from src/herkenning.cpp; no roster or game-state filtering.",
+    "src/calibration_store.cpp": "Read-only subset of the existing hexcal37 v3/v4 layout and validation; no game resets or NVS writes.",
+    "src/audio_test.cpp": "Original I2S pins and configuration; short low-volume generated test tone, no SD content."
+  },
+  "new": [
+    "src/board_service.cpp",
+    "src/phone_service.cpp",
+    "src/main.cpp",
+    "phone-ui/index.html",
+    "phone-ui/board.css",
+    "phone-ui/board.js"
+  ],
+  "scope": "Physical observations and hardware tests only. No RPG combat, player ownership, monster profiles or progression.",
+  "shared_code_maintenance": "Propagate reviewed hardware fixes consciously to both projects; record their source revisions.",
+  "tile_corrections": {
+    "source_file": "src/spelcontroller.cpp",
+    "source_function": "corrigeerTegelHerkenning",
+    "tiles": [
+      1,
+      3,
+      13,
+      16,
+      21,
+      30,
+      36
+    ],
+    "implementation": "src/tile_corrections.cpp",
+    "integration": "src/board_service.cpp::updateBoard, after leesTegelDelta and before settling/matching",
+    "adaptation": "Only Arduino byte changed to uint8_t and function moved to namespace rpg; calculations unchanged.",
+    "tile_2": "Existing src/sensoren.cpp correction retained without a second application.",
+    "storage": "No NVS or SD writes added."
+  }
+}
