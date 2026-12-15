@@ -1,0 +1,585 @@
+{
+  "project": "Might & Ruin RPG",
+  "stage": "Approved Loot01 source art",
+  "date": "2026-12-14",
+  "approved_art": true,
+  "generation": "built-in image_gen",
+  "export": "Mechanical resize to128x128 RGBA WebP, Lanczos,quality90/method6; no image repainting or compositing.",
+  "game_changes": false,
+  "items": [
+    {
+      "key": "torn-cloth",
+      "name": "Torn Cloth",
+      "rarity": "Junk",
+      "slot": "bag",
+      "damage": 0,
+      "armor": 0,
+      "ward": 0,
+      "proposed_sale_gold": 1,
+      "master": "assets/art-reference/raider-loot-01/torn-cloth-01.png",
+      "master_sha256": "b13dd8a9d9ee7e6b8513a8831eefb2a44ef76be957fdc3b8354881d66276c0af",
+      "master_bytes": 1435095,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        78,
+        145,
+        1173,
+        1154
+      ],
+      "icon": "/rpg/images/torn-cloth-01.webp",
+      "icon_sha256": "5b3d33527baca2b740d950c92e204febe1b9f8e7ccdce032db31c9ac266f3643",
+      "icon_bytes": 6690,
+      "prompt": "Use case: stylized-concept. Asset type: ONE standalone fantasy RPG inventory item icon, square canvas, actual transparent background. Subject: Torn Cloth, a single small folded scrap of dirty taupe linen, two overlapping folds of the same rag, large frayed torn edges and a small hole. Low-value Raider junk, mundane, humble and worn. Hand-painted stylized fantasy item art: bold readable silhouette, angular warm light planes, dark painted contours, restrained fabric brush texture. Muted beige/gray cloth, soft warm light from upper left. Complete object centered filling roughly80percent of square with generous clear margins. Designed to remain legible at48px. Only the cloth object; no person, hand, body, pedestal, floor, background, icon border, UI, text, letters, numbers, rarity-colored outline or glow. Preserve real alpha transparency.",
+      "reference_images": []
+    },
+    {
+      "key": "cracked-bone",
+      "name": "Cracked Bone",
+      "rarity": "Junk",
+      "slot": "bag",
+      "damage": 0,
+      "armor": 0,
+      "ward": 0,
+      "proposed_sale_gold": 1,
+      "master": "assets/art-reference/raider-loot-01/cracked-bone-01.png",
+      "master_sha256": "7a9292c2542aa07b1ddf64105f2c3f108b338fb87c3f76c04131f24e0dfd19b6",
+      "master_bytes": 1349773,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        47,
+        68,
+        1201,
+        1205
+      ],
+      "icon": "/rpg/images/cracked-bone-01.webp",
+      "icon_sha256": "82b9c6557d0652bc42884b3d67a97b9f314ff031ba37b3996fd6ffae5fe86d36",
+      "icon_bytes": 6634,
+      "prompt": "Use case: stylized-concept. Subject: Cracked Bone, a SINGLE old dry animal bone fragment with one naturally rounded knuckle end and a visibly broken opposite end, oblique diagonal, aged ivory/ochre surface, one broad dark split along shaft and small chipped edge. Mundane worthless Raider junk. Clean dry object, no blood or flesh, not human, no skull, not a weapon. Asset type: one square standalone Might & Ruin RPG inventory icon. Hand-painted stylized fantasy art matching warm worn linen and leather starter gear: bold angular light planes, dark painted contours, restrained brush texture, readable large silhouette at48px; soft upper-left warm light. Complete object centered at about80percent fill with clear transparent margins. Actual alpha transparency. Object only, no hands, character, wearer, body, floor, background, icon frame, UI, text, letters, numbers, rarity-colored outline or surrounding glow.",
+      "reference_images": []
+    },
+    {
+      "key": "broken-buckle",
+      "name": "Broken Buckle",
+      "rarity": "Junk",
+      "slot": "bag",
+      "damage": 0,
+      "armor": 0,
+      "ward": 0,
+      "proposed_sale_gold": 1,
+      "master": "assets/art-reference/raider-loot-01/broken-buckle-01.png",
+      "master_sha256": "09ed73f02aeddddc08d78e027814b7c062458550fca08ac610a52610d3aa7502",
+      "master_bytes": 1211831,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        68,
+        107,
+        1187,
+        1148
+      ],
+      "icon": "/rpg/images/broken-buckle-01.webp",
+      "icon_sha256": "14ccdd150d1e0b2a5f9fb60fa29b0f38552e8249c0923df5b9296bb95ce6be73",
+      "icon_bytes": 8044,
+      "prompt": "Use case: stylized-concept. Subject: Broken Buckle, a SINGLE old roughly rectangular bronze belt buckle with a clearly snapped missing lower corner and a bent broken tongue. Oxidized deep brown brass, worn gold highlights, one clean jagged fracture, empty hollow center. Show three-quarter view with chunky readable silhouette. Mundane broken Raider junk, NOT jewelry and not a magical object. No belt or extra objects. Asset type: one square standalone Might & Ruin RPG inventory icon. Hand-painted stylized fantasy art matching warm worn linen and leather starter gear: bold angular light planes, dark painted contours, restrained brush texture, readable large silhouette at48px; soft upper-left warm light. Complete object centered at about80percent fill with clear transparent margins. Actual alpha transparency. Object only, no hands, character, wearer, body, floor, background, icon frame, UI, text, letters, numbers, rarity-colored outline or surrounding glow.",
+      "reference_images": []
+    },
+    {
+      "key": "chipped-figurine",
+      "name": "Chipped Figurine",
+      "rarity": "Junk",
+      "slot": "bag",
+      "damage": 0,
+      "armor": 0,
+      "ward": 0,
+      "proposed_sale_gold": 2,
+      "master": "assets/art-reference/raider-loot-01/chipped-figurine-01.png",
+      "master_sha256": "fd7aa28a305276a23af3e39e3a8f2612ee986d7a6c1aaf5408c9baad901f0bac",
+      "master_bytes": 1053602,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        241,
+        176,
+        1031,
+        1095
+      ],
+      "icon": "/rpg/images/chipped-figurine-01.webp",
+      "icon_sha256": "579df57056e75faf900ee4170eafc96f10b03e8409d617db92c42d2ddd58d4c5",
+      "icon_bytes": 5466,
+      "prompt": "Use case: stylized-concept. A SINGLE small chipped stone BIRD figurine, mundane Raider junk, squat crude hand-carved bird with folded wings and a simple pointed beak, one corner of its small integral stone base snapped off and one wing edge chipped. It is an old palm-sized ornament, not a living bird. Dark warm gray weathered stone with beige angular edge highlights, no precious gems or magic. One square transparent inventory icon in warm hand-painted fantasy style: bold brush-painted light planes, dark contours, sculptural chunky readable silhouette at48px. Three-quarter view, whole figurine centered occupying about75percent of square; leave visibly empty transparent margins on ALL sides. No people, hands, table, floor, background, icon frame, typography, UI, numbers, rarity-colored border or glow.",
+      "reference_images": []
+    },
+    {
+      "key": "raiders-club",
+      "name": "Raider\u2019s Club",
+      "rarity": "Common",
+      "slot": "main-hand",
+      "damage": 22,
+      "armor": 0,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/raiders-club-01.png",
+      "master_sha256": "512eddc10f36dc11d753ddbfdd83e27b5a752af6b48d78b86b80775f5df1c990",
+      "master_bytes": 609491,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        151,
+        99,
+        1122,
+        1163
+      ],
+      "icon": "/rpg/images/raiders-club-01.webp",
+      "icon_sha256": "9ce2f73c24857d70b30698df51c77008cd4826fa43f3aa22c66ed2027f00f48e",
+      "icon_bytes": 4348,
+      "prompt": "Use case: precise-object-edit. Edit this existing Fighting Stick item icon into Raider's Club. Keep its expressive angular hand-painted warm wood fantasy style and diagonal bottom-left handle to top-right striking-head composition. Replace the thin stick with a short crude one-handed wooden cudgel: thick blunt knotted upper head, chipped dark honey-brown wood, simple tightly wrapped brown leather grip, modest well-used mundane weapon. Remove the entire stone background AND the bronze square frame: output ONLY the full club on a truly transparent background. Keep all of the club inside the square canvas with clear margins, about82percent diagonal fill; strong readable silhouette at48px. No human hands/person, blade, spikes, fancy gems, extra objects, text, numbers, rarity colors, outline glow, icon frame, ground shadow or environment.",
+      "reference_images": [
+        {
+          "file_name": "fighting-stick-01.webp",
+          "sha256": "c599080aa3bb9152e3524e80f3afcd03326328a6f44f3025ae421141218e3a00"
+        }
+      ]
+    },
+    {
+      "key": "patched-vest",
+      "name": "Patched Vest",
+      "rarity": "Common",
+      "slot": "chest",
+      "damage": 0,
+      "armor": 7,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/patched-vest-01.png",
+      "master_sha256": "760d805576b7850a62378e9d7548a62b0424d73e6813b64aef44df3b343d73d9",
+      "master_bytes": 1777117,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        224,
+        59,
+        1018,
+        1201
+      ],
+      "icon": "/rpg/images/patched-vest-01.webp",
+      "icon_sha256": "f652497e9b54d85f5a4016f6833ac0be6b369ee097adf537cb62791caf985cb7",
+      "icon_bytes": 7026,
+      "prompt": "Use case: precise-object-edit. Edit this existing painted starter clothing icon into the first Raider loot item Patched Vest. Retain the hand-painted angular fantasy illustration style, strong dark contours, warm upper-left light and isolated complete garment on actual transparent background. Change the short-sleeve linen tunic to a sleeveless, plain worn taupe and soft brown CLOTH vest with two broad visibly hand-stitched repair patches and simple cord ties. A small practical upgrade, light clothing, modest and frayed. Empty garment only, no wearer, torso, skin, head or character silhouette; do not make plate/chain/heavy armor. Center the entire vest with clear margins on a square canvas, about80percent fill, legible at48px. No frame, rarity border, background, scenery, text, letters, numbers or glow. Preserve real alpha transparency.",
+      "reference_images": [
+        {
+          "file_name": "starter-tunic-01.png",
+          "sha256": "0f864dd51b6f0933c730cd0c0c192a06c8956a82b11ef1849f6bee88f13b429e"
+        }
+      ]
+    },
+    {
+      "key": "leather-wraps",
+      "name": "Leather Wraps",
+      "rarity": "Common",
+      "slot": "wrists",
+      "damage": 0,
+      "armor": 2,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/leather-wraps-01.png",
+      "master_sha256": "e6c73fd4349ed9b6f327f15ea725764ff6355b6bcde4dd009629a068b03ee056",
+      "master_bytes": 1319544,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        62,
+        190,
+        1209,
+        1067
+      ],
+      "icon": "/rpg/images/leather-wraps-01.webp",
+      "icon_sha256": "bd2fd6d4d33f12e6cbb6c59b0aff1235b3081134db10ba927ce66d7dca4986cc",
+      "icon_bytes": 7066,
+      "prompt": "Use case: stylized-concept. Subject: Leather Wraps, ONE equipment set consisting of two simple short brown leather wrist wraps side by side, soft wrapped strips with uneven edges and a few large stitches. Hollow cuff openings visible, no arms or hands inside. One wrap a little forward, both separate readable silhouettes with a small gap. Very basic lightweight protection, humble worn leather, NOT gauntlets, gloves, metal armor or hard bracers. Muted russet brown, tan edge highlights. Asset type: one square standalone Might & Ruin RPG inventory icon. Hand-painted stylized fantasy art matching warm worn linen and leather starter gear: bold angular light planes, dark painted contours, restrained brush texture, readable large silhouette at48px; soft upper-left warm light. Complete object centered at about80percent fill with clear transparent margins. Actual alpha transparency. Object only, no hands, character, wearer, body, floor, background, icon frame, UI, text, letters, numbers, rarity-colored outline or surrounding glow.",
+      "reference_images": []
+    },
+    {
+      "key": "faded-charm",
+      "name": "Faded Charm",
+      "rarity": "Common",
+      "slot": "neck",
+      "damage": 0,
+      "armor": 0,
+      "ward": 4,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/faded-charm-02.png",
+      "master_sha256": "02cf2898cf523bee5114a60aa1d74ef667b4fad08b3aa11d068031a2383f6b8a",
+      "master_bytes": 648430,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        357,
+        169,
+        862,
+        1063
+      ],
+      "icon": "/rpg/images/faded-charm-02.webp",
+      "icon_sha256": "246b3e38d660f2a1616dea7f4f6bc783ca6889057e37cbada6cd893e375bdec6",
+      "icon_bytes": 3870,
+      "prompt": "Use case: precise-object-edit. Correct ONLY the framing of this Faded Charm inventory icon. The current top of the cord loop is cropped by the canvas and the pendant is too close to the bottom. Recreate exactly the same worn bone pendant, faded three-groove mark, chip, warm angular hand-painted style and short brown cord, but fit the WHOLE complete object INCLUDING the entire closed top cord loop into the CENTER of the canvas. Scale down the object to about76percent of square canvas height. Leave at least12percent of the canvas height EMPTY AND TRANSPARENT above its highest point and below its lowest point. Leave clear transparent side margins as well. Both entire loop and entire pendant silhouette must be visible with nothing touching any edge. Preserve actual alpha transparency, no background, floor, frame, rarity outline, text or additional objects.",
+      "reference_images": [
+        {
+          "file_name": "exec-987196b0-63b1-4034-9680-5fae8a6b5a3e.png",
+          "sha256": "df266e86fe23f030b7b16580d710c4828d8db054967ca8a2b54a3d4cf335ed8f"
+        }
+      ]
+    },
+    {
+      "key": "ironbound-club",
+      "name": "Ironbound Club",
+      "rarity": "Uncommon",
+      "slot": "main-hand",
+      "damage": 24,
+      "armor": 0,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/ironbound-club-01.png",
+      "master_sha256": "0df84af4c117c40f3dbd7e749a7d7f7f98d25e80e515bf2334ad73bf2a987930",
+      "master_bytes": 649908,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        163,
+        98,
+        1125,
+        1166
+      ],
+      "icon": "/rpg/images/ironbound-club-01.webp",
+      "icon_sha256": "daa88d3f7e894605447e5cdffe6843d1c2904452c11444787805909b5e0d8695",
+      "icon_bytes": 4374,
+      "prompt": "Use case: precise-object-edit. Turn this Raider's Club inventory art into Ironbound Club. Keep the SAME one-handed wooden club silhouette, hand-painted fantasy material style, diagonal bottom-left grip to top-right head, warm upper-left highlights, centered square composition and transparent background. Add TWO broad worn dark iron bands wrapped firmly around the striking head with three large hammered rivets, a small iron butt cap and a more secure dark leather grip. Clearly better made but still crude practical raider gear, no blade, no protruding spikes, no gems, no magic. Entire complete object inside square with at least7percent empty transparent margin all around; do not touch or crop the canvas edges. No character, hands, frame, text, stats, rarity tint or UI.",
+      "reference_images": [
+        {
+          "file_name": "raiders-club-01.png",
+          "sha256": "512eddc10f36dc11d753ddbfdd83e27b5a752af6b48d78b86b80775f5df1c990"
+        }
+      ]
+    },
+    {
+      "key": "reinforced-vest",
+      "name": "Reinforced Vest",
+      "rarity": "Uncommon",
+      "slot": "chest",
+      "damage": 0,
+      "armor": 10,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/reinforced-vest-01.png",
+      "master_sha256": "f63a6946a7b7ee62f2ca2568122f54dd4453189b7530161bb4d58591b7989dc0",
+      "master_bytes": 1820162,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        229,
+        62,
+        1007,
+        1179
+      ],
+      "icon": "/rpg/images/reinforced-vest-01.webp",
+      "icon_sha256": "653b566d0f7afbc5ec872d3b0a0cdacd9fc7f2df96816fc7890b38156884322c",
+      "icon_bytes": 6998,
+      "prompt": "Use case: precise-object-edit. Upgrade this Patched Vest into Reinforced Vest. Keep the same empty sleeveless LIGHT clothing silhouette, hand-painted angular fantasy illustration, warm upper-left light and truly transparent background. Replace the ragged repair patches with broad sturdy chest/side panels of soft brown leather sewn over dark taupe woven cloth; stronger seams, neat reinforced shoulder edges and three simple front cord ties. Material improvement should be visible, but remains flexible light cloth/leather: NO plate, chainmail, metal shoulder armor or heavy armor. No human body or skin inside, just the standalone garment. Whole vest centered at about80percent canvas height with clear empty margins on ALL edges, including top and hem. No frame, rarity border, labels, letters, figures, glow or background.",
+      "reference_images": [
+        {
+          "file_name": "patched-vest-01.png",
+          "sha256": "760d805576b7850a62378e9d7548a62b0424d73e6813b64aef44df3b343d73d9"
+        }
+      ]
+    },
+    {
+      "key": "stitched-trousers",
+      "name": "Stitched Trousers",
+      "rarity": "Uncommon",
+      "slot": "legs",
+      "damage": 0,
+      "armor": 6,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/stitched-trousers-01.png",
+      "master_sha256": "52ff0635400e91e29f5690d4bf702dda4f8eefc21d611cd230b405aa0fe22c94",
+      "master_bytes": 955481,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        342,
+        117,
+        885,
+        1161
+      ],
+      "icon": "/rpg/images/stitched-trousers-01.webp",
+      "icon_sha256": "23070d13fe38c33bc85865807fdc094b6451ca310e6a04e49b6b25741a98c14f",
+      "icon_bytes": 5012,
+      "prompt": "Use case: precise-object-edit. Turn these Worn Trousers into Stitched Trousers, a visibly sturdier but LIGHT cloth/leather item. Preserve the empty pair-of-trousers silhouette, front three-quarter angle, warm dark brown/taupe palette, angular hand-painted fantasy brushwork and truly transparent background. Make the cloth intact with a strong double-stitched waistband, broad visibly stitched soft leather knee reinforcement panels and large repaired outer leg seams. No buckled belt or extra gear, no plate/chain/heavy armor. Both empty legs and full hems clearly in frame; entire trousers only about80percent of square height with a clearly empty transparent margin all around. No person, wearer, hands, shoes, icon frame, text, numbers, rarity-colored outline or background.",
+      "reference_images": [
+        {
+          "file_name": "worn-trousers-01.png",
+          "sha256": "a88ec9507afb0e98c7442ef3e2d5119a0c194b76f3d2167f4ee053ffb9d0ba2a"
+        }
+      ]
+    },
+    {
+      "key": "raider-boots",
+      "name": "Raider Boots",
+      "rarity": "Uncommon",
+      "slot": "feet",
+      "damage": 0,
+      "armor": 5,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/raider-boots-01.png",
+      "master_sha256": "82d56eb85ac9c425acbfac4c625f6f4fca1ec0e838d1d1d4b7b63682e1f25c92",
+      "master_bytes": 1656496,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        140,
+        103,
+        1151,
+        1156
+      ],
+      "icon": "/rpg/images/raider-boots-01.webp",
+      "icon_sha256": "c2fb07876a9ce58efeca555f60986cdcab809160f98bce044e44c240c754a1ac",
+      "icon_bytes": 8812,
+      "prompt": "Use case: precise-object-edit. Upgrade this simple pair of shoes into Raider Boots. Keep the SAME warm brown hand-painted angular fantasy leather style, soft upper-left light, three-quarter angle and empty footwear presentation on a truly transparent background. Change to a PAIR of sturdy mid-calf brown leather boots with broad folded cuffs, reinforced toe and heel seams, thick worn soles, and a few large readable leather lace ties. One forward and one slightly behind, neither cropped or overlapped beyond recognition. Practical LIGHT leather boots, NO metal plate, spikes, fancy gems, legs or feet inside. Fit the full pair in the central80percent of a square canvas with clear empty transparent margins on EVERY side. No scene, ground plane, shadows cast onto background, frame, text, numbers or rarity border.",
+      "reference_images": [
+        {
+          "file_name": "simple-shoes-01.png",
+          "sha256": "a9120df1e5037e585a610d25a6d28af17b4f409c50d8bdd2844b2fd2a40ed03a"
+        }
+      ]
+    },
+    {
+      "key": "hardened-bracers",
+      "name": "Hardened Bracers",
+      "rarity": "Uncommon",
+      "slot": "wrists",
+      "damage": 0,
+      "armor": 4,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/hardened-bracers-01.png",
+      "master_sha256": "d0fd01a31f9656ce3e495ef5670abe073ee97949c179bfdccea415e1ca096b40",
+      "master_bytes": 1249471,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        176,
+        131,
+        1084,
+        1119
+      ],
+      "icon": "/rpg/images/hardened-bracers-01.webp",
+      "icon_sha256": "9a29ad1fdf47aee9218f4b5d54a4d15fb1e0a5c8d2e58b17521dea185c725319",
+      "icon_bytes": 7054,
+      "prompt": "Use case: precise-object-edit. Upgrade these Leather Wraps into Hardened Bracers. Preserve the SAME pair of empty wrist cuffs, hand-painted warm angular fantasy style, upper-left lighting and transparent background. Change the loose soft wraps to a matched pair of shaped dark brown hardened LEATHER forearm bracers with overlapping thick leather panels, strong stitched edge binding and two broad straps with small plain bronze buckles on each. Visibly sturdier and more structured, still light leather protection, NO chainmail/plate armor, hands, arms, gloves or spikes. Slightly longer than wrist wraps; one a little forward, both distinct. Fit the entire pair into central80percent of square with clearly empty transparent margin all around. No frame, rarity outline, background, text, stats or glow.",
+      "reference_images": [
+        {
+          "file_name": "leather-wraps-01.png",
+          "sha256": "e6c73fd4349ed9b6f327f15ea725764ff6355b6bcde4dd009629a068b03ee056"
+        }
+      ]
+    },
+    {
+      "key": "etched-charm",
+      "name": "Etched Charm",
+      "rarity": "Uncommon",
+      "slot": "neck",
+      "damage": 0,
+      "armor": 0,
+      "ward": 10,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/etched-charm-01.png",
+      "master_sha256": "7c95f64b42e1b980721179f3b002f469d08f6f0a6e4afa1687038f6b75bf605c",
+      "master_bytes": 709333,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        362,
+        170,
+        883,
+        1056
+      ],
+      "icon": "/rpg/images/etched-charm-01.webp",
+      "icon_sha256": "4b9c605bbe895fd43de4311bc6e01a841618b571c1ae6ef17cb129a980e5eac6",
+      "icon_bytes": 4232,
+      "prompt": "Use case: precise-object-edit. Transform this humble Faded Charm into Etched Charm, a better crafted neck pendant while retaining its small isolated item composition, warm hand-painted fantasy brushwork, upper-left light and truly transparent background. Replace the oval cracked bone with a modest chunky HEXAGONAL aged bronze pendant, a large deeply incised abstract protective geometric symbol (three simple nested angled strokes, not readable letters), a darkened inset center and bright worn copper edge bevels. A short neatly braided dark brown cord loop above it. More carefully made but still practical, no gem, no brilliant magical glow, no ornate royal jewelry. WHOLE pendant and entire closed cord loop fit into central78percent of square canvas height; wide transparent margins above and below, no edge contact. No character, frame, text, numbers, rarity-colored outline or background.",
+      "reference_images": [
+        {
+          "file_name": "faded-charm-02.png",
+          "sha256": "02cf2898cf523bee5114a60aa1d74ef667b4fad08b3aa11d068031a2383f6b8a"
+        }
+      ]
+    },
+    {
+      "key": "splitter",
+      "name": "Splitter",
+      "rarity": "Rare",
+      "slot": "main-hand",
+      "damage": 28,
+      "armor": 0,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/splitter-01.png",
+      "master_sha256": "8adcc42ac53fc2c1f018f7bfabb68d383b79a707e68d666a11d47f68cf563991",
+      "master_bytes": 716815,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        160,
+        104,
+        1109,
+        1170
+      ],
+      "icon": "/rpg/images/splitter-01.webp",
+      "icon_sha256": "5cca9b8e72e460e0f09dd06e44a6ea3ff42d272cd83b7c20cc1d71c93918111d",
+      "icon_bytes": 4594,
+      "prompt": "Use case: precise-object-edit. Make an illustrated fantasy RPG inventory variant of this existing wooden club, called Splitter. Keep the warm hand-painted game-art style, diagonal composition, leather grip and transparent background. Change only the upper part to a broader ROUND wood head with three broad weathered iron collars and a simple angular V-shaped decorative groove in the wood. All edges are blunt and rounded. It should look a little sturdier and more carefully crafted than the original, in the same compact one-handed equipment family. No action scene, person, blood or dramatic effects. Center the entire complete item in the square canvas, leaving clear empty transparent margins on all sides. No frame, letters, labels, numbers or colored rarity outline.",
+      "reference_images": [
+        {
+          "file_name": "ironbound-club-01.png",
+          "sha256": "0df84af4c117c40f3dbd7e749a7d7f7f98d25e80e515bf2334ad73bf2a987930"
+        }
+      ]
+    },
+    {
+      "key": "veterans-vest",
+      "name": "Veteran\u2019s Vest",
+      "rarity": "Rare",
+      "slot": "chest",
+      "damage": 0,
+      "armor": 14,
+      "ward": 0,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/veterans-vest-01.png",
+      "master_sha256": "baab2b0cd66be611e5a38268faa142ddb6e9de71f7bad57a5c4229b3e33106b2",
+      "master_bytes": 1703144,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        234,
+        66,
+        1008,
+        1177
+      ],
+      "icon": "/rpg/images/veterans-vest-01.webp",
+      "icon_sha256": "a446d2354c17619c58806193624bd04005bd1b268d7208bdebb98eb43251709d",
+      "icon_bytes": 6430,
+      "prompt": "Use case: precise-object-edit. Upgrade this Reinforced Vest into Veteran's Vest. Preserve the same empty sleeveless LIGHT cloth/leather garment silhouette and warm angular hand-painted fantasy art, soft upper-left light, transparent background. Make a well-crafted dark walnut leather and charcoal-taupe cloth vest with broad quilted leather chest panels, double-stitched shaped seams, small restrained bronze fasteners and simple secure front lacing. Better structure and care than the lower vest, but still worn practical adventurer LIGHT clothing. NO plate, chainmail, large armor pauldrons, heavy armor, tabard, crest, lettering, body, wearer or skin. Whole vest centered at about80percent square canvas height with clear empty transparent margins above neckline and below hem. No frame, rarity-colored outline, numbers, magic glow, extra accessories or background.",
+      "reference_images": [
+        {
+          "file_name": "reinforced-vest-01.png",
+          "sha256": "f63a6946a7b7ee62f2ca2568122f54dd4453189b7530161bb4d58591b7989dc0"
+        }
+      ]
+    },
+    {
+      "key": "warding-ring",
+      "name": "Warding Ring",
+      "rarity": "Rare",
+      "slot": "ring-1",
+      "damage": 0,
+      "armor": 0,
+      "ward": 12,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/warding-ring-01.png",
+      "master_sha256": "a04cf0a4ff1e431d5ffef57cc791f18b732d8567212115612b4b7719c1bde000",
+      "master_bytes": 784078,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        232,
+        285,
+        1015,
+        1020
+      ],
+      "icon": "/rpg/images/warding-ring-01.webp",
+      "icon_sha256": "d21ab9f93c7201d420edd92a0c71af0f32af08c16b3d079d0d0c7a36470dacf8",
+      "icon_bytes": 5062,
+      "prompt": "Use case: stylized-concept. A SINGLE Warding Ring inventory item, a sturdy worn dark silver/bronze finger ring in three-quarter view. Thick band with a few broad carved protective grooves, a small pale ivory quartz cabochon in a low simple bronze bezel; no writing or readable runes. Ring opening must be plainly visible and distinguish it from a pendant. Thoughtfully made small fantasy protective jewelry, not royal opulence. Hand-painted stylized Might & Ruin fantasy gear style: strong angular warm highlights from upper left, dark painted contours, restrained textured metal brush planes, large clear silhouette legible at48px. Object completely centered at75percent of square canvas with visibly empty transparent margins on EVERY side. Actual alpha transparency. No neck cord, extra rings, hand, finger, character, frame, pedestal, floor, background, labels, stats, text, rarity-colored outline, outer magical aura or sparkles.",
+      "reference_images": []
+    },
+    {
+      "key": "runebound-charm",
+      "name": "Runebound Charm",
+      "rarity": "Rare",
+      "slot": "neck",
+      "damage": 0,
+      "armor": 0,
+      "ward": 18,
+      "proposed_sale_gold": 0,
+      "master": "assets/art-reference/raider-loot-01/runebound-charm-01.png",
+      "master_sha256": "d5a8368658526a90bbc769a73bf2a50a067b9d7f4fb67bbf168cceefabb1799d",
+      "master_bytes": 677132,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "opaque_bbox": [
+        387,
+        168,
+        851,
+        1079
+      ],
+      "icon": "/rpg/images/runebound-charm-01.webp",
+      "icon_sha256": "2eb02b087534033ca8d701dd76abaa9537a7adeea339bae2fc5db8f62f88a33e",
+      "icon_bytes": 3992,
+      "prompt": "Use case: precise-object-edit. Evolve this Faded Charm into Runebound Charm, a rare well-crafted protective neck pendant. Preserve the isolated complete pendant-plus-short-cord format, warm hand-painted angular fantasy illustration and transparent background. Replace the cracked bone with a polished PALE IVORY STONE in a fitted weathered bronze setting with two broad curved retaining bands; a prominent large incised abstract protective three-groove mark, not readable text or letters. The clean stone has a VERY restrained inner warm ivory sheen, no outer aura or sparks. Short dark braided leather loop above. Visually special through craftsmanship and material, not large ornamentation or rarity-colored light. Entire pendant AND closed cord loop centered at about76percent square height, leave at least10percent empty transparent margin above top of loop and below bottom edge; nothing touches canvas boundary. No human, icon border, frame, UI, numbers, text, background or extra objects.",
+      "reference_images": [
+        {
+          "file_name": "faded-charm-02.png",
+          "sha256": "02cf2898cf523bee5114a60aa1d74ef667b4fad08b3aa11d068031a2383f6b8a"
+        }
+      ]
+    }
+  ],
+  "approval": "Joas approved18item illustrations and final six-quality preview in this conversation;14December2026.",
+  "quality_colors": {
+    "junk": "#8c9297",
+    "common": "#f4f4f4",
+    "uncommon": "#a4db83",
+    "rare": "#5d9fea",
+    "epic": "#d64a60",
+    "legendary": "#f2dfb2"
+  },
+  "path_base": "RPG project root"
+}

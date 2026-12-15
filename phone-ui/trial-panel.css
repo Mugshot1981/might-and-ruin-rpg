@@ -1,0 +1,442 @@
+.app.boss-trial{grid-template-rows:var(--header) minmax(0,1fr)}
+.boss-trial #map-shell,.boss-trial #hud{display:none!important}
+.boss-trial .main{padding:0;display:block;min-height:0}
+.trial-panel{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;padding:8px;background:var(--panel)}
+.trial-panel[hidden]{display:none}
+.trial-heading{display:flex;align-items:center;gap:12px;min-height:28px;min-width:0}
+.trial-hero-name{font-family:"MR Cinzel",serif;font-size:21px;color:var(--text);white-space:nowrap}
+.trial-heroes{display:flex;gap:5px;flex:1;overflow:auto;min-width:0}
+.trial-heroes button{min-height:28px;font-size:14px;padding:3px 8px;white-space:nowrap}
+.trial-heroes button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.trial-ap{font-size:18px;font-weight:700;color:var(--gold);white-space:nowrap}
+.trial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;min-height:0}
+.trial-grid.brakk-grid{grid-template-rows:minmax(0,1fr)}
+.brakk-panel .trial-units{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick-cards.two-pieces{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick-card[hidden]{display:none}
+.trial-skill{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:0;padding:6px 10px;background:linear-gradient(135deg,#263137,#101b20);border:1px solid var(--rim);box-shadow:inset 0 0 15px #0006;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}
+.trial-art{height:100%;max-height:106px;aspect-ratio:1;flex:none;position:relative;display:block;--reveal:360deg}
+.trial-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.trial-icon-base{filter:grayscale(1) brightness(.38)}
+.trial-icon-color{mask-image:conic-gradient(#000 0deg var(--reveal),transparent var(--reveal) 360deg);-webkit-mask-image:conic-gradient(#000 0deg var(--reveal),transparent var(--reveal) 360deg)}
+.trial-label{font-family:"MR Alegreya",sans-serif;font-size:19px;font-weight:700;line-height:1.05;color:var(--text);max-width:95px;text-align:left}
+.trial-skill.locked .trial-label{color:var(--muted)}
+.trial-skill.selected{border-color:var(--gold);box-shadow:inset 0 0 0 2px #bc915c80,0 0 7px #e4c18544}
+.trial-skill.running{animation:trial-focus .9s ease-in-out infinite alternate}
+.trial-heart{width:64px;height:64px;max-height:85%;fill:#bc915c22;stroke:#e4c185;stroke-width:3}
+.trial-health[aria-pressed=true]{border-color:var(--gold);background:#51432b}
+.trial-footer{display:flex;align-items:center;gap:12px;min-height:44px}
+.trial-prompt{flex:1;font-size:15px;line-height:1.15;color:var(--muted);max-height:50px;overflow:auto}
+.trial-footer .end-turn{min-height:40px;padding:8px 18px;font-size:17px;white-space:nowrap}
+.trial-info{position:absolute;inset:12px;z-index:15;max-width:620px;margin:auto;height:max-content;max-height:calc(100% - 24px);overflow:auto;padding:20px;background:linear-gradient(135deg,#263137fa,#101b20ff);border:2px solid #bc915c;box-shadow:0 10px 40px #000c;display:grid;gap:14px}
+.trial-info[hidden]{display:none}
+.trial-info h2{font-family:"MR Cinzel",serif;color:#e4c185;font-size:23px}
+.trial-info p{font-size:18px;line-height:1.25;color:#eee7d9}
+.trial-info button{justify-self:end;min-width:100px}
+@keyframes trial-focus{from{box-shadow:inset 0 0 0 2px #bc915c88}to{box-shadow:inset 0 0 0 3px #e4c185,0 0 12px #bc915c66}}
+@media(max-height:350px){.trial-panel{padding:5px;gap:4px}.trial-heading{min-height:24px}.trial-hero-name{font-size:18px}.trial-label{font-size:17px}.trial-grid{gap:5px}.trial-skill{padding:4px 7px;gap:7px}.trial-footer{min-height:37px}.trial-prompt{font-size:14px}.trial-footer .end-turn{min-height:35px;font-size:15px;padding:5px 13px}.trial-info{padding:13px;gap:9px}.trial-info p{font-size:16px}}
+.app[hidden],.quick-trial[hidden]{display:none!important}
+.trial-panel{position:relative;grid-template-rows:70px 28px minmax(0,1fr) 36px;gap:5px}
+.trial-units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-height:0}
+.trial-unit{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 8px;border:1px solid var(--rim);background:linear-gradient(130deg,#263137,#101b20)}
+.trial-unit img{width:55px;height:55px;object-fit:contain;flex:none}
+.trial-unit-detail{display:grid;gap:3px;flex:1;min-width:0;text-align:left}
+.trial-unit-name{font-family:"MR Cinzel",serif;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.trial-unit-hp{font-size:20px;line-height:1;color:var(--text)}
+.trial-unit-bar{height:7px;background:#060c0e;border:1px solid #57615a;overflow:hidden}
+.trial-unit-bar i{display:block;height:100%;background:linear-gradient(90deg,#47885f,#a4e2ad);transition:width .25s ease}
+.trial-unit.active{border-color:var(--gold);box-shadow:inset 0 0 8px #bc915c66}
+.trial-unit.heal-target{border:2px solid #83c393;animation:trial-focus .7s ease-in-out infinite alternate}
+.trial-unit.target-selected{box-shadow:inset 0 0 0 2px #c6ffb5}
+.trial-unit.down{filter:grayscale(1);opacity:.55}
+.trial-heading .trial-heroes{display:none}
+.trial-heading .trial-hero-name{flex:1;font-size:18px}
+.trial-grid>.end-turn{font-family:"MR Cinzel",serif;font-size:23px;border:1px solid var(--gold);background:linear-gradient(140deg,#51432b,#19252a);color:var(--text);min-height:0;padding:5px}
+.trial-art{max-height:90px;max-width:90px}
+.trial-footer{min-height:0;justify-content:center;text-align:center}
+.trial-prompt{font-size:16px;max-height:36px;color:var(--text)}
+.boss-announcing .trial-prompt{color:#ffd787;font-weight:700}
+.trial-boss-banner{position:absolute;inset:108px 10% 47px;z-index:11;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;padding:12px;background:radial-gradient(ellipse,#344248fa,#101b21fc);border:2px solid var(--gold);box-shadow:0 0 25px #000b}
+.trial-boss-banner[hidden]{display:none}
+.boss-banner-title{font-family:"MR Cinzel",serif;color:var(--gold);font-size:20px}
+.trial-boss-banner strong{font-family:"MR Cinzel",serif;color:#ffe1a0;font-size:34px;line-height:1.05}
+.trial-boss-banner p{color:var(--text);font-size:19px;line-height:1.15;max-width:560px;margin:0}
+.trial-impact{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none;background:radial-gradient(ellipse,#091116d9,transparent 72%);text-shadow:0 3px 4px #000,0 0 20px #000;animation:impact-rise 1.3s ease-out both}
+.trial-impact[hidden]{display:none}
+.impact-number{font-family:"MR Cinzel",serif;font-weight:900;font-size:clamp(90px,24vh,140px);line-height:1;color:#ffb693}
+.impact-title{font-family:"MR Cinzel",serif;font-size:24px;letter-spacing:2px;color:#ffe1b1}
+.impact-target{font-size:23px;font-weight:700;color:var(--text)}
+.trial-impact.healing .impact-number{color:#b4ff9a}
+.trial-impact.critical .impact-number{color:#f9e785;font-size:clamp(110px,29vh,170px);text-shadow:0 4px 3px #000,0 0 16px #f4ad30}
+.trial-impact.critical .impact-title{color:#ffe686;font-size:30px}
+@keyframes impact-rise{0%{opacity:0;transform:translateY(25px) scale(.65)}12%{opacity:1;transform:translateY(0) scale(1.12)}25%{transform:translateY(-3px) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-38px) scale(1.03)}}
+.quick-trial{height:100svh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:7px;padding:14px 25px;background:radial-gradient(ellipse at top,#344248,#101b21 70%);color:var(--text);overflow:hidden}
+.quick-title{font-family:"MR Cinzel",serif;font-size:27px;color:var(--gold);text-align:center;margin:0}
+.quick-copy,.quick-status{text-align:center;font-size:17px;line-height:1.15;margin:0}
+.quick-copy{color:var(--muted)}
+.quick-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-height:0}
+.quick-card{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;gap:3px;border:1px solid var(--rim);padding:5px;background:#0b121666;min-height:0}
+.quick-card img{height:100%;width:100%;object-fit:contain;min-height:0}
+.quick-card h2{font-family:"MR Cinzel",serif;font-size:19px;color:var(--text);margin:0}
+.quick-card p{font-size:14px;color:var(--muted);text-align:center;line-height:1.1;margin:0}
+.quick-card.recognized{border-color:#83c393}
+.quick-card.image-missing::before{content:"Upload portrait to SD";font-size:15px;color:var(--muted)}
+.quick-actions{display:flex;justify-content:center;gap:16px}
+.quick-actions button{min-width:140px;min-height:42px;font-size:20px}
+@media(max-height:350px){.trial-panel{grid-template-rows:57px 22px minmax(0,1fr) 32px;gap:4px}.trial-boss-banner{inset:88px 8% 38px;gap:5px;padding:8px}.trial-boss-banner strong{font-size:28px}.trial-boss-banner p{font-size:16px}.boss-banner-title{font-size:17px}.trial-unit img{width:43px;height:43px}.trial-unit-name{font-size:13px}.trial-unit-hp{font-size:17px}.trial-label{font-size:16px}.trial-art{max-height:69px;max-width:69px}.trial-prompt{font-size:14px;max-height:32px}.quick-trial{padding:8px 18px;gap:5px}.quick-title{font-size:23px}.quick-copy,.quick-status{font-size:15px}.quick-card h2{font-size:16px}.quick-card p{font-size:12px}.quick-actions button{min-height:36px;font-size:18px}}
+
+/* Shared skill communication, with the existing bronze/stone components. */
+.boss-banner-action{display:flex;align-items:center;justify-content:center;gap:14px;min-height:0}
+.boss-skill-icon{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 0 7px #bc915c77);flex:none}
+.trial-info .trial-timing-help{color:var(--text);font-weight:700;border-left:3px solid var(--bronze);padding-left:12px}
+.trial-timing-legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.timing-key{padding:9px 5px;text-align:center;border:1px solid var(--rim);font-size:13px;font-weight:700;color:var(--text);background:#101b20}
+.timing-key.red{border-bottom:5px solid #aa0500}.timing-key.orange{border-bottom:5px solid #eb8200}.timing-key.green{border-bottom:5px solid #0fbe19}.timing-key.critical{border-bottom:5px solid #3cff5a}
+.trial-info.hover-help{pointer-events:none;z-index:16;inset:auto 12px 45px;padding:12px;gap:8px;max-height:calc(100% - 24px)}
+.trial-info.hover-help button{display:none}
+.trial-info.hover-help p{font-size:15px}.trial-info.hover-help h2{font-size:19px}
+@media(max-height:350px){.boss-skill-icon{width:44px;height:44px}.boss-banner-action{gap:9px}.trial-timing-legend{gap:3px}.timing-key{padding:6px 3px;font-size:11px}}
+
+.trial-info:not(.hover-help)>button{position:sticky;bottom:0;box-shadow:0 -4px 12px #101b20}
+
+/* Brakk UI01: one personal character card and six fixed icon positions.
+   These selectors deliberately leave the retained boss/legacy layouts intact. */
+.app.brakk-ui{--header:54px}
+.brakk-ui #game-header{gap:10px;padding:0 10px}
+.character-tabs{display:flex;align-items:stretch;align-self:stretch;flex:none;gap:0;max-width:37%}
+.character-tabs button{min-width:0;min-height:44px;padding:4px 13px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;clip-path:none;background:transparent;border:0;border-right:1px solid #aa85534d;font-size:12px;line-height:1;letter-spacing:.025em;text-transform:uppercase;color:var(--muted);position:relative}
+.character-tabs button .icon{width:20px;height:20px}
+.character-tabs button[aria-current=page]{color:var(--gold)}
+.character-tabs button[aria-current=page]:after{content:"";position:absolute;bottom:2px;left:8px;right:8px;height:2px;background:var(--bronze);box-shadow:0 0 3px #bc915c55}
+.character-tabs button:disabled{opacity:.55}
+.brakk-ui .phase-block{min-width:0;flex:none}
+.brakk-ui .round-label{font-size:13px;white-space:nowrap}
+.brakk-ui .turn-order{height:100%;gap:5px;padding:3px 1px;align-items:center}
+.brakk-ui .order-unit{height:46px;width:42px;padding:1px 3px 11px;display:flex;align-items:center;justify-content:center;border-color:transparent;clip-path:none;background:transparent;overflow:hidden}
+.brakk-ui .order-unit img{display:block;width:31px;height:31px}
+.brakk-ui .order-unit .small-token{display:grid;width:26px;height:27px;font-size:12px}
+.brakk-ui .order-unit.current{border-color:var(--gold);background:#64512c33;box-shadow:none}
+.brakk-ui .order-unit.current:after,.brakk-ui .order-unit.viewing:after{display:none}
+.brakk-ui .order-position{position:absolute;bottom:0;left:1px;right:1px;font-size:9px;line-height:11px;text-align:center;font-weight:700;color:var(--muted)}
+.brakk-ui .order-unit.current .order-position{background:var(--gold);color:var(--ink)}
+.brakk-ui .menu-button{font-size:14px;min-height:36px}
+.brakk-panel{display:block;padding:9px 10px}
+.brakk-shell{height:100%;min-height:0;display:grid;grid-template-columns:clamp(145px,24%,260px) minmax(0,1fr);gap:clamp(12px,2vw,24px)}
+.brakk-hero-card{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(35px,1fr) auto auto;gap:6px;padding:10px 12px;border:1px solid var(--bronze);background:linear-gradient(135deg,#263137f0,#101b20ee);box-shadow:inset 0 0 0 2px #bc915c1a,inset 0 0 20px #0005;text-align:center}
+.brakk-hero-heading{min-height:0}
+.brakk-hero-heading .eyebrow{display:block;font-size:11px;letter-spacing:.15em;margin-bottom:3px;color:var(--muted)}
+.brakk-hero-heading h2{font-size:clamp(19px,2.7vw,29px);line-height:1.05;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brakk-hero-art{min-height:0;display:grid;place-items:center;position:relative}
+.brakk-hero-art img{height:100%;width:100%;max-width:180px;min-height:0;object-fit:contain;position:absolute;inset:0;margin:auto}
+.brakk-avatar-fallback{font:700 clamp(38px,9vh,65px) "MR Cinzel",serif;color:var(--gold)}
+.brakk-health{display:grid;gap:5px;min-width:0}
+.brakk-health>strong{font-size:clamp(20px,3vw,29px);line-height:1;font-weight:700;color:var(--text)}
+.brakk-health-bar{height:8px;background:#060c0e;border:1px solid #687469;display:block;overflow:hidden;min-width:0}
+.brakk-health-bar i{display:block;height:100%;background:var(--hp);transition:width .25s ease}
+.brakk-xp{display:grid;gap:3px;min-width:0;margin-top:3px;font-size:12px;line-height:1.15;color:var(--muted)}
+.brakk-xp[hidden]{display:none}
+.brakk-xp-bar{display:block;height:5px;border:1px solid var(--bronze);background:var(--ink);overflow:hidden}
+.brakk-xp-bar i{display:block;height:100%;background:var(--gold);transition:width .3s ease}
+#brakk-talent-points.has-points{color:var(--gold);font-weight:700}
+.brakk-growth-notice{margin:0;color:var(--gold);font:700 15px "MR Alegreya",sans-serif;line-height:1.15}
+.brakk-growth-notice.level-up{animation:trial-focus .6s ease-in-out 3}
+.character-tabs button[data-points]:not([data-points="0"]){border-color:var(--gold);color:var(--gold)}
+#menu-test-note{grid-column:1/-1;margin:0;font-size:14px;line-height:1.2;color:var(--muted)}
+#menu-new-test{min-height:44px}
+
+.brakk-points{display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid #aa855377;padding-top:7px;min-height:29px;color:var(--gold)}
+.brakk-points strong{font-size:20px;line-height:1}
+.brakk-ap-pips{display:flex;gap:6px}
+.brakk-ap-pips i{display:block;width:15px;height:15px;border-radius:50%;border:1px solid #bc915c66;background:#0b1216}
+.brakk-ap-pips i.available{background:linear-gradient(140deg,#e4c185,#9e6633);border-color:var(--gold)}
+.brakk-hero-switch{display:flex;justify-content:center;gap:3px;overflow:auto;min-width:0;margin-top:3px}
+.brakk-hero-switch button{min-height:28px;padding:3px 5px;font-size:12px;flex:none}
+.brakk-stage{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.95fr);grid-template-rows:minmax(0,1fr) auto clamp(44px,17vh,66px);gap:8px 14px}
+.brakk-intro{grid-row:1;grid-column:1;align-self:center;display:grid;gap:9px;min-width:0;min-height:0}
+.brakk-status{display:block;width:fit-content;max-width:100%;padding:5px 10px;border:1px solid var(--bronze);background:linear-gradient(135deg,#51432b88,#19252a88);font:700 16px "MR Cinzel",serif;line-height:1.1;color:var(--text)}
+.brakk-intro .trial-footer{display:block;min-height:0;text-align:left}
+.brakk-panel .trial-prompt{font-size:14px;line-height:1.2;color:var(--muted);max-height:62px;overflow:auto;overflow-wrap:anywhere}
+.brakk-enemy-panel{grid-row:1;grid-column:2;align-self:start;min-width:0;max-height:100%;overflow:auto;padding:7px 9px;border:1px solid #bc915c88;background:linear-gradient(135deg,#263137e8,#101b20e8)}
+.brakk-enemy-summary{display:flex;align-items:center;gap:8px;min-width:0}
+.brakk-enemy-summary>img{width:45px;height:49px;object-fit:contain;flex:none}
+.brakk-enemy-fallback{font:700 23px "MR Cinzel",serif;color:var(--gold)}
+.brakk-enemy-detail{flex:1;min-width:0;display:grid;gap:3px}
+.brakk-enemy-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.brakk-enemy-heading h2{font-size:15px;line-height:1.05;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brakk-enemy-badge{flex:none;padding:1px 3px;border:1px solid #bc915c88;color:var(--gold);font-size:10px;line-height:1;text-transform:uppercase;font-weight:700}
+.brakk-enemy-detail>strong{font-size:19px;line-height:1;color:var(--text)}
+.brakk-enemy-panel .brakk-health-bar{height:6px}
+.brakk-enemy-panel.announcing{border-color:var(--gold);box-shadow:inset 0 0 15px #bc915c22}
+.brakk-panel .trial-boss-banner{position:static;inset:auto;display:flex;align-items:stretch;gap:4px;padding:6px 0 0;margin-top:6px;max-height:none;pointer-events:none;border:0;border-top:1px solid #bc915c55;box-shadow:none;background:transparent;text-align:left}
+.brakk-panel .boss-banner-title{display:none}
+.brakk-panel .boss-banner-action{justify-content:flex-start;gap:7px}
+.brakk-panel .boss-skill-icon{width:29px;height:29px;filter:none}
+.brakk-panel .trial-boss-banner strong{font:700 15px "MR Alegreya",sans-serif;line-height:1.1;color:var(--gold)}
+.brakk-panel .trial-boss-banner p{font-size:13px;line-height:1.1;max-width:none;overflow-wrap:anywhere}
+.brakk-panel .trial-grid{grid-row:2;grid-column:1/-1;width:100%;--skill-gap:clamp(5px,.9vw,10px);max-width:min(690px,100%,calc(132vh + 5 * var(--skill-gap)));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none;gap:var(--skill-gap);min-height:0;align-items:start;justify-self:start;align-self:center}
+.brakk-panel .trial-skill,.brakk-skill-empty{display:block;height:auto;min-height:44px;min-width:0;width:100%;padding:0;clip-path:none;border:1px solid var(--bronze);background:linear-gradient(135deg,#263137,#101b20);box-shadow:inset 0 0 0 2px #bc915c22;overflow:hidden}
+.brakk-panel .trial-skill:before,.brakk-skill-empty:before{content:"";display:block;padding-top:100%}
+.brakk-panel .trial-art{height:100%;width:100%;max-width:none;max-height:none;position:absolute;inset:0;aspect-ratio:1}
+.brakk-panel .trial-label{position:absolute;left:0;right:0;bottom:0;max-width:none;padding:5px 2px;text-align:center;font-size:clamp(15px,2.3vw,23px);line-height:1;background:#0b1216e8;color:var(--text);pointer-events:none}
+.brakk-panel .trial-label:empty{display:none}
+.brakk-panel .trial-skill.locked:not(.running){filter:brightness(.7)}
+.brakk-skill-empty{border-color:#bc915c55;opacity:.5;pointer-events:none}
+.brakk-controls{grid-row:3;grid-column:1/-1;min-height:44px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0}
+.brakk-hint{font-size:13px;line-height:1.1;color:var(--muted);margin:0 0 6px}
+.brakk-controls .end-turn{flex:none;height:44px;min-height:44px;align-self:flex-end;min-width:88px;padding:6px 12px;font:700 16px "MR Cinzel",serif;border:1px solid var(--bronze);background:linear-gradient(140deg,#51432b,#19252a);color:var(--text)}
+.brakk-hero-card.stale{opacity:.65}
+@media(max-height:350px){
+ .app.brakk-ui{--header:46px}.brakk-panel{padding:6px 8px}
+ .brakk-ui #game-header{gap:7px;padding:0 7px}.character-tabs button{padding:3px 9px;font-size:11px;min-height:40px}.character-tabs button .icon{width:17px;height:17px}
+ .brakk-ui .order-unit{height:40px;width:36px;padding:1px 2px 10px}.brakk-ui .order-unit img{width:27px;height:27px}.brakk-ui .order-position{font-size:8px;line-height:10px}
+ .brakk-hero-card{padding:7px 9px;gap:4px}.brakk-hero-heading .eyebrow{font-size:10px;margin-bottom:2px}.brakk-hero-heading h2{font-size:20px}
+ .brakk-health>strong{font-size:23px}.brakk-health{gap:3px}.brakk-health-bar{height:7px}.brakk-points{padding-top:5px;min-height:26px}.brakk-points strong{font-size:18px}
+ .brakk-stage{grid-template-rows:minmax(0,1fr) auto clamp(44px,17vh,66px);gap:5px 10px}.brakk-intro{gap:7px}.brakk-status{font-size:14px;padding:4px 7px}.brakk-panel .trial-prompt{font-size:13px;max-height:48px}
+ .brakk-enemy-panel{padding:5px 7px}.brakk-enemy-summary{gap:5px}.brakk-enemy-summary>img{width:35px;height:39px}.brakk-enemy-heading h2{font-size:13px}.brakk-enemy-badge{font-size:9px}.brakk-enemy-detail>strong{font-size:17px}
+ .brakk-panel .trial-boss-banner{padding-top:4px;margin-top:4px;gap:3px}.brakk-panel .boss-skill-icon{width:24px;height:24px}.brakk-panel .trial-boss-banner strong{font-size:13px}.brakk-panel .trial-boss-banner p{font-size:12px}
+ .brakk-hint{font-size:12px}.brakk-controls .end-turn{min-height:44px;padding:5px 9px;font-size:14px}
+}
+@media(max-width:720px){
+ .character-tabs{max-width:40%}.character-tabs button{padding-left:7px;padding-right:7px;font-size:10px}
+ .brakk-ui .round-label{font-size:12px}.brakk-ui .menu-button .icon{display:none}.brakk-ui .menu-button{padding:5px 8px;font-size:12px}.brakk-ui .fullscreen-button{min-width:31px}
+ .brakk-shell{grid-template-columns:clamp(130px,24%,170px) minmax(0,1fr);gap:12px}.brakk-stage{grid-template-columns:minmax(0,1fr) minmax(155px,.95fr);column-gap:10px}
+ .brakk-panel .trial-grid{--skill-gap:5px}.brakk-enemy-summary>img{width:32px;height:37px}.brakk-controls .end-turn{min-width:80px}
+}
+
+/* Brakk Progression01: prepared profiles and small character detail views. */
+.quick-trial.brakk-setup{height:100vh;height:100svh;grid-template-columns:minmax(0,1.15fr) minmax(245px,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:7px 16px}
+.brakk-setup .quick-title{grid-row:1;grid-column:1/-1}
+.brakk-setup .quick-copy{display:none}
+.brakk-setup .quick-cards{grid-row:2;grid-column:1}
+.brakk-setup .quick-status{grid-row:3;grid-column:1/-1}
+.brakk-setup .quick-actions{grid-row:4;grid-column:1/-1}
+.brakk-setup .quick-actions button{min-height:44px}
+.brakk-profile-options{grid-row:2;grid-column:2;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:8px 10px;border:1px solid var(--bronze);background:#101b20cc}
+.brakk-profile-options label{display:grid;grid-template-columns:75px minmax(0,1fr);align-items:center;gap:6px;color:var(--muted);font-size:15px}
+.brakk-profile-options select{width:100%;min-width:0;min-height:44px;background:var(--ink);color:var(--text);border:1px solid var(--bronze);font:700 16px "MR Alegreya",sans-serif;padding:4px 5px}
+.brakk-profile-options p{font-size:14px;line-height:1.2;color:var(--muted);margin:2px 0 0}
+.brakk-profile-view{grid-row:1/-1;grid-column:1/-1;min-height:0;min-width:0;height:100%;overflow:auto;padding:10px 12px;border:1px solid var(--bronze);background:linear-gradient(135deg,#263137f0,#101b20ee);text-align:left}
+.brakk-profile-view h2{font:700 21px "MR Cinzel",serif;color:var(--text);margin:0 0 6px}
+.brakk-profile-note{font-size:14px;line-height:1.2;color:var(--muted);margin:6px 0}
+.brakk-profile-list{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.brakk-profile-card{padding:9px 10px;border:1px solid #bc915c55;background:#0b121666;min-width:0}
+.brakk-profile-card.learned{border-color:var(--bronze);box-shadow:inset 0 0 10px #bc915c11}
+.brakk-profile-card h3{font:700 17px "MR Alegreya",sans-serif;color:var(--gold);margin:0 0 4px}
+.brakk-profile-card p{font-size:15px;line-height:1.22;color:var(--text);margin:0}
+@media(max-height:350px){.brakk-profile-options{justify-content:flex-start;padding:5px 7px;gap:5px}.brakk-profile-options label{grid-template-columns:60px minmax(0,1fr);font-size:13px}.brakk-profile-options select{font-size:14px}.brakk-profile-options p{font-size:13px}.brakk-profile-view{padding:7px 9px}.brakk-profile-card{padding:7px 8px}}
+
+/* Test Lab settings scroll inside their panel; all choice controls stay touch-sized. */
+.brakk-setup .brakk-profile-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start;gap:7px 10px;overflow:auto;overscroll-behavior:contain}
+.brakk-setup .brakk-profile-options label{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;font-size:13px}
+.brakk-setup .brakk-profile-options select{font-size:14px;min-height:44px}
+.brakk-setup #brakk-profile-stats{grid-column:1/-1}
+.brakk-ui .modal{max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow-y:auto}
+.brakk-ui #menu-restart-test{min-height:44px}
+
+/* Editing uses its own six-slot surface; ordinary skill hold still opens help. */
+.skillbar-editor-backdrop{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;z-index:120;background:#020608d9;display:flex;align-items:center;justify-content:center;padding:12px;overscroll-behavior:contain}
+.skillbar-editor{width:min(760px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--bronze);background:linear-gradient(135deg,#263137,#101b20);box-shadow:inset 0 0 0 3px #0b1216,0 8px 40px #000b;padding:15px 18px;color:var(--text);font-family:"MR Alegreya",sans-serif}
+.skillbar-editor h2{margin:0 0 5px;font:700 22px "MR Cinzel",serif;color:var(--gold)}
+.skillbar-editor p{margin:5px 0 10px;font-size:16px;line-height:1.15;color:var(--muted)}
+.skillbar-edit-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;min-width:0}
+.skillbar-edit-slot{position:relative;display:grid;grid-template-rows:auto minmax(30px,auto);align-content:start;gap:4px;padding:4px;min-width:44px;min-height:44px;border:1px solid #bc915c66;background:#0b1216;color:var(--text);font:700 14px "MR Alegreya",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+.skillbar-edit-art{display:block;position:relative;width:100%;height:0;padding-top:100%;pointer-events:none}
+.skillbar-edit-slot img{position:absolute;top:0;left:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.skillbar-edit-slot img[hidden]{display:block!important;visibility:hidden}
+.skillbar-edit-slot .skillbar-slot-name{align-self:center;line-height:1.05;pointer-events:none}
+.skillbar-edit-slot.selected,.skillbar-edit-slot.drop-target{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.skillbar-edit-slot.dragging{opacity:.45}
+.skillbar-slot-number{position:absolute;left:5px;top:5px;min-width:20px;line-height:20px;border:1px solid var(--bronze);background:#0b1216dd;color:var(--gold);font-size:13px;pointer-events:none}
+.skillbar-edit-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.skillbar-edit-actions button{min-width:90px;min-height:44px}
+.skillbar-editor #skillbar-edit-status{min-height:18px;margin:6px 0 0;font-size:14px}
+.skillbar-drag-ghost{position:fixed;z-index:121;width:70px;height:70px;object-fit:cover;transform:translate(-50%,-50%);pointer-events:none;opacity:.9;border:1px solid var(--gold)}
+.brakk-setup #quick-edit-skills{grid-column:1/-1;min-height:44px}
+.quick-skill-preview{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;pointer-events:none}
+.quick-skill-preview>span{display:block;position:relative;min-width:0;height:0;padding-top:100%;border:1px solid #bc915c66;background:#0b121666}
+.quick-skill-preview img{position:absolute;top:0;left:0;display:block;width:100%;height:100%;object-fit:cover}
+.brakk-ui #menu-edit-skills{min-height:44px}
+@media(max-height:350px){.skillbar-editor{width:min(660px,100%);padding:9px 12px}.skillbar-editor h2{font-size:19px}.skillbar-editor p{font-size:14px;margin:4px 0 7px}.skillbar-edit-grid{gap:7px}.skillbar-edit-slot{font-size:12px;grid-template-rows:auto 26px}.skillbar-edit-actions{margin-top:5px}}
+
+.brakk-panel .trial-info{top:12px;right:12px;bottom:12px;left:12px}
+.trial-range-help{border-left:3px solid var(--bronze);padding-left:9px;color:var(--text);font-weight:700}
+.brakk-panel #trial-info-close{position:sticky;bottom:0;min-height:44px;background:var(--ink)}
+
+/* Talent paths use their own radial space; combat retains the fixed hero anchor. */
+.brakk-shell.showing-talents{grid-template-columns:minmax(0,1fr)}
+.brakk-shell.showing-talents>.brakk-hero-card{display:none}
+.brakk-profile-view.has-talent-tree{padding:0;overflow:hidden}
+.brakk-hero-art>img.talent-status-icon{width:26px;height:26px;max-width:26px;inset:auto 0 0 auto;margin:0;object-fit:contain;pointer-events:none;border:1px solid var(--bronze);background:var(--ink)}
+.brakk-enemy-summary{position:relative}
+.brakk-enemy-summary>img.talent-status-icon{position:absolute;width:20px;height:20px;left:25px;bottom:0;object-fit:contain;pointer-events:none;border:1px solid var(--bronze);background:var(--ink)}
+.impact-source{font:700 16px "MR Alegreya",sans-serif;line-height:1.1;color:var(--gold);text-transform:uppercase}
+.talent-tree{height:100%;min-height:0;min-width:0;display:grid;grid-template-rows:44px minmax(0,1fr);background:var(--ink)}
+.talent-toolbar{display:flex;align-items:center;gap:12px;padding:0 7px;border-bottom:1px solid #bc915c66;min-width:0;background:linear-gradient(120deg,#263137f0,#101b20ee)}
+.talent-identity{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.05}
+.talent-identity strong{font:700 16px "MR Cinzel",serif;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.talent-identity span{font-size:12px;color:var(--muted);margin-top:3px}
+.talent-point-count{font:700 15px "MR Alegreya",sans-serif;white-space:nowrap;color:var(--muted)}
+.talent-point-count.has-points{color:var(--gold)}
+.talent-camera-tools{display:flex;align-self:stretch;gap:3px;flex:none}
+.talent-camera-tools button{min-width:44px;min-height:44px;font-size:17px;padding:3px 7px}
+.talent-body{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(185px,28%,250px)}
+.talent-viewport{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#bc915c16,#0b121600 70%)}
+#talent-canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;outline:none}
+.talent-rings circle{fill:none;stroke:#bc915c35;stroke-width:2;stroke-dasharray:6 12}
+.talent-links path{fill:none;stroke:#65707688;stroke-width:8;stroke-linecap:round}
+.talent-links path[data-state=learned]{stroke:var(--gold);stroke-width:9}
+.talent-links path[data-state=available]{stroke:#bc915c99}
+.talent-node{cursor:pointer;outline:none}
+.talent-node-frame{fill:#101b20;stroke:#657076;stroke-width:7}
+.talent-node[data-state=locked] image{opacity:.42;filter:grayscale(1)}
+.talent-node[data-state=available] .talent-node-frame{stroke:var(--bronze);fill:#302b20}
+.talent-node[data-state=learned] .talent-node-frame{stroke:var(--gold)}
+.talent-node.selected .talent-node-frame,.talent-node:focus .talent-node-frame{stroke:#eee7d9;stroke-width:10}
+.talent-node-badge{fill:#172126;stroke:var(--bronze);stroke-width:4}
+.talent-node-rank{font:700 34px "MR Alegreya",sans-serif;fill:var(--gold);pointer-events:none}
+.talent-node[data-state=learned] .talent-node-badge{fill:#284a36;stroke:var(--hp)}
+.talent-node[data-state=locked] .talent-node-badge{stroke:#657076}
+.talent-node[data-state=locked] .talent-node-rank{fill:var(--muted)}
+.talent-map-hint{position:absolute;bottom:3px;left:8px;right:5px;font-size:11px;line-height:1.1;color:var(--muted);pointer-events:none;text-shadow:0 1px 3px #000}
+.talent-detail{min-height:0;min-width:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto 44px auto;gap:5px;padding:8px 9px;border-left:1px solid #bc915c66;background:linear-gradient(140deg,#263137f0,#101b20ee)}
+.talent-detail-path{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.talent-detail-heading{display:flex;align-items:center;gap:7px;min-width:0}
+.talent-detail-heading img{width:44px;height:44px;object-fit:contain;flex:none}
+.talent-detail-heading h2{font:700 17px "MR Cinzel",serif;margin:0;line-height:1.05;color:var(--text);overflow-wrap:anywhere}
+.talent-detail-status{font-size:13px;line-height:1.1;color:var(--gold)}
+.talent-description{min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:15px;line-height:1.2;color:var(--text);margin:0;padding-right:2px}
+.talent-detail-cost{font-size:12px;color:var(--muted);line-height:1.1}
+#talent-learn{width:100%;min-height:44px;padding:4px 6px;font-size:15px}
+.talent-error{font-size:12px;line-height:1.15;color:var(--gold);margin:0;max-height:42px;overflow:auto}
+@media(max-height:350px){.talent-detail{padding:5px 7px;gap:3px}.talent-detail-heading img{width:36px;height:36px}.talent-detail-heading h2{font-size:15px}.talent-description{font-size:14px}.talent-toolbar{gap:7px}.talent-identity strong{font-size:14px}}
+
+/* Grind01: inspect a talent on demand; keep the whole tree area available. */
+.talent-body{display:block;position:relative;overflow:hidden}
+.talent-viewport{width:100%;height:100%}
+.talent-detail{position:absolute;top:0;right:0;bottom:0;width:min(430px,72%);box-sizing:border-box;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr) 44px;gap:7px;padding:10px;background:var(--iron,#172126);box-shadow:-8px 0 24px #000b;border:1px solid var(--bronze)}
+.talent-detail-heading{min-height:44px}.talent-detail-heading h2{flex:1}.talent-detail-heading button{min-height:44px;min-width:52px;padding:4px 8px}
+.talent-detail-copy{min-height:0;overflow-y:auto;overscroll-behavior:contain;display:block;padding:0 3px}
+.talent-detail-copy p,.talent-detail-copy strong,.talent-detail-copy span{display:block;margin:0 0 9px}
+.talent-description{overflow:visible;white-space:pre-line;font-size:17px;line-height:1.25;color:var(--text);text-align:left}
+.talent-detail-cost{margin-top:10px!important}.talent-archetype{max-width:145px;min-width:80px;min-height:44px;background:var(--iron);color:var(--text);border:1px solid var(--bronze);font:700 15px "MR Alegreya",sans-serif}
+.talent-archetype-overview{position:absolute;top:0;right:0;bottom:0;left:0;overflow-y:auto;padding:12px;background:#0b1216}
+.talent-archetype-overview h2{margin:0 0 5px;font:700 19px "MR Cinzel",serif}.talent-archetype-overview>p{margin:0 0 12px;color:var(--muted);max-width:65ch}
+.talent-archetype-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.talent-archetype-card{display:grid;grid-template-columns:44px 1fr;gap:6px 10px;padding:10px;text-align:left;min-height:90px;white-space:normal}
+.talent-archetype-card img{width:44px;height:44px;grid-row:span 2}.talent-archetype-card strong{font:700 17px "MR Cinzel",serif}.talent-archetype-card span{font-size:15px;line-height:1.2;color:var(--muted)}
+.inventory-grid{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:8px;max-width:650px;margin:12px 0}.inventory-slot{aspect-ratio:1;min-height:44px;border:1px solid var(--bronze);background:#0b121680;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.inventory-gold{font-size:22px;color:var(--gold);margin:7px 0}.arena-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.arena-controls button{min-height:44px}.arena-summary{font-size:16px;line-height:1.2;color:var(--gold)}
+@media(max-width:720px){.talent-camera-tools{gap:2px}.talent-archetype{max-width:95px}.talent-camera-tools button{padding:3px 5px}.talent-identity strong{font-size:13px}.talent-identity span{font-size:11px}.talent-point-count{font-size:12px}#talent-archetypes{font-size:13px}.talent-toolbar{flex-wrap:wrap}.talent-detail{width:min(410px,80%)}.talent-description{font-size:16px}}
+
+.brakk-profile-list.inventory-list{display:block}.inventory-list .inventory-grid{grid-template-columns:repeat(5,clamp(44px,15vh,64px));max-width:100%}.inventory-list .inventory-slot{height:clamp(44px,15vh,64px);box-sizing:border-box}.inventory-list .brakk-profile-card{padding:5px 8px}
+
+/* Inventory uses the same full personal-panel area as Talents. */
+/* Inventory02: approved anatomical layout, shared anonymous body and painted SD frames. */
+.brakk-shell.showing-equipment{grid-template-columns:minmax(0,1fr)}
+.brakk-shell.showing-equipment>.brakk-hero-card{display:none}
+.brakk-profile-view.has-equipment{padding:0;overflow:hidden;background:transparent}
+.equipment-view{height:100%;min-height:0;position:relative;overflow:hidden;background:linear-gradient(130deg,#0811169c,#0b1417bf),var(--stone) center/140% 180% no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.equipment-view *{box-sizing:border-box}
+.equipment-body{display:flex;width:100%;height:100%;min-height:0}
+.equipment-locations{position:absolute;top:0;right:0;bottom:0;left:0}
+.equipment-worn{width:56%;min-width:0;position:relative;border-right:1px solid #bc915c66;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#8c8c7320,transparent 70%)}
+.equipment-section-label{position:absolute;left:13px;top:10px;font:400 11px "MR Cinzel",serif;letter-spacing:.12em;text-transform:uppercase;color:#c0b5a3b3;z-index:2;pointer-events:none}
+.equipment-figure{position:absolute;top:0;right:auto;bottom:0;left:50%;height:100%;width:auto;transform:translateX(-50%);opacity:.48;filter:grayscale(.7) brightness(.95);object-fit:contain;pointer-events:none;user-select:none}
+.equipment-guides{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.equipment-guides path{fill:none;stroke:#bc915c70;stroke-width:1;stroke-linecap:round}
+.equipment-cell{position:absolute;width:var(--gear-size,48px);height:var(--gear-size,48px);transform:translate(-50%,-50%);border:0;padding:0;background:transparent;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;clip-path:none;cursor:default}
+.equipment-cell.occupied{cursor:grab}
+.equipment-well{position:absolute;top:6%;right:6%;bottom:6%;left:6%;background:linear-gradient(135deg,#242a29,#0a1013 70%);box-shadow:inset 0 2px 6px #000d,inset 0 0 0 1px #bc915c18;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+.equipment-rim{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;filter:brightness(.85);z-index:2}
+.equipment-cell.occupied .equipment-rim{filter:brightness(1.05)}
+.equipment-item{position:absolute;top:11%;right:11%;bottom:11%;left:11%;width:78%;height:78%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 3px #000);z-index:1}
+.equipment-empty-symbol{position:absolute;top:24%;right:24%;bottom:24%;left:24%;width:52%;height:52%;object-fit:contain;opacity:.30;pointer-events:none}
+.equipment-slot-label{position:absolute;top:calc(100% - 1px);left:50%;transform:translateX(-50%);white-space:nowrap;font:400 11px/1 "MR Alegreya",sans-serif;color:var(--muted);text-shadow:0 1px 2px #000;pointer-events:none;letter-spacing:.01em}
+.equipment-cell[data-key="head"] .equipment-slot-label,.equipment-cell[data-key="chest"] .equipment-slot-label,.equipment-cell[data-key="waist"] .equipment-slot-label,.equipment-cell[data-key="legs"] .equipment-slot-label,.equipment-cell[data-key="feet"] .equipment-slot-label{display:none}
+.equipment-cell:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.equipment-cell[data-drop=valid] .equipment-rim{filter:brightness(1.5) drop-shadow(0 0 3px #e4c185aa)}
+.equipment-cell[data-drop=over] .equipment-well{background:#7f663859;box-shadow:inset 0 0 0 2px var(--gold),0 0 10px #e4c18555}
+.equipment-cell[data-drop=over] .equipment-rim{filter:brightness(1.8) drop-shadow(0 0 4px #e4c185)}
+.equipment-cell.drag-source .equipment-item{opacity:.22}
+.equipment-bag{width:44%;min-width:0;padding:12px 15px 9px;background:linear-gradient(135deg,#17212628,#08101338);display:flex;flex-direction:column;align-items:stretch;position:relative}
+.equipment-bag-heading{display:flex;align-items:center;gap:10px;padding-bottom:7px;border-bottom:1px solid #bc915c55}
+.equipment-bag-heading h2{margin:0;font:700 21px "MR Cinzel",serif;color:var(--text)}
+.equipment-capacity{margin-left:auto;color:var(--muted);font:400 15px "MR Alegreya",sans-serif}
+.equipment-totals{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 10px}
+.equipment-stat{display:flex;align-items:center;gap:5px;min-width:0;color:var(--gold)}
+.equipment-stat img{width:20px;height:20px;opacity:.8}
+.equipment-stat strong{font:700 20px/1 "MR Alegreya",sans-serif;font-variant-numeric:tabular-nums}
+.equipment-stat span{font:400 12px/1 "MR Alegreya",sans-serif;color:var(--muted);display:block;margin-top:3px}
+.equipment-bag-grid{display:grid;grid-template-columns:repeat(5,var(--gear-size,48px));grid-template-rows:repeat(2,var(--gear-size,48px));justify-content:space-between;gap:7px 4px;margin:0;max-width:100%;flex-shrink:0}
+.equipment-bag-grid .equipment-cell{position:relative;left:auto;top:auto;transform:none}
+.equipment-gold{display:flex;align-items:center;gap:7px;margin:12px 0 0;font:700 20px "MR Alegreya",sans-serif;color:var(--gold)}
+.equipment-gold img{width:27px;height:30px;object-fit:contain}
+.equipment-hint{margin:5px 0 0;color:var(--muted);font:400 12px "MR Alegreya",sans-serif}
+.equipment-view.in-combat .equipment-cell.occupied{cursor:default}
+.equipment-detail{position:absolute;z-index:15;right:13px;bottom:12px;width:calc(44% - 22px);max-height:calc(100% - 74px);overflow:auto;padding:12px;background:linear-gradient(130deg,#273137ff,#101b20ff);border:1px solid var(--bronze);box-shadow:0 5px 20px #000c;display:grid;gap:6px}
+.equipment-detail header{display:flex;align-items:center;gap:7px;min-height:44px}
+.equipment-detail img{width:38px;height:38px;object-fit:contain}
+.equipment-detail h3{margin:0;flex:1;font:700 16px/1.1 "MR Cinzel",serif;color:var(--text)}
+.equipment-close{border:1px solid #bc915c77;background:#101b20;color:var(--text);font:400 15px "MR Alegreya",sans-serif;min-height:44px;min-width:44px;padding:4px 7px}
+.equipment-detail p{margin:0;font:400 15px/1.2 "MR Alegreya",sans-serif;color:var(--text)}
+.equipment-detail .equipment-item-type{color:var(--muted);font-size:12px}
+.equipment-detail strong{font:700 18px "MR Alegreya",sans-serif;color:var(--gold)}
+.equipment-detail .equipment-detail-hint{color:var(--muted);font-size:12px;margin-top:3px}
+.equipment-ghost{position:absolute;z-index:45;width:var(--gear-size,48px);height:var(--gear-size,48px);pointer-events:none;filter:drop-shadow(0 5px 5px #000a);transform:translate(-50%,-72%)}
+.equipment-ghost img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.equipment-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.equipment-empty-symbol{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.equipment-stat>svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;opacity:.8}
+.equipment-item-fallback{position:absolute;top:20%;left:10%;width:80%;color:var(--muted);font:700 14px "MR Alegreya",sans-serif;z-index:1;pointer-events:none}
+.equipment-view.stale .equipment-body{opacity:.65}
+.equipment-error{position:absolute;bottom:var(--equipment-detail-bottom,10px);left:7px;right:7px;z-index:16;margin:0;padding:7px;border:1px solid var(--bronze);background:var(--iron);font-size:14px;color:var(--gold)}
+.equipment-detail{bottom:var(--equipment-detail-bottom,10px);max-height:calc(100% - var(--equipment-detail-bottom,10px) - 10px)}
+.equipment-instruction-host{margin-top:auto;padding-top:6px;flex-shrink:0}
+.equipment-instruction-host .physical-enemy-banner{position:relative;top:auto;left:auto;right:auto;height:auto;min-height:54px;width:100%;margin:0;padding:4px 6px;gap:5px}
+.equipment-instruction-host .physical-enemy-banner img{width:30px;height:30px}
+.equipment-instruction-host .physical-enemy-icon{width:22px;height:24px}
+.equipment-instruction-host .physical-enemy-text strong{font-size:15px}
+.equipment-instruction-host .physical-enemy-text span{font-size:13px;line-height:1.1}
+.equipment-view.has-physical-task .equipment-hint{display:none}
+.equipment-bag-heading .equipment-gold{order:1;margin:0 0 0 auto;font-size:16px;gap:3px;white-space:nowrap}
+.equipment-bag-heading .equipment-gold img{width:19px;height:22px}
+.equipment-view.has-physical-task .equipment-capacity{order:2;margin-left:4px}
+@media(max-width:720px),(max-height:350px){
+.equipment-bag{padding:6px 10px}
+.equipment-bag-heading{padding-bottom:4px;gap:7px}.equipment-bag-heading h2{font-size:19px}
+.equipment-totals{padding:6px 0 8px;gap:5px}.equipment-stat>svg{width:17px;height:17px}.equipment-stat strong{font-size:18px}.equipment-stat span{font-size:11px}
+.equipment-gold{margin-top:9px;font-size:18px}.equipment-hint{font-size:11px}.equipment-detail{padding:8px;gap:5px}.equipment-detail h3{font-size:14px}.equipment-detail p{font-size:14px}
+}
+
+.loot-toast{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:25;display:flex;align-items:center;gap:10px;margin:0;padding:8px 17px;max-width:90%;border:1px solid #bc915caa;background:linear-gradient(110deg,#142026e8,#0b1216e8);box-shadow:0 4px 18px #0007;color:var(--gold);font:700 22px "MR Alegreya",sans-serif;white-space:nowrap;pointer-events:none}
+.loot-toast img{width:37px;height:40px;object-fit:contain;flex:none}
+
+/* Feedback01: a shared physical instruction stays visible while Inventory is open. */
+.physical-enemy-banner{position:absolute;top:7px;left:10px;right:10px;min-height:44px;height:50px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:4px 8px;border:1px solid var(--bronze);background:var(--iron);z-index:5;pointer-events:none}
+.physical-enemy-banner img{width:38px;height:38px;object-fit:contain;flex:none}.physical-enemy-icon{width:30px;height:30px;flex:none;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.physical-enemy-text{min-width:0;display:flex;flex-direction:column;gap:2px}.physical-enemy-text strong{font:700 17px "MR Alegreya",sans-serif;line-height:1.05;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.physical-enemy-text span{font-size:14px;line-height:1.1;color:var(--text);overflow-wrap:anywhere}
+.brakk-panel.has-enemy-instruction .brakk-shell{height:calc(100% - 58px);margin-top:58px}
+.talent-node-name{font:700 26px "MR Alegreya",sans-serif;fill:var(--text);pointer-events:none}.talent-node-type{font:400 22px "MR Alegreya",sans-serif;fill:var(--muted);pointer-events:none}.talent-node[data-kind=passive] .talent-node-frame{stroke-width:5}.talent-kind-copy{font-size:16px;line-height:1.2;color:var(--gold)}
+@media(max-height:350px){.physical-enemy-banner{height:48px;left:8px;right:8px;gap:6px;padding:3px 6px}.physical-enemy-text strong{font-size:15px}.physical-enemy-text span{font-size:13px}.physical-enemy-banner img{width:34px;height:34px}.brakk-panel.has-enemy-instruction .brakk-shell{height:calc(100% - 54px);margin-top:54px}}
+
+/* Loot01 uses the same painted frame, tinted separately from the item image. */
+.equipment-cell.occupied .equipment-rim{filter:grayscale(1) brightness(1.15)}
+.equipment-quality-rim{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;background:var(--item-quality);opacity:.88;-webkit-mask-image:url('/rpg/images/inventory-frame-02.webp');mask-image:url('/rpg/images/inventory-frame-02.webp');-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:drop-shadow(0 0 1px var(--item-quality))}
+.equipment-detail h3{color:var(--item-quality)}
+.equipment-discard{min-height:44px;justify-self:end;padding:4px 12px;font-size:15px}
+.loot-toast{flex-direction:column;align-items:stretch;gap:6px;max-width:90%;white-space:normal}
+.loot-toast-line{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;max-width:100%}
+.loot-item-line{color:var(--item-quality);font-size:20px}
+.loot-item-line img{width:37px;height:40px}
+.loot-item-line span{overflow:hidden;text-overflow:ellipsis;max-width:65vw}
+
+/* Weapons01 keeps stack counts above the existing painted rim. */
+.equipment-count{position:absolute;right:5px;bottom:4px;z-index:4;min-width:16px;padding:0 3px;border-radius:3px;background:var(--ink);color:var(--text);font:700 17px "MR Alegreya",sans-serif;line-height:20px;text-shadow:0 1px 2px #000;pointer-events:none}
+.equipment-item-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;grid-column:1/-1}
+.equipment-item-actions button{min-width:64px;min-height:44px;padding:4px 12px;font-size:16px}
+.equipment-item-actions button+button{margin-left:8px}
+.trial-impact.miss .impact-number{font-size:clamp(48px,12vh,88px);color:var(--muted)}
+
+/* Dungeon setup uses the existing controls across the available width. */
+.quick-trial.dungeon-setup .brakk-profile-options{grid-column:1/-1}
+.quick-trial.dungeon-building .quick-cards{grid-column:1/-1;grid-template-columns:minmax(0,1fr)}

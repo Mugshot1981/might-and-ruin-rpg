@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b21">
+  <title>Might &amp; Ruin — SD files</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/maintenance.css">
+  <script defer src="/client-identity.js"></script>
+  <script defer src="/maintenance.js"></script>
+</head>
+<body>
+  <section class="rotate-screen"><h1>Rotate your phone</h1><p>Use landscape for SD file management.</p></section>
+  <div class="maintenance-app">
+    <header class="maintenance-header"><div><p class="eyebrow">Might &amp; Ruin</p><h1>SD files</h1></div><p id="sd-status" role="status">Connecting to the board…</p><a id="back-to-game" href="/">Back to game</a><button id="sd-fullscreen" type="button" class="secondary" aria-label="Full screen">Full screen</button></header>
+    <main class="maintenance-layout">
+      <section class="card folders" aria-labelledby="folder-title">
+        <div class="section-heading"><h2 id="folder-title">Folders &amp; files</h2><button id="refresh-files" type="button" class="secondary" disabled>Refresh</button></div>
+        <nav class="folder-navigation" aria-label="Current SD folder"><button id="folder-up" type="button" class="secondary" disabled>Up</button><strong id="current-path">/rpg</strong><button id="new-folder" type="button" disabled>New folder</button></nav>
+        <form id="folder-form" class="folder-form" hidden><label for="folder-name">Folder name</label><input id="folder-name" type="text" autocomplete="off" maxlength="80" placeholder="e.g. audio"><button id="folder-create" type="submit">Create</button><button id="folder-cancel" type="button" class="secondary">Cancel</button></form>
+        <div id="file-list" class="file-list" aria-label="Folder contents"><p class="muted">Waiting for SD…</p></div>
+        <button id="more-files" type="button" class="secondary" hidden>Load more</button>
+        <p id="sd-capacity" class="capacity"></p>
+      </section>
+      <section class="card transfers" aria-labelledby="upload-title">
+        <div class="section-heading"><h2 id="upload-title">Upload files</h2><span class="root-badge">/rpg only</span></div>
+        <p class="upload-help">Images, audio, cards and data. Files go into the open folder. An existing file is replaced after the new upload is complete and verified.</p>
+        <div class="upload-chooser"><label class="file-chooser" for="upload-files">Choose files<input id="upload-files" type="file" multiple disabled></label><span id="selection-count" class="muted">No files selected</span></div>
+        <ol id="upload-list" class="upload-list" aria-label="Upload progress"></ol>
+        <div class="upload-actions"><button id="upload-start" type="button" disabled>Upload to this folder</button><button id="upload-cancel" type="button" class="secondary" disabled>Cancel upload</button></div>
+        <p id="sd-message" class="message" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <footer class="maintenance-footer">Keep the board powered and stay on its Wi-Fi until uploads finish. Combat must be stopped.</footer>
+  </div>
+</body>
+</html>

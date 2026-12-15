@@ -1,0 +1,329 @@
+{
+  "target": "/rpg/images/",
+  "files": [
+    {
+      "file": "phone-ui/assets/torn-cloth-01.webp",
+      "bytes": 6690,
+      "sha256": "5b3d33527baca2b740d950c92e204febe1b9f8e7ccdce032db31c9ac266f3643",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/torn-cloth-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/torn-cloth-01.png",
+      "source_sha256": "b13dd8a9d9ee7e6b8513a8831eefb2a44ef76be957fdc3b8354881d66276c0af",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/cracked-bone-01.webp",
+      "bytes": 6634,
+      "sha256": "82b9c6557d0652bc42884b3d67a97b9f314ff031ba37b3996fd6ffae5fe86d36",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/cracked-bone-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/cracked-bone-01.png",
+      "source_sha256": "7a9292c2542aa07b1ddf64105f2c3f108b338fb87c3f76c04131f24e0dfd19b6",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/broken-buckle-01.webp",
+      "bytes": 8044,
+      "sha256": "14ccdd150d1e0b2a5f9fb60fa29b0f38552e8249c0923df5b9296bb95ce6be73",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/broken-buckle-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/broken-buckle-01.png",
+      "source_sha256": "09ed73f02aeddddc08d78e027814b7c062458550fca08ac610a52610d3aa7502",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/chipped-figurine-01.webp",
+      "bytes": 5466,
+      "sha256": "579df57056e75faf900ee4170eafc96f10b03e8409d617db92c42d2ddd58d4c5",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/chipped-figurine-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/chipped-figurine-01.png",
+      "source_sha256": "fd7aa28a305276a23af3e39e3a8f2612ee986d7a6c1aaf5408c9baad901f0bac",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/raiders-club-01.webp",
+      "bytes": 4348,
+      "sha256": "9ce2f73c24857d70b30698df51c77008cd4826fa43f3aa22c66ed2027f00f48e",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/raiders-club-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/raiders-club-01.png",
+      "source_sha256": "512eddc10f36dc11d753ddbfdd83e27b5a752af6b48d78b86b80775f5df1c990",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/patched-vest-01.webp",
+      "bytes": 7026,
+      "sha256": "f652497e9b54d85f5a4016f6833ac0be6b369ee097adf537cb62791caf985cb7",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/patched-vest-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/patched-vest-01.png",
+      "source_sha256": "760d805576b7850a62378e9d7548a62b0424d73e6813b64aef44df3b343d73d9",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/leather-wraps-01.webp",
+      "bytes": 7066,
+      "sha256": "bd2fd6d4d33f12e6cbb6c59b0aff1235b3081134db10ba927ce66d7dca4986cc",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/leather-wraps-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/leather-wraps-01.png",
+      "source_sha256": "e6c73fd4349ed9b6f327f15ea725764ff6355b6bcde4dd009629a068b03ee056",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/faded-charm-02.webp",
+      "bytes": 3870,
+      "sha256": "246b3e38d660f2a1616dea7f4f6bc783ca6889057e37cbada6cd893e375bdec6",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/faded-charm-02.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/faded-charm-02.png",
+      "source_sha256": "02cf2898cf523bee5114a60aa1d74ef667b4fad08b3aa11d068031a2383f6b8a",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/ironbound-club-01.webp",
+      "bytes": 4374,
+      "sha256": "daa88d3f7e894605447e5cdffe6843d1c2904452c11444787805909b5e0d8695",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/ironbound-club-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/ironbound-club-01.png",
+      "source_sha256": "0df84af4c117c40f3dbd7e749a7d7f7f98d25e80e515bf2334ad73bf2a987930",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/reinforced-vest-01.webp",
+      "bytes": 6998,
+      "sha256": "653b566d0f7afbc5ec872d3b0a0cdacd9fc7f2df96816fc7890b38156884322c",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/reinforced-vest-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/reinforced-vest-01.png",
+      "source_sha256": "f63a6946a7b7ee62f2ca2568122f54dd4453189b7530161bb4d58591b7989dc0",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/stitched-trousers-01.webp",
+      "bytes": 5012,
+      "sha256": "23070d13fe38c33bc85865807fdc094b6451ca310e6a04e49b6b25741a98c14f",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/stitched-trousers-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/stitched-trousers-01.png",
+      "source_sha256": "52ff0635400e91e29f5690d4bf702dda4f8eefc21d611cd230b405aa0fe22c94",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/raider-boots-01.webp",
+      "bytes": 8812,
+      "sha256": "c2fb07876a9ce58efeca555f60986cdcab809160f98bce044e44c240c754a1ac",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/raider-boots-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/raider-boots-01.png",
+      "source_sha256": "82d56eb85ac9c425acbfac4c625f6f4fca1ec0e838d1d1d4b7b63682e1f25c92",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/hardened-bracers-01.webp",
+      "bytes": 7054,
+      "sha256": "9a29ad1fdf47aee9218f4b5d54a4d15fb1e0a5c8d2e58b17521dea185c725319",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/hardened-bracers-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/hardened-bracers-01.png",
+      "source_sha256": "d0fd01a31f9656ce3e495ef5670abe073ee97949c179bfdccea415e1ca096b40",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/etched-charm-01.webp",
+      "bytes": 4232,
+      "sha256": "4b9c605bbe895fd43de4311bc6e01a841618b571c1ae6ef17cb129a980e5eac6",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/etched-charm-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/etched-charm-01.png",
+      "source_sha256": "7c95f64b42e1b980721179f3b002f469d08f6f0a6e4afa1687038f6b75bf605c",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/splitter-01.webp",
+      "bytes": 4594,
+      "sha256": "5cca9b8e72e460e0f09dd06e44a6ea3ff42d272cd83b7c20cc1d71c93918111d",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/splitter-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/splitter-01.png",
+      "source_sha256": "8adcc42ac53fc2c1f018f7bfabb68d383b79a707e68d666a11d47f68cf563991",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/veterans-vest-01.webp",
+      "bytes": 6430,
+      "sha256": "a446d2354c17619c58806193624bd04005bd1b268d7208bdebb98eb43251709d",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/veterans-vest-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/veterans-vest-01.png",
+      "source_sha256": "baab2b0cd66be611e5a38268faa142ddb6e9de71f7bad57a5c4229b3e33106b2",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/warding-ring-01.webp",
+      "bytes": 5062,
+      "sha256": "d21ab9f93c7201d420edd92a0c71af0f32af08c16b3d079d0d0c7a36470dacf8",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/warding-ring-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/warding-ring-01.png",
+      "source_sha256": "a04cf0a4ff1e431d5ffef57cc791f18b732d8567212115612b4b7719c1bde000",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    },
+    {
+      "file": "phone-ui/assets/runebound-charm-01.webp",
+      "bytes": 3992,
+      "sha256": "2eb02b087534033ca8d701dd76abaa9537a7adeea339bae2fc5db8f62f88a33e",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/runebound-charm-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/raider-loot-01/runebound-charm-01.png",
+      "source_sha256": "d5a8368658526a90bbc769a73bf2a50a067b9d7f4fb67bbf168cceefabb1799d",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+    }
+  ]
+}

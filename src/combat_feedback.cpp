@@ -1,0 +1,105 @@
+#include "combat_feedback.h"
+#include "combat_trial.h"
+namespace rpg {
+namespace {
+void mark(BoardOverlay& overlay,int tile,uint8_t red,uint8_t green,uint8_t blue,int facing=-1) {
+  if(tile<0 || tile>=TILE_COUNT)return;
+  auto& p=overlay.tiles[tile];p.active=true;p.red=red;p.green=green;p.blue=blue;p.facing=facing;
+}
+void destinationCue(BoardOverlay& overlay,int tile,int face,uint32_t now,bool turnOnly=false){
+  if(tile<0||tile>=TILE_COUNT||face<0||face>5)return;
+  static const int ledForFacing[6]={0,5,4,3,2,1};const int head=(now/140)%6;
+  auto& destination=overlay.tiles[tile];destination=BoardPixelHint();destination.active=destination.individual=true;destination.facing=face;
+  const uint8_t pulse=uint8_t(16+((now/160)%4)*5);
+  for(int led=0;led<6;++led){auto& p=destination.leds[led];p.red=pulse/2;p.green=pulse;p.blue=pulse+10;
+    if(turnOnly&&led==head){p.red=18;p.green=40;p.blue=60;}
+  }
+  auto& facing=destination.leds[ledForFacing[face]];facing.red=facing.green=facing.blue=255;
+
+}
+}
+EnemyMotionCue enemyMotionCue(const CombatEngine& engine){
+  EnemyMotionCue cue;const auto& s=engine.view();const auto& k=s.skills;
+  if(s.phase!=CombatPhase::Playing||s.recovery||
+     (s.block!=CombatBlock::None&&s.block!=CombatBlock::Moving))return cue;
+  if(s.pending.active()){
+    cue.actor=s.pending.actor;cue.kind=s.pending.kind;cue.to=s.pending.to;cue.facing=s.pending.facing;
+  }else if(k.motion.actor){
+    // Keep the approved first crack impact before requesting an Upheaval placement.
+    if(k.motion.talent==static_cast<uint8_t>(Talent::Upheaval)&&k.effect.skill==Skill::Faultline&&uint32_t(engine.now()-k.effect.started)<420)return cue;
+    cue.actor=k.motion.actor;cue.kind=k.motion.turnOnly?CombatAction::Turn:CombatAction::Move;cue.to=k.motion.to;cue.facing=k.motion.facing;
+  }
+  if(!cue.actor||cue.actor>COMBAT_MAX_UNITS)return EnemyMotionCue();
+  const auto& u=s.units[cue.actor-1];
+  if(!u.id||!u.hp||u.team!=CombatTeam::Enemy||cue.to<0||cue.to>=TILE_COUNT||cue.facing<0||cue.facing>5||!engine.certainTile(cue.to))return EnemyMotionCue();
+  const auto seen=engine.pieceSighting(cue.actor);
+  if(seen.presence!=PiecePresence::Present&&seen.presence!=PiecePresence::Missing)return EnemyMotionCue();
+  cue.from=u.tile;cue.lifted=seen.presence==PiecePresence::Missing&&engine.certainTile(u.tile);
+  if(!engine.certainTile(cue.from))return EnemyMotionCue();
+  return cue;
+}
+bool enemyMotionFeedback(const CombatEngine& engine,BoardOverlay& overlay){
+  const auto cue=enemyMotionCue(engine);
+  if(!cue.actor){
+    const auto& s=engine.view();const uint8_t actor=s.pending.active()?s.pending.actor:s.skills.motion.actor;
+    if(actor&&actor<=COMBAT_MAX_UNITS&&s.units[actor-1].team==CombatTeam::Enemy&&
+       (s.block==CombatBlock::None||s.block==CombatBlock::Moving)){
+      const auto seen=engine.pieceSighting(actor);const int from=s.units[actor-1].tile,to=s.pending.active()?s.pending.to:s.skills.motion.to;
+      if(!engine.certainTile(from)||!engine.certainTile(to)||seen.presence==PiecePresence::Uncertain||seen.presence==PiecePresence::Duplicate){
+        if(to>=0&&to<TILE_COUNT&&to!=from)overlay.tiles[to]=BoardPixelHint();
+        if(from>=0&&from<TILE_COUNT){overlay.tiles[from]=BoardPixelHint();mark(overlay,from,150,0,90);}
+        return true;
+      }
+    }
+    return false;
+  }
+  const uint32_t now=engine.now();const int head=(now/140)%6;
+  if(cue.from!=cue.to){
+    auto& source=overlay.tiles[cue.from];source=BoardPixelHint();
+    if(!cue.lifted){source.active=source.individual=true;
+      for(int led=0;led<6;++led){auto& p=source.leds[led];p.red=4;p.green=12;p.blue=20;
+        if(led==head){p.red=35;p.green=145;p.blue=205;}else if(led==(head+5)%6){p.red=18;p.green=70;p.blue=100;}}
+    }
+  }
+  destinationCue(overlay,cue.to,cue.facing,now,cue.kind==CombatAction::Turn);
+  return true;
+}
+void combatFeedback(const CombatEngine& engine,const PieceSighting* enemies,uint8_t count,BoardOverlay& overlay) {
+  overlay=BoardOverlay();const auto& s=engine.view();
+  if(trialSkillFeedback(engine,overlay)){enemyMotionFeedback(engine,overlay);return;}
+  if(enemies)for(uint8_t i=0;i<count && i<COMBAT_MAX_UNITS;++i) {
+    const auto& enemy=enemies[i];
+    if(enemy.presence==PiecePresence::Present)mark(overlay,enemy.tile,140,32,28,enemy.facing);
+  }
+  if(s.phase!=CombatPhase::Playing)return;
+  if(s.block==CombatBlock::Restore || s.block==CombatBlock::Sensors || s.block==CombatBlock::Remove) {
+    for(const auto& u:s.units)if(u.id && (!s.blockedActor || u.id==s.blockedActor))
+      mark(overlay,u.tile,150,0,90,u.facing);
+    return;
+  }
+  const auto& active=s.units[s.active-1];
+  if(s.pending.active()) {
+    mark(overlay,active.tile,110,25,15,active.facing);
+    mark(overlay,s.pending.to,190,65,20,s.pending.facing);enemyMotionFeedback(engine,overlay);return;
+  }
+  uint8_t costs[TILE_COUNT]={};
+  if(s.block==CombatBlock::Moving)engine.moves(costs);
+  for(uint8_t t=0;t<TILE_COUNT;++t) {
+    if(costs[t]==1)mark(overlay,t,15,100,35);
+    else if(costs[t]==2)mark(overlay,t,125,75,10);
+  }
+  mark(overlay,active.tile,150,120,40,active.facing);
+}
+bool minionPlacementFeedback(const CombatTrial& trial,BoardOverlay& overlay){
+  const auto& run=trial.minions();
+  if(run.stage!=MinionStage::Remove&&run.stage!=MinionStage::Place&&run.stage!=MinionStage::Rest)return false;
+  const auto& engine=trial.engine();const auto& state=engine.view();
+  if(state.skills.effect.sequence&&uint32_t(engine.now()-state.skills.effect.started)<900)return false;
+  overlay=BoardOverlay();overlay.hideKnown=true;
+  const auto& hero=state.units[0];
+  mark(overlay,hero.tile,run.heroPlaced?10:150,run.heroPlaced?45:0,run.heroPlaced?65:90,hero.facing);
+  if(run.stage==MinionStage::Remove){for(const auto& enemy:state.units)if(enemy.id&&enemy.team==CombatTeam::Enemy&&!enemy.hp)mark(overlay,enemy.tile,150,0,90,enemy.facing);}
+  else if(run.stage==MinionStage::Place&&run.certain&&run.heroPlaced)destinationCue(overlay,run.tile,run.facing,engine.now());
+  return true;
+}
+}

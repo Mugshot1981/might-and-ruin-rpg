@@ -9,7 +9,7 @@
 void setup() {
   Serial.begin(115200);
   delay(500);
-  Serial.println("MIGHT AND RUIN RPG | BOARD BASIS 01");
+  Serial.println("MIGHT AND RUIN RPG | BOSS TRIAL 02");
   rpg::loadPhysicalCalibration();
   Serial.println(rpg::calibrationStatus().message);
   initialiseerSensoren();

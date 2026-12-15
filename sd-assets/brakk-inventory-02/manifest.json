@@ -1,0 +1,65 @@
+{
+  "target": "/rpg/images/",
+  "files": [
+    {
+      "file": "phone-ui/assets/equipment-figure-02.webp",
+      "bytes": 42994,
+      "sha256": "4c615411c1f55195979f828a8f4876a7d531a2ef497aba4e40a7321a8c68a812",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/equipment-figure-02.webp",
+      "width": 512,
+      "height": 768,
+      "source_file": "assets/art-reference/inventory-02/equipment-figure-02.png",
+      "source_sha256": "7afdd23ad963455fc5b81669ca681270988ab68682a8b39ca2cf99a04a44679d",
+      "source_dimensions": [
+        1024,
+        1536
+      ],
+      "export": "Exact approved Preview02 export. Mechanical RGBA WebP resize only; transparent background retained.",
+      "generation_id": "exec-08ed1191-1097-469f-bf59-8a21518e75e0",
+      "approval": "Joas approved interactive Inventory02; anonymous body guide, not a character."
+    },
+    {
+      "file": "phone-ui/assets/inventory-frame-02.webp",
+      "bytes": 4778,
+      "sha256": "7257d07b10d245f62d3039067a25afe2384559d6fd9fa7eec2ad02dd3bc85eeb",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/inventory-frame-02.webp",
+      "width": 192,
+      "height": 192,
+      "source_file": "assets/art-reference/inventory-02/inventory-frame-02.png",
+      "source_sha256": "cbea917e797a148c537b1b08179bef81a1a31837a2e869a6191cdc38e7f1aba4",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Preview02 export. Mechanical RGBA WebP resize only; transparent background retained.",
+      "generation_id": "exec-42cdc3ce-06ea-4232-89f1-f7ffd151ecc6",
+      "approval": "Joas approved interactive Inventory02; anonymous body guide, not a character."
+    },
+    {
+      "file": "phone-ui/assets/loot-pouch-02.webp",
+      "bytes": 6418,
+      "sha256": "a63feaa126c9899ca37660e6af24166f214e8dfa671d698c973d4179c1f1a70f",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/loot-pouch-02.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/inventory-02/loot-pouch-02.png",
+      "source_sha256": "8fe3720b1a8c05e0d1b3ed792bea18975f92388782dac1d186cef6c0a3a4088f",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Exact approved Preview02 export. Mechanical RGBA WebP resize only; transparent background retained.",
+      "generation_id": "exec-bf345335-5fc7-4baa-b69b-89c538a3b536",
+      "approval": "Joas approved interactive Inventory02; anonymous body guide, not a character."
+    }
+  ]
+}

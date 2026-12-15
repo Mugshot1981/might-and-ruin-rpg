@@ -1,0 +1,26 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),{environment,clone}=require("./live_ui_harness");
+const base=process.argv[2],read=s=>JSON.parse(fs.readFileSync(base+s,"utf8"));
+(async()=>{
+ const w=environment(read(".playing"));await w.flush();
+ await w.find("character-inventory").emit("click");assert.equal(w.find("inventory-slots").children.length,10);assert(w.find("inventory-gold").textContent.includes("0"));
+ await w.find("character-combat").emit("click");w.state=read(".looted");await w.refresh();assert(w.find("loot-notice").textContent.includes("1 gold looted"));
+ const text=w.find("loot-notice").textContent;await w.refresh();assert.equal(w.find("loot-notice").textContent,text);
+ w.state=read(".rest");await w.refresh();assert.equal(w.find("arena-next-wave").disabled,false);assert.equal(w.find("arena-summary").textContent,"Wave 1 · 3 / 3 defeated · 3 gold looted");
+ assert(w.find("trial-panel").textContent.includes("Full HP"));
+ await w.find("character-talents").emit("click");assert.equal(w.find("talent-archetype-overview").hidden,false);
+ await w.find("talent-archetype-warrior").emit("click");assert.equal(w.find("talent-archetype-overview").hidden,true);assert.equal(w.find("talent-detail").hidden,true);
+ await w.find("talent-node-breach").emit("click");assert.equal(w.find("talent-detail").hidden,false);assert(w.find("talent-detail").textContent.includes("Move to a free hex"));
+ await w.find("talent-detail-close").emit("click");assert.equal(w.find("talent-detail").hidden,true);
+ await w.find("character-combat").emit("click");w.onCombat=body=>{assert.equal(body.action,"next-wave");};await w.find("arena-next-wave").emit("click");await w.flush();
+ assert(w.requests.some(r=>r.body.action==="next-wave"));
+ w.state=read(".complete");await w.refresh();assert(w.find("arena-summary").textContent.includes("18 gold looted"));
+ const future=clone(read(".rest")),t=future.combat.talents,g=future.combat.progression;
+ future.combat.brakk.level=t.level=g.level=3;t.points=g.points=1;g.xp=g.levelXp=48;g.nextLevelXp=72;
+ for(let i=1;i<=11;++i)t.branches.push({key:`test-${i}`,name:`Test archetype ${i}`,description:"Test data only.",icon:"faultline-01.webp",radius:135,angle:0});
+ t.nodes.push({id:7,key:"test-cross-talent",name:"Cross-archetype test",description:"Test data only.",icon:"faultline-01.webp",branch:"test-11",parent:"test-11",requires:[1],cost:1,ranks:1,radius:255,angle:0,skill:0});
+ const f=environment(future);await f.flush();await f.find("character-talents").emit("click");assert.equal(f.find("talent-archetype").children.length,12);
+ await f.find("talent-archetype-test-11").emit("click");assert(!f.find("talent-node-breach"));await f.find("talent-node-test-cross-talent").emit("click");assert.equal(f.find("talent-learn").disabled,false);
+ f.onCombat=body=>{assert.equal(body.action,"talent-learn");assert.equal(body.talent,"7");};await f.find("talent-learn").emit("click");await f.flush();assert(f.requests.some(r=>r.body.talent==="7"));
+ console.log("Grind UI: 10 slots, real gold and once-only notice, rest/continue, run total, 12 archetypes, closeable details and cross-archetype prerequisites passed");
+})().catch(error=>{console.error(error);process.exit(1);});

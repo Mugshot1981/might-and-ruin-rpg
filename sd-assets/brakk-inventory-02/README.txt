@@ -1,0 +1,1 @@
+Copy the three files from images/ into the existing /rpg/images/ folder on the SD card. Keep all existing images and audio. No automatic SD write. These are the approved anonymous body guide, painted slot rim and money pouch.

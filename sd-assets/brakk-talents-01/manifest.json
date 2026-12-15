@@ -1,0 +1,27 @@
+{
+  "fracture-01.webp": {
+    "path": "/rpg/images/fracture-01.webp",
+    "bytes": 6842,
+    "sha256": "dfd318c7b10cfd7d0131fc41d79bad60c6aac1317c8b53fa7e1b73c20cc0b5fc"
+  },
+  "upheaval-01.webp": {
+    "path": "/rpg/images/upheaval-01.webp",
+    "bytes": 7564,
+    "sha256": "e7efd8f6a1e15e35bb99f05b580ef10ede286c7e8c86e8379cf59ad92351822b"
+  },
+  "aftershock-01.webp": {
+    "path": "/rpg/images/aftershock-01.webp",
+    "bytes": 7024,
+    "sha256": "63e05edd1ee6eec995a0a1b8d163dd51327301a0a06574df8c39809310573dcb"
+  },
+  "full-weight-01.webp": {
+    "path": "/rpg/images/full-weight-01.webp",
+    "bytes": 7132,
+    "sha256": "db9aa47c3082b330bb827a3f0fca331cc5d57687998db910d0c31655f1165493"
+  },
+  "impact-guard-01.webp": {
+    "path": "/rpg/images/impact-guard-01.webp",
+    "bytes": 6352,
+    "sha256": "19197a2ab231c8d11cbe6ddb43150d64982ca7fc8eb8ad082207e0f5755a4eb5"
+  }
+}

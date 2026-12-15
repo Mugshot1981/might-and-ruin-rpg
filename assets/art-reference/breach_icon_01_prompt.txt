@@ -1,0 +1,19 @@
+Built-in image generation; final edit, square opaque source. References: prior
+rush draft as edit target; Sword Strike and Faultline as painted palette/frame
+references. User correction: no Brakk or identifiable hero; any hero may rush.
+
+Edit the first reference into a CHARACTER-INDEPENDENT fantasy RPG BREACH / RUSH
+skill icon. Remove Brakk and all identifiable characters completely. Replace
+the central figure with one universal rugged leather adventurer boot pushing
+powerfully off rough stone, its sole and heel kicking back, a decisive amber-
+gold burst and long painterly motion streaks sweeping diagonally lower left to
+upper right to communicate a fast dash. Show only the boot and a short cropped
+ankle wrapped in neutral cloth; no body, head, face, orc, hero portrait, hand,
+pawn or sword. Large simple dark silhouette with crisp warm copper-gold lit
+edges, visible at64–128px. Preserve the thin weathered square bronze frame and
+dark teal-black painterly background. Sibling skill icons establish paintwork,
+bold forms, material style and palette. One clear icon, no scene details, text,
+letters or watermark. Warm gold sparks/dust are physical motion energy.
+
+Source is preserved; mechanical export: RGB, Lanczos128x128, WebP quality90,
+method6. No character portrait or image bytes embedded in firmware.

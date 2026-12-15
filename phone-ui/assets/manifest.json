@@ -1,0 +1,714 @@
+{
+  "/assets/brakk-01.webp": {
+    "file": "phone-ui/assets/brakk-01.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "sha256": "4b73f8e4839b779f5c8d3d453eb2b64f65d060c670f8d15483af6d84778f02ba",
+    "bytes": 24934,
+    "storage": "sd",
+    "sd_path": "/rpg/images/brakk-01.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": true,
+    "source_file": "assets/art-reference/brakk_avatar_01.png",
+    "source_sha256": "fb4e453fc8e33085d2658ffe8f61e249d88e61226ca2c10c4aea482e15a93810",
+    "export": "ImageMagick Lanczos resize 256x256, WebP quality90, method6, alpha-quality100, sharp-yuv; no repainting or crop"
+  },
+  "/assets/stone-02.webp": {
+    "file": "phone-ui/assets/stone-02.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "sha256": "561b83b6104651f7f90c40aee4ff09044425ee17da75311e8420f28185b39af8",
+    "bytes": 148068,
+    "storage": "sd",
+    "sd_path": "/rpg/images/stone-02.webp",
+    "width": 1280,
+    "height": 720,
+    "alpha": false,
+    "source_file": "phone-ui/assets/stone-01.webp",
+    "source_sha256": "5823b461571df5bf0a9965e72a09ee67c6883fe1eabe226fc1efdf419e4c30c2",
+    "export": "ImageMagick Lanczos resize max1280, WebP quality78, method6; proportional CSS border-image slices retained"
+  },
+  "/assets/cinzel-01.ttf": {
+    "file": "phone-ui/assets/cinzel-01.ttf.gz",
+    "mime": "font/ttf",
+    "encoding": "gzip",
+    "sha256": "5f96cf57cda1b9470cb571cd3ffee050d5ffc5420b1f1851bb833081ed4ba6d9",
+    "decoded_sha256": "f4d83d34d1f6c741193e4acf4b3dff9531e5a67b6aa65228d00a7db72a4e0f34",
+    "bytes": 59234
+  },
+  "/assets/alegreya-regular-01.ttf": {
+    "file": "phone-ui/assets/alegreya-regular-01.ttf.gz",
+    "mime": "font/ttf",
+    "encoding": "gzip",
+    "sha256": "f9f2e05f78b6167ed75ad4a4f237b3b28ad58cdc46faaa6da0caea5afca887c4",
+    "decoded_sha256": "8fab634196007afca839f1e5a6fb300976daff55d8528b590ef032f01b14ea10",
+    "bytes": 125301
+  },
+  "/assets/alegreya-bold-01.ttf": {
+    "file": "phone-ui/assets/alegreya-bold-01.ttf.gz",
+    "mime": "font/ttf",
+    "encoding": "gzip",
+    "sha256": "811a443c8f7fe750ee9d1420f8ffb47fc5a971337aeba21ff9557c5d621294d4",
+    "decoded_sha256": "a3055a1893759bdbd7504bb22abc583769e7974c49353176eac0b03792c9fb8e",
+    "bytes": 126290
+  },
+  "/assets/font-licenses.txt": {
+    "file": "phone-ui/assets/font-licenses.txt",
+    "mime": "text/plain; charset=utf-8",
+    "encoding": "identity",
+    "sha256": "30a508a507d1e8dc7ab1212034aa9fd30a9fb89047342281444a7aae421050af",
+    "bytes": 8790
+  },
+  "/assets/fighting-stick-01.webp": {
+    "file": "phone-ui/assets/fighting-stick-01.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "bytes": 4088,
+    "sha256": "c599080aa3bb9152e3524e80f3afcd03326328a6f44f3025ae421141218e3a00",
+    "storage": "sd",
+    "sd_path": "/rpg/images/fighting-stick-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_reference": "Existing approved wireframe 02 revision 2 Fighting Stick PNG; saved original libfile_2560878fed808191bc9bc9053c4af854",
+    "source_sha256": "3ccdee2aeedca9544dc6178dd578ab5f530c20fb5edb3f718ed27ffb9a01771d",
+    "export": "Mechanical ImageMagick Lanczos resize128x128, WebP quality88, method6; no repainting"
+  },
+  "/assets/breath-01.webp": {
+    "file": "phone-ui/assets/breath-01.webp",
+    "bytes": 5730,
+    "sha256": "3c34b491c056b0d3ddba09b8eb2b55ee3d2f53e02f7f74e2aa6acd4ca442bb70",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/breath-01.webp"
+  },
+  "/assets/flame-leap-01.webp": {
+    "file": "phone-ui/assets/flame-leap-01.webp",
+    "bytes": 6060,
+    "sha256": "7b242f60a9fbe2c29651564b7e7dbd64163bf8095998aef22da06fc4b7aa8b34",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/flame-leap-01.webp"
+  },
+  "/assets/sword-strike-01.webp": {
+    "file": "phone-ui/assets/sword-strike-01.webp",
+    "bytes": 6318,
+    "sha256": "db1b8f0deda3800797c97680b12c5745d6855d85819e3c8c749a280ba71fcf94",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/sword-strike-01.webp"
+  },
+  "/assets/push-01.webp": {
+    "file": "phone-ui/assets/push-01.webp",
+    "bytes": 6664,
+    "sha256": "79a9cbecd0e315e8e937ece7e109e9267dca5d45db9612f03b2b713a87e31a62",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/push-01.webp"
+  },
+  "/assets/healing-sparks-01.webp": {
+    "file": "phone-ui/assets/healing-sparks-01.webp",
+    "bytes": 5326,
+    "sha256": "86f8e666bc0f076860fc23439c814627846884d311183b0f9cb41dc5e795b40b",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/healing-sparks-01.webp"
+  },
+  "/assets/veyra-01.webp": {
+    "file": "phone-ui/assets/veyra-01.webp",
+    "bytes": 24480,
+    "sha256": "79b6983dc394f2f722425e0d3044e37aee021485f258449dc264fb544ea1584d",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/veyra-01.webp",
+    "source_file": "assets/art-reference/veyra_avatar_01.png",
+    "source_sha256": "3d0038ff8f0895a17614eb6ac3acf8a55a11f655377c9837386c90deb871c80c"
+  },
+  "/assets/solar-arcanist-01.webp": {
+    "file": "phone-ui/assets/solar-arcanist-01.webp",
+    "bytes": 26120,
+    "sha256": "8f3311a638a1c02519144d34e8619543494ddde4b5eeb771eb04d65cb7cf3cfd",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/solar-arcanist-01.webp",
+    "source_file": "assets/art-reference/solar-arcanist_avatar_01.png",
+    "source_sha256": "5f6978aee9fee4bb410fd973c63d82b519eebd0a08e53a48b4728be1423f21ce"
+  },
+  "/assets/faultline-01.webp": {
+    "file": "phone-ui/assets/faultline-01.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "bytes": 7614,
+    "sha256": "1de2aaf97ffefee50d69e3d9114e774877bcecb2f40506e19abfb86652c4965e",
+    "storage": "sd",
+    "sd_path": "/rpg/images/faultline-01.webp",
+    "source_file": "assets/art-reference/faultline_icon_01.png",
+    "source_sha256": "0d23f455329d60645dec62b423747058e599502f8ac987b7c71db50773bc61e2",
+    "width": 128,
+    "height": 128,
+    "export": "Mechanical resize to 128x128 WebP, quality 88; new built-in generated Faultline reference, 2026-12-11."
+  },
+  "/assets/breach-01.webp": {
+    "file": "phone-ui/assets/breach-01.webp",
+    "bytes": 5266,
+    "sha256": "0784ba2c72a8370dcd06f32ee14547bc02a70aee55b192a9d1c4893d97af423c",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/breach-01.webp",
+    "source_file": "assets/art-reference/breach_icon_02.png",
+    "source_sha256": "b4cbcdad9add7ed89600775b96df5090ca23df99a4ff079d5fa47525d7f46e7b",
+    "export": "128x128 RGB WebP,Lanczos,quality90/method6; exact approved anonymous rush silhouette"
+  },
+  "/assets/fracture-01.webp": {
+    "file": "phone-ui/assets/fracture-01.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "bytes": 6842,
+    "sha256": "dfd318c7b10cfd7d0131fc41d79bad60c6aac1317c8b53fa7e1b73c20cc0b5fc",
+    "storage": "sd",
+    "sd_path": "/rpg/images/fracture-01.webp",
+    "source_file": "assets/art-reference/talents-01/fracture-01.png",
+    "source_sha256": "6aa0952319d05f609a36c7f7479106a4cb1b581e01f1c5858780ef7800305b47",
+    "width": 128,
+    "height": 128,
+    "export": "Mechanical resize to128x128 RGB WebP, Lanczos,quality88/method6; generated talent icon,2026-12-13."
+  },
+  "/assets/upheaval-01.webp": {
+    "file": "phone-ui/assets/upheaval-01.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "bytes": 7564,
+    "sha256": "e7efd8f6a1e15e35bb99f05b580ef10ede286c7e8c86e8379cf59ad92351822b",
+    "storage": "sd",
+    "sd_path": "/rpg/images/upheaval-01.webp",
+    "source_file": "assets/art-reference/talents-01/upheaval-01.png",
+    "source_sha256": "7d781a6f55cb1e9aa04ca67ac752bc1338647f1ba1ad96a1df0c529f7091ffeb",
+    "width": 128,
+    "height": 128,
+    "export": "Mechanical resize to128x128 RGB WebP, Lanczos,quality88/method6; generated talent icon,2026-12-13."
+  },
+  "/assets/aftershock-01.webp": {
+    "file": "phone-ui/assets/aftershock-01.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "bytes": 7024,
+    "sha256": "63e05edd1ee6eec995a0a1b8d163dd51327301a0a06574df8c39809310573dcb",
+    "storage": "sd",
+    "sd_path": "/rpg/images/aftershock-01.webp",
+    "source_file": "assets/art-reference/talents-01/aftershock-01.png",
+    "source_sha256": "276f50ead8c9fa848808ede4385d906479a10b37847188404a3f7ad59784e821",
+    "width": 128,
+    "height": 128,
+    "export": "Mechanical resize to128x128 RGB WebP, Lanczos,quality88/method6; generated talent icon,2026-12-13."
+  },
+  "/assets/full-weight-01.webp": {
+    "file": "phone-ui/assets/full-weight-01.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "bytes": 7132,
+    "sha256": "db9aa47c3082b330bb827a3f0fca331cc5d57687998db910d0c31655f1165493",
+    "storage": "sd",
+    "sd_path": "/rpg/images/full-weight-01.webp",
+    "source_file": "assets/art-reference/talents-01/full-weight-01.png",
+    "source_sha256": "b625265517c75b191d283d4389f3a0fba1a554d8382085c50315d6eba0ccbc39",
+    "width": 128,
+    "height": 128,
+    "export": "Mechanical resize to128x128 RGB WebP, Lanczos,quality88/method6; generated talent icon,2026-12-13."
+  },
+  "/assets/impact-guard-01.webp": {
+    "file": "phone-ui/assets/impact-guard-01.webp",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "bytes": 6352,
+    "sha256": "19197a2ab231c8d11cbe6ddb43150d64982ca7fc8eb8ad082207e0f5755a4eb5",
+    "storage": "sd",
+    "sd_path": "/rpg/images/impact-guard-01.webp",
+    "source_file": "assets/art-reference/talents-01/impact-guard-01.png",
+    "source_sha256": "100e65e480f2cd2a013ab0ef97ef53b9122b3e61fbffbc084f1b4882a571e707",
+    "width": 128,
+    "height": 128,
+    "export": "Mechanical resize to128x128 RGB WebP, Lanczos,quality88/method6; generated talent icon,2026-12-13."
+  },
+  "/assets/starter-tunic-01.webp": {
+    "file": "phone-ui/assets/starter-tunic-01.webp",
+    "bytes": 7722,
+    "sha256": "4f653e01967ff6c096cc423ef1616cd314ea63a1b985824a7fef42eff1899933",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/starter-tunic-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/equipment/starter-tunic-01.png",
+    "source_sha256": "0f864dd51b6f0933c730cd0c0c192a06c8956a82b11ef1849f6bee88f13b429e",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Mechanical128px WebP, quality90, alpha preserved; generated painted starter clothing."
+  },
+  "/assets/worn-trousers-01.webp": {
+    "file": "phone-ui/assets/worn-trousers-01.webp",
+    "bytes": 4906,
+    "sha256": "9e1204151525dcec18cc1b139310c83d9e911e0339b0753c594212d859ab5dab",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/worn-trousers-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/equipment/worn-trousers-01.png",
+    "source_sha256": "a88ec9507afb0e98c7442ef3e2d5119a0c194b76f3d2167f4ee053ffb9d0ba2a",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Mechanical128px WebP, quality90, alpha preserved; generated painted starter clothing."
+  },
+  "/assets/simple-shoes-01.webp": {
+    "file": "phone-ui/assets/simple-shoes-01.webp",
+    "bytes": 6928,
+    "sha256": "d98aab7f8627cc9f2828847d4a5830c0e19e4932b0566f4b00879b3f84ef25ef",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/simple-shoes-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/equipment/simple-shoes-01.png",
+    "source_sha256": "a9120df1e5037e585a610d25a6d28af17b4f409c50d8bdd2844b2fd2a40ed03a",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Mechanical128px WebP, quality90, alpha preserved; generated painted starter clothing."
+  },
+  "/assets/equipment-figure-02.webp": {
+    "file": "phone-ui/assets/equipment-figure-02.webp",
+    "bytes": 42994,
+    "sha256": "4c615411c1f55195979f828a8f4876a7d531a2ef497aba4e40a7321a8c68a812",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/equipment-figure-02.webp",
+    "width": 512,
+    "height": 768,
+    "source_file": "assets/art-reference/inventory-02/equipment-figure-02.png",
+    "source_sha256": "7afdd23ad963455fc5b81669ca681270988ab68682a8b39ca2cf99a04a44679d",
+    "source_dimensions": [
+      1024,
+      1536
+    ],
+    "export": "Exact approved Preview02 export. Mechanical RGBA WebP resize only; transparent background retained.",
+    "generation_id": "exec-08ed1191-1097-469f-bf59-8a21518e75e0",
+    "approval": "Joas approved interactive Inventory02; anonymous body guide, not a character."
+  },
+  "/assets/inventory-frame-02.webp": {
+    "file": "phone-ui/assets/inventory-frame-02.webp",
+    "bytes": 4778,
+    "sha256": "7257d07b10d245f62d3039067a25afe2384559d6fd9fa7eec2ad02dd3bc85eeb",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/inventory-frame-02.webp",
+    "width": 192,
+    "height": 192,
+    "source_file": "assets/art-reference/inventory-02/inventory-frame-02.png",
+    "source_sha256": "cbea917e797a148c537b1b08179bef81a1a31837a2e869a6191cdc38e7f1aba4",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Preview02 export. Mechanical RGBA WebP resize only; transparent background retained.",
+    "generation_id": "exec-42cdc3ce-06ea-4232-89f1-f7ffd151ecc6",
+    "approval": "Joas approved interactive Inventory02; anonymous body guide, not a character."
+  },
+  "/assets/loot-pouch-02.webp": {
+    "file": "phone-ui/assets/loot-pouch-02.webp",
+    "bytes": 6418,
+    "sha256": "a63feaa126c9899ca37660e6af24166f214e8dfa671d698c973d4179c1f1a70f",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/loot-pouch-02.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/inventory-02/loot-pouch-02.png",
+    "source_sha256": "8fe3720b1a8c05e0d1b3ed792bea18975f92388782dac1d186cef6c0a3a4088f",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Preview02 export. Mechanical RGBA WebP resize only; transparent background retained.",
+    "generation_id": "exec-bf345335-5fc7-4baa-b69b-89c538a3b536",
+    "approval": "Joas approved interactive Inventory02; anonymous body guide, not a character."
+  },
+  "/assets/torn-cloth-01.webp": {
+    "file": "phone-ui/assets/torn-cloth-01.webp",
+    "bytes": 6690,
+    "sha256": "5b3d33527baca2b740d950c92e204febe1b9f8e7ccdce032db31c9ac266f3643",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/torn-cloth-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/torn-cloth-01.png",
+    "source_sha256": "b13dd8a9d9ee7e6b8513a8831eefb2a44ef76be957fdc3b8354881d66276c0af",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/cracked-bone-01.webp": {
+    "file": "phone-ui/assets/cracked-bone-01.webp",
+    "bytes": 6634,
+    "sha256": "82b9c6557d0652bc42884b3d67a97b9f314ff031ba37b3996fd6ffae5fe86d36",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/cracked-bone-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/cracked-bone-01.png",
+    "source_sha256": "7a9292c2542aa07b1ddf64105f2c3f108b338fb87c3f76c04131f24e0dfd19b6",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/broken-buckle-01.webp": {
+    "file": "phone-ui/assets/broken-buckle-01.webp",
+    "bytes": 8044,
+    "sha256": "14ccdd150d1e0b2a5f9fb60fa29b0f38552e8249c0923df5b9296bb95ce6be73",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/broken-buckle-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/broken-buckle-01.png",
+    "source_sha256": "09ed73f02aeddddc08d78e027814b7c062458550fca08ac610a52610d3aa7502",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/chipped-figurine-01.webp": {
+    "file": "phone-ui/assets/chipped-figurine-01.webp",
+    "bytes": 5466,
+    "sha256": "579df57056e75faf900ee4170eafc96f10b03e8409d617db92c42d2ddd58d4c5",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/chipped-figurine-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/chipped-figurine-01.png",
+    "source_sha256": "fd7aa28a305276a23af3e39e3a8f2612ee986d7a6c1aaf5408c9baad901f0bac",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/raiders-club-01.webp": {
+    "file": "phone-ui/assets/raiders-club-01.webp",
+    "bytes": 4348,
+    "sha256": "9ce2f73c24857d70b30698df51c77008cd4826fa43f3aa22c66ed2027f00f48e",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/raiders-club-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/raiders-club-01.png",
+    "source_sha256": "512eddc10f36dc11d753ddbfdd83e27b5a752af6b48d78b86b80775f5df1c990",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/patched-vest-01.webp": {
+    "file": "phone-ui/assets/patched-vest-01.webp",
+    "bytes": 7026,
+    "sha256": "f652497e9b54d85f5a4016f6833ac0be6b369ee097adf537cb62791caf985cb7",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/patched-vest-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/patched-vest-01.png",
+    "source_sha256": "760d805576b7850a62378e9d7548a62b0424d73e6813b64aef44df3b343d73d9",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/leather-wraps-01.webp": {
+    "file": "phone-ui/assets/leather-wraps-01.webp",
+    "bytes": 7066,
+    "sha256": "bd2fd6d4d33f12e6cbb6c59b0aff1235b3081134db10ba927ce66d7dca4986cc",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/leather-wraps-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/leather-wraps-01.png",
+    "source_sha256": "e6c73fd4349ed9b6f327f15ea725764ff6355b6bcde4dd009629a068b03ee056",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/faded-charm-02.webp": {
+    "file": "phone-ui/assets/faded-charm-02.webp",
+    "bytes": 3870,
+    "sha256": "246b3e38d660f2a1616dea7f4f6bc783ca6889057e37cbada6cd893e375bdec6",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/faded-charm-02.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/faded-charm-02.png",
+    "source_sha256": "02cf2898cf523bee5114a60aa1d74ef667b4fad08b3aa11d068031a2383f6b8a",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/ironbound-club-01.webp": {
+    "file": "phone-ui/assets/ironbound-club-01.webp",
+    "bytes": 4374,
+    "sha256": "daa88d3f7e894605447e5cdffe6843d1c2904452c11444787805909b5e0d8695",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/ironbound-club-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/ironbound-club-01.png",
+    "source_sha256": "0df84af4c117c40f3dbd7e749a7d7f7f98d25e80e515bf2334ad73bf2a987930",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/reinforced-vest-01.webp": {
+    "file": "phone-ui/assets/reinforced-vest-01.webp",
+    "bytes": 6998,
+    "sha256": "653b566d0f7afbc5ec872d3b0a0cdacd9fc7f2df96816fc7890b38156884322c",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/reinforced-vest-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/reinforced-vest-01.png",
+    "source_sha256": "f63a6946a7b7ee62f2ca2568122f54dd4453189b7530161bb4d58591b7989dc0",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/stitched-trousers-01.webp": {
+    "file": "phone-ui/assets/stitched-trousers-01.webp",
+    "bytes": 5012,
+    "sha256": "23070d13fe38c33bc85865807fdc094b6451ca310e6a04e49b6b25741a98c14f",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/stitched-trousers-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/stitched-trousers-01.png",
+    "source_sha256": "52ff0635400e91e29f5690d4bf702dda4f8eefc21d611cd230b405aa0fe22c94",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/raider-boots-01.webp": {
+    "file": "phone-ui/assets/raider-boots-01.webp",
+    "bytes": 8812,
+    "sha256": "c2fb07876a9ce58efeca555f60986cdcab809160f98bce044e44c240c754a1ac",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/raider-boots-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/raider-boots-01.png",
+    "source_sha256": "82d56eb85ac9c425acbfac4c625f6f4fca1ec0e838d1d1d4b7b63682e1f25c92",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/hardened-bracers-01.webp": {
+    "file": "phone-ui/assets/hardened-bracers-01.webp",
+    "bytes": 7054,
+    "sha256": "9a29ad1fdf47aee9218f4b5d54a4d15fb1e0a5c8d2e58b17521dea185c725319",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/hardened-bracers-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/hardened-bracers-01.png",
+    "source_sha256": "d0fd01a31f9656ce3e495ef5670abe073ee97949c179bfdccea415e1ca096b40",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/etched-charm-01.webp": {
+    "file": "phone-ui/assets/etched-charm-01.webp",
+    "bytes": 4232,
+    "sha256": "4b9c605bbe895fd43de4311bc6e01a841618b571c1ae6ef17cb129a980e5eac6",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/etched-charm-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/etched-charm-01.png",
+    "source_sha256": "7c95f64b42e1b980721179f3b002f469d08f6f0a6e4afa1687038f6b75bf605c",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/splitter-01.webp": {
+    "file": "phone-ui/assets/splitter-01.webp",
+    "bytes": 4594,
+    "sha256": "5cca9b8e72e460e0f09dd06e44a6ea3ff42d272cd83b7c20cc1d71c93918111d",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/splitter-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/splitter-01.png",
+    "source_sha256": "8adcc42ac53fc2c1f018f7bfabb68d383b79a707e68d666a11d47f68cf563991",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/veterans-vest-01.webp": {
+    "file": "phone-ui/assets/veterans-vest-01.webp",
+    "bytes": 6430,
+    "sha256": "a446d2354c17619c58806193624bd04005bd1b268d7208bdebb98eb43251709d",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/veterans-vest-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/veterans-vest-01.png",
+    "source_sha256": "baab2b0cd66be611e5a38268faa142ddb6e9de71f7bad57a5c4229b3e33106b2",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/warding-ring-01.webp": {
+    "file": "phone-ui/assets/warding-ring-01.webp",
+    "bytes": 5062,
+    "sha256": "d21ab9f93c7201d420edd92a0c71af0f32af08c16b3d079d0d0c7a36470dacf8",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/warding-ring-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/warding-ring-01.png",
+    "source_sha256": "a04cf0a4ff1e431d5ffef57cc791f18b732d8567212115612b4b7719c1bde000",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/runebound-charm-01.webp": {
+    "file": "phone-ui/assets/runebound-charm-01.webp",
+    "bytes": 3992,
+    "sha256": "2eb02b087534033ca8d701dd76abaa9537a7adeea339bae2fc5db8f62f88a33e",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/runebound-charm-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/raider-loot-01/runebound-charm-01.png",
+    "source_sha256": "d5a8368658526a90bbc769a73bf2a50a067b9d7f4fb67bbf168cceefabb1799d",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Exact approved Loot01 RGBA WebP:128px,Lanczos,quality90/method6. No rarity border or stats baked in."
+  },
+  "/assets/caravan-shortbow-01.webp": {
+    "file": "phone-ui/assets/caravan-shortbow-01.webp",
+    "bytes": 5352,
+    "sha256": "f2fe4a952a69d85e45af2f4f6ed2ded34dfebed96f7d59f5f70995fd50498910",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/caravan-shortbow-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/weapons-01/caravan-shortbow-01.png",
+    "source_sha256": "e9f5d3d6b0479a0c1a312dac1e790cc794de7fd5e5f2878fe23a5bffdc6da911",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "RGBA128px,Lanczos,WebPquality90/method6; original transparent artwork preserved."
+  },
+  "/assets/healing-potion-01.webp": {
+    "file": "phone-ui/assets/healing-potion-01.webp",
+    "bytes": 5860,
+    "sha256": "233be9cc00c30779abbc11fbd962dc52ed6e78fdc6edf053b618a3764ea77744",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/healing-potion-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/weapons-01/healing-potion-01.png",
+    "source_sha256": "ece622152ec1a71f990ad1fb6220cc702356161845ddde4cccd2728d260be592",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "RGBA128px,Lanczos,WebPquality90/method6; original transparent artwork preserved."
+  }
+}

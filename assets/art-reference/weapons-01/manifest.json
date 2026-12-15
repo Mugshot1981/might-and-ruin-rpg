@@ -1,0 +1,45 @@
+{
+  "generation": "built-in image_gen",
+  "prompts": {
+    "bow": "Use case: stylized-concept. Asset type: ONE standalone fantasy RPG inventory weapon icon, square canvas, actual transparent background. Subject: a simple common wooden shortbow, complete curved honey-brown wooden limbs, taut clearly visible bowstring connecting the two tips, dark leather wrapping at the central grip. No arrow. Hand-painted stylized fantasy item art with bold readable silhouette, angular warm light planes, dark painted contours and restrained wood brush texture, matching a humble wooden fighting stick. Warm light from upper left. Complete object centered diagonally from lower left to upper right, thick enough to read at48px; fit both bow tips and the entire string with generous clear margins. Only the single bow object. No person, hands, body, pedestal, floor, background, icon border, UI, text, letters, numbers, rarity-colored outline or magic glow. Preserve real alpha transparency.",
+    "potion": "Use case: stylized-concept. Asset type: ONE standalone fantasy RPG inventory consumable icon, square canvas, actual transparent background. Subject: a single squat clear amber-glass healing potion bottle containing rich ruby-red liquid, short narrow neck sealed by a plain cork, simple dark brown leather tie around the neck. Humble common fantasy equipment, no ornament or label. Hand-painted stylized fantasy item art with bold readable silhouette, angular warm light planes, dark painted contours and restrained glass/leather brush texture, matching warm painterly wooden RPG weapons and leather gear. Warm light from upper left. Complete bottle centered, largely front view with slight three-quarter depth, filling roughly80percent of square with generous clear margins. Only one bottle. No person, hands, body, pedestal, floor, background, icon border, UI, text, letters, numbers, rarity-colored outline or magical glow. Preserve real alpha transparency."
+  },
+  "files": [
+    {
+      "file": "phone-ui/assets/caravan-shortbow-01.webp",
+      "bytes": 5352,
+      "sha256": "f2fe4a952a69d85e45af2f4f6ed2ded34dfebed96f7d59f5f70995fd50498910",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/caravan-shortbow-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/weapons-01/caravan-shortbow-01.png",
+      "source_sha256": "e9f5d3d6b0479a0c1a312dac1e790cc794de7fd5e5f2878fe23a5bffdc6da911",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "RGBA128px,Lanczos,WebPquality90/method6; original transparent artwork preserved."
+    },
+    {
+      "file": "phone-ui/assets/healing-potion-01.webp",
+      "bytes": 5860,
+      "sha256": "233be9cc00c30779abbc11fbd962dc52ed6e78fdc6edf053b618a3764ea77744",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/healing-potion-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/weapons-01/healing-potion-01.png",
+      "source_sha256": "ece622152ec1a71f990ad1fb6220cc702356161845ddde4cccd2728d260be592",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "RGBA128px,Lanczos,WebPquality90/method6; original transparent artwork preserved."
+    }
+  ]
+}

@@ -41,7 +41,7 @@
     "phone-ui/board.css",
     "phone-ui/board.js"
   ],
-  "scope": "Physical observations and hardware tests only. No RPG combat, player ownership, monster profiles or progression.",
+  "scope": "Live landscape interface01 with real RAM party/character/controller configuration, existing shared board/combat, pregame/setup separation, SD assets and disabled unavailable progression/save systems.",
   "shared_code_maintenance": "Propagate reviewed hardware fixes consciously to both projects; record their source revisions.",
   "tile_corrections": {
     "source_file": "src/spelcontroller.cpp",
@@ -60,5 +60,577 @@
     "adaptation": "Only Arduino byte changed to uint8_t and function moved to namespace rpg; calculations unchanged.",
     "tile_2": "Existing src/sensoren.cpp correction retained without a second application.",
     "storage": "No NVS or SD writes added."
+  },
+  "rpg_session": {
+    "base_repository": "Mugshot1981/might-and-ruin-rpg",
+    "base_branch": "main",
+    "base_commit": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "scope": "Temporary 2-4 hero session, 1-4 phone controllers, sequential physical pairing and live identity.",
+    "domain": [
+      "include/game_session.h",
+      "src/game_session.cpp"
+    ],
+    "http_adapter": "src/phone_service.cpp",
+    "interface": [
+      "phone-ui/session.js",
+      "phone-ui/board.js",
+      "phone-ui/index.html",
+      "phone-ui/board.css"
+    ],
+    "server_storage": "RAM only; no NVS or SD writes added.",
+    "browser_storage": "Random browser recognition key; no character progression stored.",
+    "hardware_path": "Existing board, CAN, LED/audio drivers, calibration reader, recognition core and tile corrections unchanged."
+  },
+  "rpg_combat": {
+    "base_repository": "Mugshot1981/might-and-ruin-rpg",
+    "base_branch": "main",
+    "base_commit": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "base_local_patch": "might_and_ruin_rpg_combatproef_01.py",
+    "scope": "Generic encounter/mob registration, multiple independent enemies and target selection; current room has two AI Goblin Warriors. No XP, rescue or persistence.",
+    "domain": [
+      "src/combat_rules.cpp",
+      "src/combat_engine.cpp"
+    ],
+    "profile": "src/combat_profile.cpp: EncounterDefinition, MobDefinition, party-scaled stats and supported AI profile; no fixed G1/G2 logic outside room data.",
+    "physical_session_adapter": "src/combat_trial.cpp",
+    "shared_observation": "src/piece_binding.cpp",
+    "http": [
+      "src/phone_http.cpp",
+      "src/combat_http.cpp",
+      "src/phone_service.cpp"
+    ],
+    "feedback": "src/combat_feedback.cpp; generic RGB overlay in board_service.cpp",
+    "interface": "Embedded phone-ui/combat.js plus existing board/session integration",
+    "storage": "RAM only; existing physical calibration is still read-only; no NVS or SD writes.",
+    "unmodified_hardware": [
+      "src/bord.cpp",
+      "src/sensoren.cpp",
+      "src/physical_core.cpp",
+      "src/tile_corrections.cpp",
+      "src/calibration_store.cpp",
+      "src/leduitvoer37.cpp",
+      "src/audio_test.cpp"
+    ],
+    "base_local_patch_sha256": "35ae793d19510d27229f3cbf0383aadf81d2928358063fe10ba9fda06c5f21a4",
+    "delivery": "might_and_ruin_rpg_combatproef_02.py",
+    "capacity": "PATTERN_COUNT simultaneous unique physical patterns, currently 12; actual calibrated availability may be lower. Mob actor IDs follow the actual party, labels are profile data."
+  },
+  "rpg_board_ui_01": {
+    "base_commit": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "base_local_patches": [
+      "combatproef_02",
+      "art_reference_01",
+      "style_reference_02"
+    ],
+    "delivery": "might_and_ruin_rpg_board_ui_01.py",
+    "room": "Shared RoomDefinition supplies engine allowed mask and state JSON; room.js derives complete hex floor/wall/door drawing. Physical coordinates unchanged.",
+    "shared_ui": [
+      "phone-ui/style.css",
+      "phone-ui/board.css",
+      "phone-ui/ui.js",
+      "phone-ui/room.js"
+    ],
+    "assets_manifest": "phone-ui/assets/manifest.json",
+    "asset_source": "Original approved Brakk PNG and stone/fonts from unchanged approved kamerproef_01.html. Full OFL licenses retained. Fonts gzip-compressed for transport; decoded bytes unchanged.",
+    "solo": "Explicit user decision: 1-4 heroes. New provisional mob entry 15 HP / 5 base damage; former 2-4 values retained.",
+    "storage": "UI embedded in firmware; RAM session only. No SD/NVS writes or new save semantics.",
+    "webserver_api_verification": {
+      "repository": "espressif/arduino-esp32",
+      "ref": "2.0.17",
+      "path": "libraries/WebServer/src/WebServer.h",
+      "blob": "d472d8d772e80e9f283b5c2d07b28659f277030b",
+      "contract": "send_P(int, PGM_P, PGM_P, size_t) supports explicit binary length."
+    },
+    "verification": "Host software and browser-only recorded API QA; no native ESP build or physical-board test for this version."
+  },
+  "rpg_sd_beheer_01": {
+    "base_commit": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "base_local_patch": "might_and_ruin_rpg_board_ui_01.py; 105 known local source files checked by delivery installer",
+    "delivery": "might_and_ruin_rpg_sd_beheer_01.py",
+    "sd_hardware_source": {
+      "repository": "Mugshot1981/might-and-ruin",
+      "branch": "main",
+      "commit": "bbfde4713f38811cacac7ccd6df9275e56e1a64e",
+      "path": "src/audio.cpp",
+      "contract": "Existing FSPI wiring: SD.begin(10, spi, 4000000), spi.begin(12,13,11,10). Reuses wiring only, not wargame logic or audio task."
+    },
+    "storage": "src/sd_service.cpp; FAT-safe /rpg paths, paginated list, mkdir, streamed reads, sequential upload with bounded chunks/size/CRC and temporary publication/recovery files.",
+    "http": "src/sd_http.cpp; existing client/boot validation; host-only writes outside combat/binding; combat_http guard blocks session/combat mutations during upload.",
+    "ui": "phone-ui/maintenance.{html,css,js}, shared style.css/fonts and client-identity.js; no image dependencies on the maintenance page.",
+    "asset_change": "Brakk and stone source bytes unchanged, no longer firmware-embedded; existing URLs served from /rpg/images. One-time sd=1 URL suffix bypasses previous immutable browser cache; mutable SD responses no-store.",
+    "image_manifest": "phone-ui/assets/manifest.json records SD destinations plus exact original checksums.",
+    "sdk_contract": {
+      "repository": "espressif/arduino-esp32",
+      "ref": "2.0.17",
+      "files": [
+        "libraries/WebServer/src/Parsing.cpp",
+        "cores/esp32/WString.h"
+      ],
+      "contract": "Raw body handling uses String(plainBuf), which cannot preserve binary NUL. URL-encoded base64 chunks preserve arbitrary bytes; WString supports unsigned long long for SD sizes."
+    },
+    "verification": "17 host C++ executables plus JS checks including maintenance; tests simulate filesystem, network boundaries and selected interruption/failure cases. No native ESP32 build, physical SD/Wi-Fi or real-phone browser test in this delivery."
+  },
+  "rpg_webassets_01": {
+    "base_commit": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "base_local_patch": "might_and_ruin_rpg_sd_beheer_01.py; 119 known local files",
+    "delivery": "might_and_ruin_rpg_webassets_01.py",
+    "sd_package": "might_and_ruin_rpg_sd_startbestanden_02.zip",
+    "conversion": "Mechanical ImageMagick resize/WebP export of approved originals; no repainting, compositing or new image generation. Original Brakk PNG, stone01 WebP and reference HTML unchanged.",
+    "exports": {
+      "/assets/brakk-01.webp": {
+        "file": "phone-ui/assets/brakk-01.webp",
+        "sd_path": "/rpg/images/brakk-01.webp",
+        "bytes": 24934,
+        "sha256": "4b73f8e4839b779f5c8d3d453eb2b64f65d060c670f8d15483af6d84778f02ba",
+        "width": 256,
+        "height": 256,
+        "source_file": "assets/art-reference/brakk_avatar_01.png",
+        "source_sha256": "fb4e453fc8e33085d2658ffe8f61e249d88e61226ca2c10c4aea482e15a93810",
+        "export": "ImageMagick Lanczos resize 256x256, WebP quality90, method6, alpha-quality100, sharp-yuv; no repainting or crop"
+      },
+      "/assets/stone-02.webp": {
+        "file": "phone-ui/assets/stone-02.webp",
+        "sd_path": "/rpg/images/stone-02.webp",
+        "bytes": 148068,
+        "sha256": "561b83b6104651f7f90c40aee4ff09044425ee17da75311e8420f28185b39af8",
+        "width": 1280,
+        "height": 720,
+        "source_file": "phone-ui/assets/stone-01.webp",
+        "source_sha256": "5823b461571df5bf0a9965e72a09ee67c6883fe1eabe226fc1efdf419e4c30c2",
+        "export": "ImageMagick Lanczos resize max1280, WebP quality78, method6; proportional CSS border-image slices retained"
+      }
+    },
+    "frame": "Retain normalized slice: 68/941 vertically and 68/1672 horizontally, with existing output widths. Resize does not change board geometry or layout.",
+    "scope": "Only derived assets, current SD aliases, image URLs, asset manifest, relevant tests and documentation. No game/SD upload protocol/calibration changes.",
+    "verification": "Source hashes, decoded image dimensions/alpha and visual asset inspection; native host/API/JS checks and safe installer tests. No ESP build, native browser or new physical phone check in this export round. Existing SD maintenance was reported SD=OK on hardware."
+  },
+  "rpg_interface_01": {
+    "base_commit": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "base_local_patch": "might_and_ruin_rpg_webassets_01.py; 122 known base files checked",
+    "approved_reference": {
+      "file": "might_and_ruin_rpg_wireframe_02.html",
+      "library_file_id": "libfile_49e23ae07c688191b1bae138e821c47b",
+      "version": 2,
+      "sha256": "427decd5e73878502a1d8e23e534ff69593a43d0d15172caf861c2dd0dd65929"
+    },
+    "delivery": "might_and_ruin_rpg_interface_01.py",
+    "sd_package": "might_and_ruin_rpg_sd_startbestanden_03.zip",
+    "server_change": "SessionHero.characterId and atomic createParty with unique profiles and registered controllers; strict create request lists; existing count-only create remains compatible. Startup/state identify interface01. Error messages translated; game rules retained.",
+    "ui": "Refactored session/combat clients retain validators; pregame.js owns preparation, app.js owns gameplay/menu; board.js preserves room/physical rendering and API polling; camera.js only changes view; ui.js remains shared hero/HP inspection.",
+    "constraints": "No exploration, patrol, XP/talent/save/load/equipment/volume systems added. No simulated players, no UI confirmation of physical moves, no pattern/NVS overrides.",
+    "new_asset": {
+      "file": "phone-ui/assets/fighting-stick-01.webp",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "bytes": 4088,
+      "sha256": "c599080aa3bb9152e3524e80f3afcd03326328a6f44f3025ae421141218e3a00",
+      "storage": "sd",
+      "sd_path": "/rpg/images/fighting-stick-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_reference": "Existing approved wireframe 02 revision 2 Fighting Stick PNG; saved original libfile_2560878fed808191bc9bc9053c4af854",
+      "source_sha256": "3ccdee2aeedca9544dc6178dd578ab5f530c20fb5edb3f718ed27ffb9a01771d",
+      "export": "Mechanical ImageMagick Lanczos resize128x128, WebP quality88, method6; no repainting"
+    },
+    "verification": "19 native host executables plus JS checks using actual API snapshots; installer safety tests recorded separately. No native ESP32 build or actual browser/phone/multitouch test this round."
+  },
+  "rpg_interface_02": {
+    "source": "installed Interface01,130 known files; RPG main checkpoint4bfea7a plus local patches",
+    "scope": "explicit positions and shared personal character choices; fixed heroes; actual damage feedback; Chrome fullscreen controls",
+    "hero_pattern_source": {
+      "repository": "Mugshot1981/might-and-ruin",
+      "branch": "main",
+      "commit": "bbfde4713f38811cacac7ccd6df9275e56e1a64e",
+      "file": "include/units.h",
+      "blob": "0fe0f40315831b1a950aa3fbcbfceedeb2c217f0"
+    },
+    "patterns": {
+      "Brakk": 1,
+      "Veyra": 3,
+      "Nim": 2,
+      "Orren": 4
+    },
+    "unchanged": "NVS, calibration, physical recognition/corrections, geometry, combat rules and balance, art/SD assets",
+    "verification": "host engine/API and Node DOM/UI checks; installer safety checks; no native ESP32 build or physical Chrome phone test",
+    "browser_limit": "Chromium launcher present, binary absent; actual fullscreen failure cause not confirmed"
+  },
+  "boss_trial_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "source_local": "verified Interface 02 patch chain",
+    "scope": "physical skill bossfight; no phone board or HP",
+    "rules": "docs/BOSS_TRIAL_01.md",
+    "preserved": [
+      "NVS format and content",
+      "sensor margins and empirical tile corrections",
+      "CAN protocol",
+      "wiring and physical geometry"
+    ],
+    "new_assets": "five painted ability icons mechanically exported to 128px WebP; existing Fighting Stick image used as style reference",
+    "verification": "host C++/HTTP/LED/audio and Node DOM checks; no native ESP32, browser, phone or physical-board claim"
+  },
+  "boss_trial_02": {
+    "source": "4bfea7a + known local Boss Trial 01",
+    "rules": "docs/BOSS_TRIAL_02.md",
+    "solar_pattern": 10,
+    "solar_pattern_source": "explicit user response 2026-12-10",
+    "crit_damage": 4,
+    "crit_healing_total": 5,
+    "portrait_generation": "built-in image_gen with approved Duskborn master identity and Brakk avatar framing reference",
+    "image_storage": "SD only; mechanical256px WebP exports preserve alpha",
+    "verification": "host C++/HTTP/LED/audio and Node DOM tests; no native ESP32, rendered-browser, phone or physical claim"
+  },
+  "boss_trial_02_fullscreen_01": {
+    "source": "exact known Boss Trial 02 on RPG main 4bfea7a",
+    "cause": "quick placement hid the old header and had no fullscreen control",
+    "scope": "restore placement Full Screen via shared ui.js function; visible refusal; enter/exit state",
+    "verification": "Node DOM/API boundary tests and JS syntax; no actual browser/phone or native ESP32 claim",
+    "rules": "docs/BOSS_TRIAL_02_FULLSCREEN_01.md"
+  },
+  "brakk_trial_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baselines": [
+      "Boss Trial 02",
+      "Boss Trial 02 + fullscreen 01"
+    ],
+    "delivery": "might_and_ruin_rpg_brakk_01.py",
+    "scope": "one-hero starting kit, graded Weapon Strike and Faultline, Armor/Ward math and shared feedback; no Breach or progression system yet",
+    "rules": "docs/BRAKK_TRIAL_01.md",
+    "brakk_pattern": 1,
+    "temporary_raider_pattern": 10,
+    "raider_pattern_source": "explicit user response 2026-12-11",
+    "physical_driver_files": "unchanged; all known input source bytes guarded",
+    "new_asset": "built-in generated Faultline reference, mechanical 128px WebP for SD only",
+    "checks": "host engine/API/LED and Node DOM plus installer preflight/idempotency/backup/rollback; no ESP32 build or physical-board claim"
+  },
+  "brakk_trial_02": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baseline": "exact delivered Brakk Trial 01",
+    "delivery": "might_and_ruin_rpg_brakk_02.py",
+    "rules": "docs/BRAKK_TRIAL_02.md",
+    "scope": "Raider SD skill icon, hover/touch timing help, Brakk per-pixel timing and impact, bounded SD WAV playback; no balance/tempo changes",
+    "visual_reference": {
+      "repository": "Mugshot1981/might-and-ruin",
+      "branch": "main",
+      "commit": "bbfde4713f38811cacac7ccd6df9275e56e1a64e",
+      "files": [
+        "src/effecttest.cpp",
+        "src/audio.cpp"
+      ]
+    },
+    "audio_source": "Joas uploads sword_attack1.wav through sword_attack5.wav and faultline1.mp3, 2026-12-11",
+    "audio_manifest": "sd-assets/brakk-02/manifest.json",
+    "hardware_and_recognition": "unchanged; existing audio pins/rate/DMA preserved, new streaming uses existing SdService; no PSRAM/configuration change",
+    "checks": "host/Node and installer checks; no ESP32 build, upload or physical-board claim"
+  },
+  "brakk_audio_mixer_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baselines": [
+      "exact delivered Brakk Trial 02",
+      "Brakk Trial 02 + known PI build fix 01"
+    ],
+    "delivery": "might_and_ruin_rpg_audio_mixer_01.py",
+    "rules": "docs/AUDIO_MIXER_01.md",
+    "scope": "looped ambient + two effect voices, board-wide RAM sliders 25/75, smoothing/ducking/limiting; no game-rule or timing change",
+    "ambient_asset": {
+      "file": "dungeon_ambience_01.wav",
+      "sd_path": "/rpg/audio/dungeon_ambience_01.wav",
+      "bytes": 3658720,
+      "sha256": "204deb5ae2470d5fe86960cea8a841f896aff8d72da0896364f83f44adc6b9fc",
+      "format": "PCM16 mono 22050Hz, mechanical export; media stay separate from firmware",
+      "source": "Joas upload zapsplat_science_fiction_atmpsphere_eerie_desolate_sinister_drone_115083.wav"
+    },
+    "audio_queue_change": "4 x 128 frames DMA (23.2ms nominal), replacing16 x512 (371.5ms); I2S pins/rate and SD unchanged",
+    "preserved": "known PI build repair, physical hardware/recognition/calibration/CAN/geometry, LEDs, game rules, AP, timing windows, SD media/management",
+    "verification": "host DSP/stream/HTTP/Node/shared regression and installer checks; no native ESP32 build, flash, rendered Android or physical-board measurement"
+  },
+  "brakk_timing_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baseline": "exact delivered Brakk Audio Mixer01, 202 guarded source/assets/docs files",
+    "delivery": "might_and_ruin_rpg_brakk_timing_01.py",
+    "rules": "docs/BRAKK_TIMING_01.md",
+    "scope": "three full Brakk timing cycles excluding preview; automatic lowest execution damage with normal AP/cooldown/facing/Armor and existing impact feedback",
+    "window_ms": {
+      "Weapon Strike": 7200,
+      "Faultline": 3600
+    },
+    "existing_transport_allowance_ms": 750,
+    "preserved": "timing speeds/crit width/gradients, game balance, AI, multihero/legacy/boss paths, audio mixer and SD media, low-level recognition/CAN/hardware/calibration/geometry/LED drivers",
+    "user_audio_test": "simultaneous ambience/effects and independent volume controls confirmed 2026-12-12; loop transition not tested",
+    "verification": "host engine/HTTP/Node/shared regressions and installer checks; new deadline test failed on original source; no native ESP32 build, upload or physical timing/LED/audio claim"
+  },
+  "brakk_ui_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baselines": [
+      "exact delivered Brakk Timing01",
+      "exact delivered Audio Mixer01, with previously approved Timing01 retained/applied"
+    ],
+    "delivery": "might_and_ruin_rpg_brakk_ui_01.py",
+    "rules": "docs/BRAKK_UI_01.md",
+    "approved_reference": {
+      "file": "docs/style-reference/brakk_ui_01.png",
+      "sha256": "8dff6071180a631d826f68139cbfd4af0603e2e5574782f6bc544b9f45eebeec",
+      "origin": "Joas-approved generated UI concept12 December2026; documentation only, not firmware/SD runtime media"
+    },
+    "scope": "fixed own-hero card, portrait NOW/NEXT order, contextual enemy HP/action card, six fixed icon slots, separate44px End Turn, disabled Inventory/Talents navigation",
+    "shared": "ui.js unit/hero identity, app.js header/menu, trial-panel.js existing controls and timing; Brakk-only CSS/presentation",
+    "preserved": "actual damage/HP/clock timestamps and approved3-cycle timing, audio/mixer/volumes/SD assets, legacy/boss/multihero paths, hardware/CAN/geometry/calibration/corrections/recognition/low-level LEDs/PlatformIO",
+    "checks": "host C++/HTTP and Node DOM regressions including multiple owned heroes and enemy inspection; QtWebEngine83 geometry/loaded assets with test-only existing replaceChildren shim, no pixel screenshot or Android/native ESP32/physical-board claim; separate installer safety tests"
+  },
+  "brakk_ui_01_turn_fix_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baseline": "exact delivered Brakk UI01,206 guarded files",
+    "delivery": "might_and_ruin_rpg_brakk_ui_01_turn_fix_01.py",
+    "rules": "docs/BRAKK_UI_01_TURN_FIX_01.md",
+    "cause": "important display:grid on hidden fallback tokens overrides common hidden rule, pushing the image outside its turn button",
+    "scope": "remove only two important flags in shared/Brakk turn-token styles; no button-size/layout or game change",
+    "verification": "native browser computed CSS/containment failed before and passed at844x390,667x320,782x306 plus real404 fallback; five existing Node UI suites and separate installer checks",
+    "preserved": "all runtime JS/C++, timing, audio, art/SD media, hardware/recognition/calibration/CAN/geometry, PlatformIO and UI=BRAKK-UI-01 banner; no ESP32 build/flash or physical phone claim"
+  },
+  "brakk_progression_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baseline": "exact delivered Brakk UI01 with Turn Fix01; 208 guarded files",
+    "delivery": "might_and_ruin_rpg_brakk_progression_01.py",
+    "rules": "docs/BRAKK_PROGRESSION_01.md",
+    "design_source": "BRK-DESIGN-01, Might_and_Ruin_Brakk_01_Afspraken_en_Proef.md; agreed prepared path Breach then Full Weight",
+    "scope": "sensor-confirmed Breach, same-turn Full Weight, selectable fixed level1-3 and WD20/22 profiles, minimal Inventory/Talents views",
+    "profiles": {
+      "1": {
+        "maxHp": 80
+      },
+      "2": {
+        "maxHp": 84,
+        "Breach": true
+      },
+      "3": {
+        "maxHp": 88,
+        "Breach": true,
+        "Full Weight": true
+      },
+      "weapons": [
+        20,
+        22
+      ],
+      "Armor": 40,
+      "Ward": 10
+    },
+    "media": "no new assets; existing SD-only push-01.webp temporarily represents Breach; existing faultline1.wav for landing with synthetic fallback",
+    "preserved": "corrected turn portraits, six positions, actual HP/hits, three-cycle timing/clock/gradients, audio mixer/RAM volumes, SD management, legacy/boss/general1-4 heroes; hardware/CAN/NVS/calibration/corrections/geometry/recognition margins/LED driver/PlatformIO",
+    "verification": "host C++11 with Arduino PI macro, actual HTTP JSON, Node controls, browser computed geometry/loaded assets and separate installer safety; no native ESP32 build/flash, rendered Android or physical-board claim"
+  },
+  "brakk_breach_audio_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baseline": "exact Brakk Progression01, 213 files; exact combinations of previously instructed manual audio edits also recognized",
+    "delivery": "might_and_ruin_rpg_brakk_breach_audio_01.py",
+    "rules": "docs/BRAKK_BREACH_AUDIO_01.md",
+    "scope": "independent SD Breach cue with optional selector, retained sword/Faultline/ambience; export approved WAV for manual SD upload",
+    "audio": {
+      "source": "audio_mangler_whoosh_fee_55_161.wav",
+      "source_sha256": "76e4c9d15a6b23cc7aacee095d95cdb134d17c90a6acdf84bb8f77c11bc5fc95",
+      "export": "sd-assets/brakk-breach-audio-01/audio/breach1.wav",
+      "sd_path": "/rpg/audio/breach1.wav",
+      "sha256": "356e72b2611ef30d45ed091a5f0d5da96b7ff523c9436aa2ea8b1c43676b53d7",
+      "format": "PCM signed16 mono22050Hz",
+      "frames": 36337
+    },
+    "preserved": "all other audio behavior/pins/buffers/SD, UI/LEDs/timing/game rules, CAN/NVS/calibration/corrections/geometry/recognition/PlatformIO",
+    "verification": "production WAV reader/mixer plus dispatch and shared host tests; installer safety separate; no native ESP32 build/flash, real SD/NVS write, commit/push or physical-board listening claim"
+  },
+  "brakk_test_lab_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baselines": [
+      "exact Brakk Breach Audio01,216 files",
+      "exact Brakk Progression01,213 files; retain/apply already approved Breach Audio01 when absent",
+      "exact previously instructed manual audio subsets"
+    ],
+    "delivery": "might_and_ruin_rpg_brakk_test_lab_01.py",
+    "rules": "docs/BRAKK_TEST_LAB_01.md",
+    "scope": "Practice default/200HP passive target, pre-start level/weapon/mode/HP/unique order, Breach slot2, learned-cache repair, authoritative availability and current-placement Restart Test",
+    "settings_defaults": {
+      "level": 1,
+      "weapon_damage": 20,
+      "practice": true,
+      "raider_hp": 200,
+      "skill_order": [
+        1,
+        11,
+        10
+      ]
+    },
+    "reset_guard": "current boot/session generation/host plus current certain two-piece board; regular combat revision is not required for explicit reset; old/duplicate generation refused",
+    "preserved": "actual AP/offensive limit/cooldown/timing/physical rules; active AI in Combat; general1-4/legacy/boss; SD media and own Breach sound, audio mixer/volumes, hardware/CAN/NVS/calibration/corrections/geometry/margins/LED driver/PlatformIO",
+    "verification": "host C++11 with Arduino PI macro, actual HTTP JSON and Node level-switch/reason/setup/reset tests, all37 placement starts, browser DOM/CSS/assets at three landscape sizes and installer safety; no native ESP32 build/upload or physical-board claim"
+  },
+  "brakk_skill_bar_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baselines": [
+      "exact Test Lab01",
+      "exact Breach Audio01",
+      "exact Progression01 and known manual Breach audio subsets"
+    ],
+    "delivery": "might_and_ruin_rpg_brakk_skill_bar_01.py",
+    "rules": "docs/BRAKK_SKILL_BAR_01.md",
+    "scope": "Visual six-slot order with phone/browser character preference, universal SD Breach icon without USE,1\u20133 straight free steps including retreat; adjacent-enemy endpoint restriction removed",
+    "defaults": {
+      "practice": true,
+      "raider_hp": 200,
+      "order": [
+        1,
+        11,
+        10,
+        0,
+        0,
+        0
+      ]
+    },
+    "persistence": "browser localStorage by character-ID; current Brakk panel only, no NVS/SD or cross-phone character persistence",
+    "guards": "existing owner/boot/generation/revision on layout commit, no executing skill or physical placement/recovery; all 3 skills exactly once,3 empty positions; AP/HP/CD/Full Weight/events unchanged",
+    "icon": {
+      "runtime": "/rpg/images/breach-01.webp",
+      "alias": "/assets/breach-01.webp",
+      "bytes": 7770,
+      "character_independent": true,
+      "source": "assets/art-reference/breach_icon_01.png",
+      "generation": "built-in; final universal boot edit after user explicitly removed hero identity",
+      "prompt": "assets/art-reference/breach_icon_01_prompt.txt"
+    },
+    "preserved": "hardware/CAN/geometry/recognition/calibration/NVS/corrections/margins/LED driver/PlatformIO, audio/mixer/volume and shared1\u20134/boss/legacy",
+    "verification": "host C++11 ArduinoPI Werror, actual HTTP/Node state, all37 rush origins, native DOM/CSS at three landscape sizes with browser pointer drag, separate installer safety; no ESP32 build or physical-board claim"
+  },
+  "brakk_range_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baselines": [
+      "exact Skill Bar01",
+      "exact Test Lab01",
+      "exact Breach Audio01",
+      "exact Progression01 and known manual audio subsets"
+    ],
+    "delivery": "might_and_ruin_rpg_brakk_range_01.py",
+    "rules": "docs/BRAKK_RANGE_01.md",
+    "scope": "Filled reachable3-step Breach with bent paths; hold-only range guide on current three Brakk skills with blue-white reach and red enemy targets",
+    "routing": "shared combatRoutes BFS, explicit blockAllies for rush, no change to default ordinary routing; live certain shortest path at physical landing; Full Weight counts real steps",
+    "view": "owned active hero only, no game state costs or revision changes;2000ms lease renewed800ms while guide visible/online; recovery/placement/skills/impacts/AI priority",
+    "art": "exact user-selected approved anonymous rush silhouette, source breach_icon_02.png,5,266byte128px WebP SD-only at same breach-01.webp path; historical boot master retained",
+    "preserved": "AP/CD/damage/timing/AI, physical recognition/facing/calibration/NVS/CAN/geometry/corrections/margins/LED driver/PlatformIO, audio/mixer/volume, skill layout/Practice/Restart and generic1\u20134/boss/legacy",
+    "verification": "host C++11 ArduinoPI Werror, actual HTTP/Node, all37 origins independent graph oracle, live certainty/leases/wrap/AI priority, native DOM/CSS across three landscape sizes and installer safety; no ESP32 build or physical-board claim"
+  },
+  "brakk_xp_trial_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baseline": "exact delivered Brakk Range01,233 source files; local patches remain authoritative",
+    "delivery": "might_and_ruin_rpg_brakk_xp_trial_01.py",
+    "rules": "docs/BRAKK_XP_TRIAL_01.md",
+    "scope": "three successive active melee minions,8XP per kill,level2 at24XP/one unspent point,character-ID growth and separate fresh reset; prepared profiles retained",
+    "limits": "level1-2 curve only; no automatic earned Breach, talent purchases, inventory, durable saves or power-off retention",
+    "preserved": "physical recognition/calibration/NVS/CAN/wiring/geometry/corrections/margins/LED driver,PlatformIO,audio modules/mixer/volume,SD-only assets,skill timing/layout/range and generic1-4 hero/boss/legacy paths",
+    "verification": "host C++11/Arduino PI,real HTTP/AI/damage and production LED-grade timing,Node UI,native landscape DOM/CSS and separate installer safety; no ESP32 build/flash or physical-board claim"
+  },
+  "brakk_talents_01": {
+    "source_checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "known_local_baseline": "exact delivered Brakk XP Trial01,238 files; verified byte hashes before isolated changes",
+    "delivery": "might_and_ruin_rpg_brakk_talents_01.py",
+    "rules": "docs/BRAKK_TALENTS_01.md",
+    "scope": "interactive radial Warrior tree, six authoritative one-point talents, five SD icons, Fracture/Upheaval/Aftershock plus existing Breach/Full Weight and Impact Guard",
+    "xp_totals": [
+      0,
+      24,
+      800,
+      1600,
+      2400,
+      3200
+    ],
+    "prepared_profiles": "levels1-6; Breach at2,Full Weight at3,additional1-3 points at4-6; independent from earned bank",
+    "persistence": "character-ID RAM bank; XP/levels/learned talents retained through defeat/restart, explicit New Test clears, board restart clears",
+    "art": "five built-in generated original PNG masters under assets/art-reference/talents-01;128px WebP mechanical exports;SD-only /rpg/images aliases, no embedded image data",
+    "effects": "Fracture next friendly direct hit20%raw; confirmed facing-preserving onehex Upheaval; next-own-turn original-line Aftershock50%green,no proc/AP; one-hit25% Impact Guard; single rounding",
+    "platformio": "only embeds new text UI module phone-ui/talents.js; all other config preserved",
+    "preserved": "hardware/CAN/wiring/physical geometry/calibration/NVS/tile corrections/recognition margins/LED driver; audio modules/mixer/volume; existing timing/slot/range controls and generic1-4/boss/legacy paths",
+    "verification": "C++11 ArduinoPI Werror real engine/HTTP/feedback, Node real HTTP snapshots, native landscape DOM/CSS/pointer checks, separate safe-installer checks; no ESP32 build/flash or physical-board claim"
+  },
+  "brakk_grind_01": {
+    "approved": "2026-12-14",
+    "baseline": "exact delivered Brakk Talents01; user confirms no further patches",
+    "rpg_repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "scope": "three-life waves, completed-wave test level/full HP/manual rest;10 empty inventory slots and once-only physical corpse gold; catalogue archetype display without class restrictions; plain-English closeable talent detail",
+    "new_sd_assets": false,
+    "durable_save": false,
+    "esp32_build": false,
+    "physical_test": false
+  },
+  "brakk_feedback_01": {
+    "approved": "2026-12-14",
+    "baseline": "exact delivered Grind01, user playtested",
+    "rpg_repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "scope": "Inventory during enemy actions; data-driven physical identity and shared source/destination/facing overlay; explicit active/passive talent hierarchy",
+    "new_sd_assets": false,
+    "gameplay_changes": false,
+    "esp32_build": false,
+    "physical_test": false
+  },
+  "brakk_inventory_02": {
+    "approved": "2026-12-14",
+    "baseline": "exact delivered Equipment01, user playtested",
+    "rpg_repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "scope": "approved anonymous anatomical inventory, exact-destination server transactions, real Ward display and centered real-gold notice",
+    "reference_sha256": "6e8f30530f986a70a1360c279be618d155e2a525dd9555732949520c40814a24",
+    "new_sd_images": 3,
+    "ward_balance_change": false,
+    "durable_save": false,
+    "esp32_build": false,
+    "physical_test": false
+  },
+  "brakk_weapons_01": {
+    "approved": "2026-12-14",
+    "baseline": "exact delivered Loot01,363files; user confirms installed source",
+    "rpg_repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "prior_installer_sha256": "fe84b2d3cc11e7f3098f4ff53c8f432e2b35eccae8960a1164ca38b547767bae",
+    "scope": "equipped basic attack, physical target bow, one-pass ring and miss; stacked40HP potions, temporary kit; accepted50/10/5/1.5/33.5 loot and Move actual-name prompt",
+    "new_sd_images": 2,
+    "durable_save": false,
+    "esp32_build": false,
+    "physical_test": false,
+    "verification": {
+      "cpp": "all actual engine/HTTP/feedback cases passed; unchanged C++ sources through final Node retry",
+      "node": "all syntax and actual API snapshot checks passed",
+      "native_browser": [
+        "844x390",
+        "667x320"
+      ],
+      "native_browser_compatibility": "test-only replaceChildren and explicit-edge CSS for old Qt Chromium; production source/assets unchanged",
+      "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer stack/potion/bow guards; LSan unsupported under executor tracer",
+      "installer_cases": 20
+    }
+  },
+  "dungeon_01": {
+    "approved": "2026-12-14",
+    "baseline": "exact delivered, physically confirmed Weapons01;384files",
+    "rpg_repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "4bfea7aabc3694e2399a3e86511c843cc96d9ca2",
+    "prior_installer_sha256": "1d77f29ff6bdd612a4a139567e5df3b7f3bb81c549557fefde7110a3db19181c",
+    "scope": "Karpoort\u2192Sorteernis;1\u20134heroes; physical setup/door; hidden detection; full reactions and once-only Worker calls; Guardian Shield Bash; shared current-character gear/talents; separate arena",
+    "new_sd_assets": 0,
+    "temporary_rewards": "existing8XP kill credit,24XP curve and Raider pool, not final dungeon balance/economy",
+    "durable_save": false,
+    "esp32_build": false,
+    "physical_test": false,
+    "verification": {
+      "host": "all current C++/HTTP/Node checks passed; existing arena, boss and general paths included",
+      "native_browser": [
+        "844x390",
+        "667x320"
+      ],
+      "native_scope": "actual API bridge,24separate44px slots, starter potions, actual Guardian placement in Inventory/Talents, actual second-room transfer and four-hero setup fields",
+      "native_compatibility": "test-only replaceChildren polyfill and explicit-edge CSS for old Qt Chromium; production source/assets unchanged",
+      "sanitizers": "ASan+UBSan passed on final edge cases and actual timed two-room HTTP acceptance; detect_leaks=0 because executor tracer does not support LSan",
+      "installer_cases": 20,
+      "no_hardware_claim": true
+    }
   }
 }

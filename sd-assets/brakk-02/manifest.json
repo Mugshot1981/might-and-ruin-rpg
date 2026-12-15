@@ -1,0 +1,74 @@
+[
+  {
+    "file": "sword_attack1.wav",
+    "source": "sword_attack1.wav",
+    "source_sha256": "aeb54e11aa569401c1b40e72a4a57255672001d1884346a2a6180152d7d4288b",
+    "sha256": "c601ade6a44ca2104b795c4c17ce8c97dc740c11e5979c4f2378cf4af440c540",
+    "trimmed_ms": 136.69,
+    "gain_db": -2.16,
+    "seconds": 1.759,
+    "peak_dbfs": -6.0,
+    "frames": 38793,
+    "format": "PCM signed 16-bit mono 22050 Hz"
+  },
+  {
+    "file": "sword_attack2.wav",
+    "source": "sword_attack2.wav",
+    "source_sha256": "be710718b5441a63f752e16c7f0b3284e770e61c967bf288e32b9532b65d9da4",
+    "sha256": "5d89507415bea8ea964096dabb177a874245f3d68c5fb3fdbf19d684f1a0d077",
+    "trimmed_ms": 256.42,
+    "gain_db": -1.83,
+    "seconds": 1.442,
+    "peak_dbfs": -6.0,
+    "frames": 31786,
+    "format": "PCM signed 16-bit mono 22050 Hz"
+  },
+  {
+    "file": "sword_attack3.wav",
+    "source": "sword_attack3.wav",
+    "source_sha256": "06448e22282d35d82e6b253b72db3609f55dbc3029276720c485877bff363e8e",
+    "sha256": "179df9befb58c66991da4e08703fd125f02a59006a4cb9d0babff2cc7036f22c",
+    "trimmed_ms": 71.84,
+    "gain_db": -4.82,
+    "seconds": 1.626,
+    "peak_dbfs": -6.0,
+    "frames": 35856,
+    "format": "PCM signed 16-bit mono 22050 Hz"
+  },
+  {
+    "file": "sword_attack4.wav",
+    "source": "sword_attack4.wav",
+    "source_sha256": "6b43ebb9c31a4a5576721e3232eff72b0961ac5cda60677df20b02874be5cdec",
+    "sha256": "03fba1f95f70243f810d22319cea9f3ac51c9aab4f815d349125896ad4996250",
+    "trimmed_ms": 106.76,
+    "gain_db": -2.77,
+    "seconds": 1.487,
+    "peak_dbfs": -6.0,
+    "frames": 32782,
+    "format": "PCM signed 16-bit mono 22050 Hz"
+  },
+  {
+    "file": "sword_attack5.wav",
+    "source": "sword_attack5.wav",
+    "source_sha256": "c655b2e89ee075f74ade8c97d1dfb69cabd1a941ab970fb4c5f5003e8954e506",
+    "sha256": "3efed10a952467e8d599a6e9840abc3f45f4945e41ca6c3cddb6571d06096231",
+    "trimmed_ms": 86.8,
+    "gain_db": -2.32,
+    "seconds": 1.507,
+    "peak_dbfs": -6.0,
+    "frames": 33222,
+    "format": "PCM signed 16-bit mono 22050 Hz"
+  },
+  {
+    "file": "faultline1.wav",
+    "source": "faultline1.mp3",
+    "source_sha256": "ece00e07ede13f837353adc1a3a90eca6d1c02f5a8350a3eb76b35519a05fc98",
+    "sha256": "3b503533c67d3b56f69c649147b56fa5881bb66570d741cddcf9582c9cf6b38e",
+    "trimmed_ms": 181.59,
+    "gain_db": -12.13,
+    "seconds": 3.24,
+    "peak_dbfs": -12.13,
+    "frames": 71452,
+    "format": "PCM signed 16-bit mono 22050 Hz"
+  }
+]

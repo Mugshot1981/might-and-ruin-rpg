@@ -1,0 +1,23 @@
+{
+  "source": "audio_mangler_whoosh_fee_55_161.wav",
+  "source_sha256": "76e4c9d15a6b23cc7aacee095d95cdb134d17c90a6acdf84bb8f77c11bc5fc95",
+  "source_seconds": 2.36825,
+  "export": "breach1.wav",
+  "sha256": "356e72b2611ef30d45ed091a5f0d5da96b7ff523c9436aa2ea8b1c43676b53d7",
+  "bytes": 72718,
+  "format": "PCM signed 16-bit mono 22050 Hz",
+  "frames": 36337,
+  "seconds": 1.647936507936508,
+  "leading_trim_ms": 0,
+  "trailing_trim_ms": 720.3174603174604,
+  "fade_each_edge_ms": 1.99546485260771,
+  "gain_db": -5.896035208466505,
+  "peak_dbfs": -6.000477743319013,
+  "rms_dbfs": -19.12282900517836,
+  "source_preserved": true,
+  "speed_and_pitch_unchanged": true,
+  "no_firmware_change": true,
+  "not_yet_bound_in_firmware": false,
+  "sd_destination": "/rpg/audio/breach1.wav",
+  "bound_by": "might_and_ruin_rpg_brakk_breach_audio_01.py"
+}

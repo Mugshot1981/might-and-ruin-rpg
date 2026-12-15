@@ -1,0 +1,41 @@
+{
+  "target": "/rpg/images/",
+  "files": [
+    {
+      "file": "phone-ui/assets/caravan-shortbow-01.webp",
+      "bytes": 5352,
+      "sha256": "f2fe4a952a69d85e45af2f4f6ed2ded34dfebed96f7d59f5f70995fd50498910",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/caravan-shortbow-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/weapons-01/caravan-shortbow-01.png",
+      "source_sha256": "e9f5d3d6b0479a0c1a312dac1e790cc794de7fd5e5f2878fe23a5bffdc6da911",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "RGBA128px,Lanczos,WebPquality90/method6; original transparent artwork preserved."
+    },
+    {
+      "file": "phone-ui/assets/healing-potion-01.webp",
+      "bytes": 5860,
+      "sha256": "233be9cc00c30779abbc11fbd962dc52ed6e78fdc6edf053b618a3764ea77744",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/healing-potion-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/weapons-01/healing-potion-01.png",
+      "source_sha256": "ece622152ec1a71f990ad1fb6220cc702356161845ddde4cccd2728d260be592",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "RGBA128px,Lanczos,WebPquality90/method6; original transparent artwork preserved."
+    }
+  ]
+}

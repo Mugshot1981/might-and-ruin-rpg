@@ -1,0 +1,30 @@
+Might & Ruin — historische generatieopdracht Duskborn-master 01
+Goedgekeurd door Joas op 7 december 2026.
+
+Dit is de tekst van de image_gen-bewerking die de goedgekeurde master opleverde.
+Bijbehorende uitvoer: assets/art-reference/duskborn_master_01.png
+SHA256: 093980e7e96fdef9d0f83e3692688d4444a0f4a54c1e434e1016947348f6eaa0
+
+Invoer 1: de toen geselecteerde realistische vier-personenversie.
+Invoer 2: Joas' voorbeeld van een getekende groene orc in een hexkader.
+Beide invoerbeelden zijn historische referenties; de goedgekeurde uitvoer is nu de master.
+Tool: image_gen, transparent_background=false.
+
+Deze historische opdracht niet blind opnieuw uitvoeren met de oude realistische bron.
+Voor volgend werk: bekijk docs/ART_DIRECTION.md en gebruik de goedgekeurde master.
+Een prompt en beeldgenerator garanderen geen identieke reproductie.
+
+--- BEGIN ORIGINELE OPDRACHT ---
+
+Use case: style-transfer. EDIT IMAGE 1, the exact selected four-character lineup. Image 2, the illustrated green orc in a hex token, is the user's preferred ART STYLE REFERENCE ONLY. Transform the entire lineup into bold, hand-painted high-fantasy game illustration closely matching image 2's illustrative treatment. The user found image 1 much too realistic. Make a substantial visible change: expressive exaggerated fantasy anatomy, larger heads and hands, stronger silhouettes, graphic sculpted facial planes, dark confident painted contours, crisp shape-based highlights and deep illustrated shadows, rich stylized colors and simplified tactile leather/cloth. Finish like polished illustrated fantasy board-game character art that stays readable as a tiny avatar. Not photorealistic, not live-action, not realistic 3D rendering, no skin pores, no photographic fabric microtexture, no studio-photo aesthetic. Also not anime or chibi.
+
+Preserve the cast, arrangement and identity from image 1: exactly four FULL-BODY figures left to right with all feet visible, same names below, the same simple starter clothes, two adult men and two adult women, same general poses and different builds. Keep the dark neutral shared backdrop. Only small understated copper/bronze nameplates, exact text BRAKK, VEYRA, NIM, ORREN; no other text. They are a mixed nonhuman Duskborn group, and should all have distinctly fantastical faces, including Orren. They are not four orcs and not humans wearing makeup.
+
+BRAKK: broad powerful adult man, muted grey-green skin, very broad jaw, small lower tusks, damaged ear, short dark hair, warm confident face. Exaggerate his stocky heroic fantasy proportions.
+VEYRA: tall lean adult woman, clearly blue-grey skin, sharp expressive angular face, long swept-back pointed ears, dark braid, self-assured. Maintain her adult feminine identity and practical modest costume.
+NIM: short compact adult woman, muted grey-yellow/olive skin, very broad large ears, tousled dark hair, lively crooked grin, expressive mature face. Clearly an adult and distinct from Veyra.
+ORREN: older adult man, PALE DULL BROWN / ashy taupe-brown skin with grey undertones, NOT green or blue; long weathered face with strong natural bony brow ridges, short greying hair and subtle stubble, thoughtful dryly amused expression. Give him a more pronounced fantasy facial structure rather than a realistic human face.
+
+Match image 2's bold illustrative fantasy style, but do NOT copy its bright red background, hex border, battle axe, armor, aggressive snarl or green skin onto everyone. Keep the agreed four separate skin palettes; increase painterly clarity and highlight/shadow contrast. Their clothes remain plain earth-tone starter linen and simple leather, with unadorned wooden fighting sticks already present; no advanced weapons, glowing magic, class-specific gear, wizard robes or new UI. Deliver one cohesive illustrated full-body cast concept sheet, decisively more stylized and fantastical than image 1.
+
+--- EINDE ORIGINELE OPDRACHT ---

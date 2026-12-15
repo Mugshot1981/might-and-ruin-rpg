@@ -1,0 +1,1 @@
+Copy all 18 new WebPs from rpg/images/ in this ZIP into the existing /rpg/images/ folder on the SD card. Keep existing images and audio. No automatic SD write. Rarity frames use UI colors, not baked-in image frames. Refresh the phone after Build/Upload and copying the files. Expected firmware marker: BRAKK-LOOT-01.

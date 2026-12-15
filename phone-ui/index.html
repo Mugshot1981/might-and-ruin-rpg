@@ -1,41 +1,53 @@
 <!doctype html>
-<html lang="nl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a20">
-  <title>Might &amp; Ruin — RPG-bordbasis</title>
-  <link rel="stylesheet" href="/board.css">
-  <script defer src="/board.js"></script>
-</head>
-<body>
-  <header>
-    <div><p class="eyebrow">MIGHT &amp; RUIN</p><h1>RPG-bordbasis</h1></div>
-    <span id="connection" class="connection">Verbinden…</span>
-  </header>
-  <main>
-    <section class="board-panel" aria-labelledby="board-title">
-      <div class="panel-title"><h2 id="board-title">Het fysieke bord</h2><span id="counts">Wacht op metingen</span></div>
-      <svg id="board" viewBox="-181 -190 362 380" role="group" aria-label="Bord met 37 tegels"></svg>
-      <div class="legend"><span><i class="known"></i>Herkend</span><span><i class="uncertain"></i>Meten / onzeker</span><span><i class="offline"></i>Geen actuele meting</span></div>
-      <p class="hint">Tik een tegel aan. De witte pijl volgt de facing van het speelstuk.</p>
-    </section>
-    <aside>
-      <section class="card" aria-labelledby="selection-title">
-        <p class="eyebrow">GESELECTEERDE TEGEL</p>
-        <h2 id="selection-title">T19</h2>
-        <p id="selection-detail">Wacht op bordgegevens.</p>
-        <button id="led-test" disabled>Test leds op T19</button>
-      </section>
-      <section class="card" aria-labelledby="status-title">
-        <h2 id="status-title">Bordstatus</h2>
-        <p id="calibration">Kalibratie wordt gelezen…</p>
-        <div id="zones" class="zones" aria-label="Status van de zeven zones"></div>
-        <button id="audio-test" class="secondary" disabled>Test geluid</button>
-      </section>
-      <p id="action-message" class="message" role="status" aria-live="polite"></p>
-    </aside>
-  </main>
-  <footer>Bordbasis 01 · Fysieke waarnemingen</footer>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b1216"><title>Might &amp; Ruin</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/board.css"><link rel="stylesheet" href="/trial-panel.css">
+<script defer src="/room.js"></script><script defer src="/client-identity.js"></script><script defer src="/camera.js"></script><script defer src="/ui.js"></script><script defer src="/board.js"></script><script defer src="/session.js"></script><script defer src="/combat.js"></script><script defer src="/pregame.js"></script><script defer src="/talents.js"></script><script defer src="/equipment.js"></script><script defer src="/trial-panel.js"></script><script defer src="/quick-trial.js"></script>
+  <script defer src="/app.js"></script></head><body>
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-stick" viewBox="0 0 24 24"><path d="m4 20 3-1 13-14-1-2-2 1L4 18zM7 17l2 2M11 12l2 2M15 8l2 2"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="m7 3 6 1-1 7 3 4 5 1v5H4v-7l2-4zM5 18h14M6 7l6 1M9 10l3 1"/></symbol>
+<symbol id="i-turn" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m12 6 3 9-6-2zM12 1v2m11 9h-2M12 23v-2M1 12h2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M7 7V5c0-4 10-4 10 0v2M5 7h14l2 14H3zM4 11h16M8 11v4h8v-4"/></symbol>
+<symbol id="i-equipment" viewBox="0 0 24 24"><path d="m8 3-5 3-2 6 5 2v7h12v-7l5-2-2-6-5-3c0 5-8 5-8 0zM6 10v4m12-4v4M9 11v7m6-7v7"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></symbol>
+<symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5m8 0h5v-5"/></symbol>
+<symbol id="i-result" viewBox="0 0 24 24"><path d="m12 2 8 4v7c0 5-8 9-8 9s-8-4-8-9V6zM7 12l4 4 6-7"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 10v4m12-4v4"/></symbol>
+<symbol id="i-talents" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 9V3m3 9h6m-9 3v6m-3-9H3m11-2 5-5M10 14l-5 5m9-5 5 5M10 10 5 5"/><circle cx="12" cy="2" r="1"/><circle cx="22" cy="12" r="1"/><circle cx="12" cy="22" r="1"/><circle cx="2" cy="12" r="1"/></symbol>
+<symbol id="i-dungeon" viewBox="0 0 60 72"><path d="M7 67V28L17 8h26l10 20v39H7zM20 67V38a10 10 0 0 1 20 0v29M7 28h13m20 0h13M17 8l6 17m14 0 6-17M7 48h11m24 0h11"/><path d="M27 67V45h6v22"/></symbol>
+<symbol id="i-lock" viewBox="0 0 60 72"><rect x="10" y="30" width="40" height="36" rx="2"/><path d="M18 30V20a12 12 0 0 1 24 0v10M30 43v11"/><circle cx="30" cy="42" r="3"/></symbol>
+</defs></svg>
+<section class="portrait-warning rotate-screen"><h1>Rotate your phone</h1><p>Play in landscape to keep your abilities in view.</p></section>
+<section id="quick-trial" class="quick-trial" hidden></section>
+<div id="skillbar-editor-backdrop" class="skillbar-editor-backdrop" hidden><section id="skillbar-editor" class="skillbar-editor" role="dialog" aria-modal="true" aria-labelledby="skillbar-edit-title"><h2 id="skillbar-edit-title">Edit Skill Bar</h2><p>Drag a skill to another slot, or tap a skill and then its destination. Occupied slots swap.</p><div id="skillbar-edit-grid" class="skillbar-edit-grid" aria-label="Six skill positions"></div><p id="skillbar-edit-status" class="message" role="status" aria-live="polite"></p><div class="skillbar-edit-actions"><button id="skillbar-edit-cancel" class="secondary" type="button">Cancel</button><button id="skillbar-edit-done" class="primary" type="button">Done</button></div></section><img id="skillbar-drag-ghost" class="skillbar-drag-ghost" alt="" hidden></div>
+  <div id="app" class="app mode-flow">
+<header id="flow-header" class="header flow-header"><h1 id="flow-title">Might &amp; Ruin</h1><span id="flow-path" class="flow-path">New Game</span><span id="connection" class="connection" role="status">Connecting…</span><button id="fullscreen-home" class="secondary fullscreen-button" type="button" aria-label="Full Screen" title="Full Screen"><svg class="icon" aria-hidden="true"><use href="#i-fullscreen"/></svg></button><button id="home-menu" type="button" class="secondary">Menu</button></header>
+<header id="setup-header" class="header" hidden><h1 class="setup-title">Board Setup</h1><span class="preview-label">Solar Arcanist</span><button id="setup-back" class="secondary" type="button">Home</button><button id="fullscreen-setup" class="secondary fullscreen-button" type="button" aria-label="Full Screen" title="Full Screen"><svg class="icon" aria-hidden="true"><use href="#i-fullscreen"/></svg></button><button id="setup-menu" class="secondary" type="button">Menu</button></header>
+<header id="game-header" class="header" hidden><nav id="character-tabs" class="character-tabs" aria-label="Character views" hidden><button id="character-combat" type="button" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-stick"/></svg><span>Combat</span></button><button id="character-inventory" type="button" title="Inspect your weapon."><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Inventory</span></button><button id="character-talents" type="button" title="Inspect your test talents."><svg class="icon" aria-hidden="true"><use href="#i-talents"/></svg><span>Talents</span></button></nav><div class="phase-block"><strong id="phase" class="phase-name">Combat</strong><span id="round" class="round-label"></span></div><nav id="turn-order" class="turn-order" aria-label="Turn order"></nav><button id="fullscreen-game" class="secondary fullscreen-button" type="button" aria-label="Full Screen" title="Full Screen"><svg class="icon" aria-hidden="true"><use href="#i-fullscreen"/></svg></button><button id="menu-open" class="menu-button" type="button"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button></header>
+<main id="flow-content" class="flow-content"></main>
+<main id="board-main" class="main" hidden>
+<aside id="setup-panel" class="setup-panel card"><p class="eyebrow">Before you enter</p><p class="setup-intro">Your party and dungeon are selected. Place each selected hero’s fixed piece. Player 1 links the monster pieces using patterns 05–12.</p><h2 class="setup-group-title">Your party</h2><div id="setup-heroes"></div><h2 class="setup-group-title">Monster pieces</h2><div id="setup-monsters"></div><section id="pairing-panel" class="pairing-panel" hidden><p id="pairing-status" role="status"></p><div class="pairing-actions"><button id="pair-confirm" type="button">Link selected piece</button><button id="pair-cancel" class="secondary" type="button">Cancel</button></div></section><p id="setup-notice" class="message" role="status"></p><p class="setup-note">Known links remain during this board session. Calibration is a separate board setting. Sensors confirm placement.</p></aside>
+<section id="trial-panel" class="trial-panel" aria-label="Character skills" hidden></section>
+<section id="map-shell" class="world" aria-label="Dungeon room">
+<svg id="map" class="map-svg" viewBox="-460 -250 920 500" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Dungeon room with 37 physical hexes; pinch to zoom and drag to pan">
+          <defs>
+            <linearGradient id="stone-shade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#758078"/><stop offset=".55" stop-color="#626d67"/><stop offset="1" stop-color="#4c5c58"/></linearGradient>
+            <pattern id="floor-stone" width="96" height="76" patternUnits="userSpaceOnUse"><rect width="96" height="76" fill="url(#stone-shade)"/><path d="M0 0h96M0 38h96M0 76h96M0 0v38m48 0v38m48-76v38" fill="none" stroke="#2c3934" stroke-opacity=".6" stroke-width="2"/><path d="M2 3h91M2 41h91M3 2v32m48 7v31" fill="none" stroke="#b5b39a" stroke-opacity=".3"/><path d="m11 10 5 3 2 9m47 23 5 5-4 7m-23 4 7-5 8 4M79 9l8 6-3 8" fill="none" stroke="#343d38" stroke-opacity=".45"/></pattern>
+          </defs>
+<g id="room-layer" aria-hidden="true"></g><g id="board" role="group" aria-label="Physical board hexes"></g><g id="damage-layer" aria-hidden="true"></g></svg>
+<span id="board-title" hidden>Solar Arcanist</span><div class="camera-tools" aria-label="Room camera"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><span id="zoom-value" class="zoom-label">100%</span><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="overview" class="fit" type="button">Overview</button></div>
+<section id="target-card" class="target-card" hidden><h2 id="target-name"></h2><p id="target-hp"></p><div class="target-health"><span id="target-health-fill"></span></div><button id="target-clear" class="secondary" type="button">Clear target</button></section>
+<div id="own-heroes" class="own-heroes" aria-label="Your heroes"></div><p id="world-prompt" class="world-prompt" role="status" aria-live="polite"></p>
+</section></main>
+<footer id="flow-footer" class="flow-footer"><div class="summary"><strong id="flow-summary">New Game</strong><p id="flow-status"></p></div><button id="flow-back" class="secondary" type="button" hidden>Back</button><button id="flow-next" class="primary" type="button" disabled>New Game</button></footer>
+<footer id="setup-footer" class="setup-footer" hidden><div class="summary"><h2 id="setup-ready">Check your pieces</h2><p id="setup-summary"></p></div><button id="enter-dungeon" class="primary" type="button" disabled>Enter Dungeon</button></footer>
+<footer id="hud" class="hud" hidden><section id="hero-view" class="hero-summary" hidden><img id="hero-portrait" alt="Selected hero"><span id="hero-avatar-label" class="hero-avatar-label" aria-hidden="true"></span><span class="hero-info"><strong id="hero-title" class="hero-name"></strong><span class="hero-readout"><span id="hero-health-value"></span><span id="hero-ap"></span></span><span id="hero-health" class="hero-health" role="progressbar" aria-label="Hero HP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="hero-health-fill"></span></span><span id="hero-owner-label"></span></span></section>
+<nav id="skillbar" class="skillbar" aria-label="Selected hero abilities"><button id="attack-skill" class="skill" type="button" aria-pressed="false" aria-describedby="skill-tooltip" aria-label="Attack; hold for explanation"><span class="cost">1</span><img id="attack-art" class="skill-art" src="/assets/fighting-stick-01.webp" alt=""><svg id="attack-fallback" class="icon" aria-hidden="true" hidden><use href="#i-stick"/></svg><span>Attack</span></button><span class="skill-empty" aria-label="Future skill slot"></span><span class="skill-empty" aria-label="Future skill slot"></span></nav>
+<nav class="utilities" aria-label="Hero belongings and development"><button id="inventory-open" class="utility" type="button" disabled title="Inventory is not available yet"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span>Inventory</span></button><button id="equipment-open" class="utility" type="button" disabled title="Equipment is not available yet"><svg class="icon" aria-hidden="true"><use href="#i-equipment"/></svg><span>Gear</span></button><button id="talents-open" class="utility" type="button" disabled title="Talents are not available yet"><svg class="icon" aria-hidden="true"><use href="#i-talents"/></svg><span>Talents</span></button></nav><button id="combat-end" class="end-turn" type="button" disabled>End Turn</button></footer>
+<section id="skill-tooltip" class="skill-tooltip" role="tooltip" hidden></section>
+<div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><h2 id="modal-title">Menu</h2><button id="modal-close" class="drawer-close" type="button" aria-label="Close menu">×</button></div>
+<div id="menu-main" class="menu-grid"><button id="menu-resume" class="secondary" type="button">Return</button><button id="fullscreen" class="secondary" type="button">Full Screen</button><button id="menu-board" class="secondary" type="button">Board Settings</button><button id="menu-save" class="secondary" type="button" disabled>Save Game</button><button id="menu-load" class="secondary" type="button" disabled>Load Game</button><button id="menu-volume" class="secondary" type="button">Volume</button><button id="menu-edit-skills" class="secondary" type="button" hidden>Edit Skill Bar</button><button id="menu-restart-test" class="secondary" type="button" hidden>Restart Test</button><button id="menu-new-test" class="secondary" type="button" hidden>New Test — Level 1</button><p id="menu-test-note" class="brakk-profile-note" hidden></p><button id="menu-end" class="secondary" type="button" disabled>End Game</button><a id="menu-maintenance" href="/maintenance">SD Files</a></div>
+<div id="board-settings" class="board-settings-grid" hidden><p id="counts"></p><p id="calibration"></p><div id="zones" class="zones"></div><p id="selection-title"></p><p id="selection-detail"></p><button id="toggle-numbers" class="secondary" type="button" aria-pressed="false">Hex numbers</button><button id="led-test" class="secondary" type="button" disabled>Test LEDs</button><button id="audio-test" class="secondary" type="button" disabled>Test sound</button><a href="/maintenance">Manage SD Files</a><button id="settings-back" class="secondary" type="button">Back</button></div><div id="audio-settings" class="board-settings-grid" hidden><p>Shared board volume · changes last until the board restarts.</p><label class="volume-control" for="volume-ambience"><span>Ambience</span><input id="volume-ambience" type="range" min="0" max="100" step="1" value="25"><output id="volume-ambience-value" for="volume-ambience">25%</output></label><label class="volume-control" for="volume-effects"><span>Sound Effects</span><input id="volume-effects" type="range" min="0" max="100" step="1" value="75"><output id="volume-effects-value" for="volume-effects">75%</output></label><p id="volume-status" class="message" role="status"></p><button id="volume-back" class="secondary" type="button">Back</button></div><p id="action-message" class="message" role="status"></p><p id="app-message" class="message" role="status" aria-live="polite"></p><p class="menu-footer">Save/load and progression are not available yet. The party remains in memory while the board stays on.</p>
+</section></div></div></body></html>
