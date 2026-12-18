@@ -77,6 +77,7 @@ CombatError CombatEngine::start(const CombatUnit* seeds,uint8_t count,uint32_t s
     for(const auto& u:next.units)if(u.id&&u.team==CombatTeam::Party)supplyTestKit(u.characterId);
   }
   state_=next;hive_=HiveCombatState();curve_=curve;now_=now;random_=seed ? seed : 0x9e3779b9;
+  for(auto& hero:state_.units)if(hero.id&&hero.team==CombatTeam::Party){const bool full=hero.hp&&hero.hp==hero.stats.maxHp;applyTalentStats(hero.id);if(full)hero.hp=hero.stats.maxHp;}
   for(uint8_t i=0;i<COMBAT_MAX_UNITS;++i)if(state_.units[i].id)
     state_.units[i].roll=state_.units[i].stats.initiative+1+randomBelow(6);
   // A fresh tie lot within the primary die result; no actor-ID advantage.
@@ -152,7 +153,7 @@ void CombatEngine::damage(uint8_t actor,uint8_t target) {
   if(!++state_.damageSequence)++state_.damageSequence;
   auto& feedback=state_.damageEvents[(state_.damageSequence-1)%DAMAGE_EVENT_CAPACITY];
   feedback=DamageEvent();
-  feedback.id=state_.damageSequence;feedback.actor=actor;feedback.target=target;feedback.amount=hit;feedback.tile=t.tile+1;
+  feedback.id=state_.damageSequence;feedback.created=now_;feedback.actor=actor;feedback.target=target;feedback.amount=hit;feedback.tile=t.tile+1;
   if(a.team==CombatTeam::Party && t.team==CombatTeam::Enemy) {
     uint32_t& value=threat_[target-1][actor-1];value=uint32_t(std::min<uint64_t>(UINT32_MAX,uint64_t(value)+hit));
   }
@@ -174,11 +175,12 @@ const CharacterProgress& CombatEngine::characterProgress(uint8_t character) cons
 }
 void CombatEngine::resetCharacterProgress(uint8_t character){
   if(character>=1&&character<=4){
+    const bool hadHealth=talentRank(characters_[character-1].talents,20)>0;
     characters_[character-1]=CharacterProgress();equipment_[character-1]=CharacterEquipment();testKitGiven_[character-1]=false;
     if(state_.ruleset==CombatRuleset::BrakkTrial&&state_.brakk.progression)supplyTestKit(character);
     // New Test resets the bank only after a validated start; synchronize that live hero too.
     if(weaponRules(state_.ruleset)&&state_.brakk.progression)
-      for(const auto& hero:state_.units)if(hero.id&&hero.team==CombatTeam::Party&&hero.characterId==character)applyEquipment(hero.id);
+      for(const auto& hero:state_.units)if(hero.id&&hero.team==CombatTeam::Party&&hero.characterId==character){applyEquipment(hero.id);if(hadHealth)applyTalentStats(hero.id,true);}
     bump();
   }
 }
@@ -188,6 +190,7 @@ void CombatEngine::completeTestWave(){
     auto& progress=characters_[u.characterId-1];const uint8_t before=progress.level;
     if(curve_.valid()&&progress.level<curve_.count)progress.gain(curve_.thresholds[progress.level]-progress.xp,curve_);
     u.stats.maxHp+=4u*(progress.level-before);state_.brakk.level=progress.level;
+    applyTalentStats(u.id);
   }
   rest();
 }
@@ -209,6 +212,7 @@ void CombatEngine::settleKills(){
     if(weaponRules(state_.ruleset)&&state_.brakk.progression){
       state_.brakk.level=progress.level;
       hero.stats.maxHp+=4u*(progress.level-level); // Current HP is preserved, never a free full heal/revive.
+      applyTalentStats(hero.id);
     }
     bump();
   }

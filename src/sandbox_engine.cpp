@@ -2,8 +2,8 @@
 #include "combat_profile.h"
 #include <algorithm>
 namespace rpg {
-void CombatEngine::configureSandbox(uint16_t passive){
- state_.sandbox=true;state_.passiveDummies=passive;beginDungeonCombat(1,false);
+void CombatEngine::configureSandbox(uint16_t passive,uint16_t fixed){
+ state_.sandbox=true;state_.fixedDummies=fixed;state_.passiveDummies=passive|fixed;beginDungeonCombat(1,false);
  for(const auto& u:state_.units)if(u.id&&u.team==CombatTeam::Party){auto& p=characters_[u.characterId-1];p.firstHitGranted=true;p.firstChoicePending=false;p.points=uint8_t(std::max<int>(0,int(p.level)-talentCount(p.talents)));}
  state_.sandboxPaused=true;pauseDungeon(true);bump();
 }
@@ -24,6 +24,7 @@ CombatError CombatEngine::setSandboxLevel(uint8_t controller,uint8_t actor,uint8
  auto& p=characters_[u.characterId-1];if(p.level==level)return CombatError::Ok;
  p.level=level;p.xp=curve_.thresholds[level-1];p.lastGain=0;p.talents=0;p.points=level;p.firstHitGranted=true;p.firstChoicePending=false;++p.sequence;++p.talentSequence;
  auto profile=BrakkProfile(level);profile.progression=true;u.stats.maxHp=brakkHeroStats(profile).maxHp;u.hp=std::min(u.hp,u.stats.maxHp);
+ applyTalentStats(actor,true);
  auto& t=state_.skills.talents;t.echoes[actor-1]=AftershockStatus();t.guards[actor-1]=false;t.dazzles[actor-1]=DazzleStatus();
  for(auto& mark:t.fractures)if(mark.owner==actor)mark=FractureStatus();
  if(state_.active==actor){state_.brakk.level=level;state_.skills.fullWeightReady=false;state_.skills.heavyThisTurn=false;}
@@ -44,6 +45,7 @@ CombatError CombatEngine::setSandboxDummy(uint8_t actor,bool enabled,uint32_t re
  if(revision!=state_.revision)return CombatError::Stale;
  if(!sandboxEditable())return CombatError::Blocked;
  if(actor<1||actor>COMBAT_MAX_UNITS||!state_.units[actor-1].id||state_.units[actor-1].team!=CombatTeam::Enemy)return CombatError::Invalid;
+ if(enabled&&(state_.fixedDummies&(uint16_t(1)<<(actor-1))))return CombatError::Blocked;
  if(!enabled&&state_.units[actor-1].submerged)return CombatError::Blocked;
  if(enabled)state_.passiveDummies&=~(uint16_t(1)<<(actor-1));else state_.passiveDummies|=uint16_t(1)<<(actor-1);bump();return CombatError::Ok;
 }
@@ -52,9 +54,10 @@ CombatError CombatEngine::removeSandboxTalent(uint8_t controller,uint8_t actor,u
  if(!state_.sandbox||actor<1||actor>4||!state_.units[actor-1].id||!talentDefinition(talent))return CombatError::Invalid;
  const auto& u=state_.units[actor-1];if(!controller||u.controller!=controller)return CombatError::NotOwner;
  if(!canSetSandboxLevel(actor))return CombatError::Blocked;
- auto mask=talentsFor(actor);if(!(mask&talentBit(talent)))return CombatError::Invalid;mask&=~talentBit(talent);
+ auto mask=talentsFor(actor);const bool hadHealth=talentRank(mask,20)>0;talent=talentRemoveRank(mask,talent);if(!talent)return CombatError::Invalid;mask&=~talentBit(talent);
  bool changed=true;while(changed){changed=false;for(uint8_t id=1;id<=TALENT_COUNT;++id)if((mask&talentBit(id))&&(mask&talentRequirements(id,true))!=talentRequirements(id,true)){mask&=~talentBit(id);changed=true;}}
  auto& p=characters_[u.characterId-1];p.talents=mask;p.points=uint8_t(std::max<int>(0,int(p.level)-talentCount(mask)));++p.talentSequence;
+ applyTalentStats(actor,hadHealth);
  auto& runtime=state_.skills.talents;runtime.echoes[actor-1]=AftershockStatus();runtime.guards[actor-1]=false;runtime.dazzles[actor-1]=DazzleStatus();
  for(auto& mark:runtime.fractures)if(mark.owner==actor)mark=FractureStatus();
  if(state_.active==actor){state_.skills.fullWeightReady=false;state_.skills.heavyThisTurn=false;}bump();return CombatError::Ok;
@@ -72,7 +75,7 @@ CombatError CombatEngine::resetSandbox(const TileObservation* board,uint32_t now
  if(!state_.sandbox||(!state_.sandboxPaused&&state_.phase==CombatPhase::Playing)||!board)return CombatError::Blocked;
  for(int t=0;t<TILE_COUNT;++t){if(!usableTile(board[t]))return CombatError::NotReady;if(knownPiece(board[t])){bool found=false;for(const auto& u:state_.units)found|=u.id&&u.pattern==board[t].match.patternId;if(!found)return CombatError::NotReady;}}
  CombatUnit seeds[COMBAT_MAX_UNITS];for(const auto& u:state_.units)if(u.id){const auto seen=locatePiece(board,u.pattern);if(seen.presence!=PiecePresence::Present)return CombatError::NotReady;seeds[u.id-1]=u;auto& added=seeds[u.id-1];added.tile=seen.tile;added.facing=seen.facing;added.hp=added.stats.maxHp;added.removed=false;added.submerged=false;added.killedBy=0;added.experience=0;added.experienceAwarded=false;if(added.team==CombatTeam::Party)added.stats.damage=std::max<uint32_t>(1,added.stats.damage);}
- const auto count=state_.unitCount;const auto passive=state_.passiveDummies;const auto map=map_;stop();
- const auto result=startDungeonRoom(map,seeds,count,seed,board,now,nullptr,false);if(result==CombatError::Ok)configureSandbox(passive);return result;
+ const auto count=state_.unitCount;const auto passive=state_.passiveDummies,fixed=state_.fixedDummies;const auto map=map_;stop();
+ const auto result=startDungeonRoom(map,seeds,count,seed,board,now,nullptr,false);if(result==CombatError::Ok)configureSandbox(passive,fixed);return result;
 }
 }

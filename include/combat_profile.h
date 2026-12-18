@@ -23,6 +23,8 @@ CombatStats mobStats(const MobDefinition& mob,uint8_t heroes);
 uint8_t monsterCount();
 const MobDefinition* monsterDefinition(uint8_t id);
 bool dungeonMonster(const MobDefinition& mob);
+bool trainingDummy(const MobDefinition& mob);
+bool sandboxMonster(const MobDefinition& mob);
 const MobDefinition& goblinWarriorProfile();
 EncounterDefinition trialEncounter();
 EncounterDefinition solarBossEncounter();

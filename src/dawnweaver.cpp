@@ -3,6 +3,16 @@
 #include <algorithm>
 #include <cstdlib>
 namespace rpg {
+uint8_t dawnPowerBonus(TalentMask talents){return 5*talentRank(talents,static_cast<uint8_t>(Talent::SpellPower));}
+uint32_t dawnBasePower(Skill skill,TalentMask talents){
+ return skill==Skill::Sunlance?14+((talents&talentBit(Talent::FocusedLight))?3:0):skill==Skill::MendingLight?((talents&talentBit(Talent::Warmth))?10:8):((talents&talentBit(Talent::DeepGlare))?25:20);
+}
+uint32_t dawnHealing(TalentMask talents,uint8_t quality){
+ if(!quality)return 0;
+ const uint32_t numerator=dawnBasePower(Skill::MendingLight,talents)*(quality==4?3:quality==2?3:1)*(100+dawnPowerBonus(talents));
+ const uint32_t denominator=100*(quality==4?2:quality==3?1:quality==2?4:2);
+ return (numerator+denominator/2)/denominator;
+}
 DawnTiming dawnTiming(Skill skill){return skill==Skill::Sunlance?DawnTiming{1800,1200,100,220}:skill==Skill::MendingLight?DawnTiming{2400,1600,80,260}:DawnTiming{2400,1200,60,180};}
 SunlanceRay sunlanceRay(const CombatGeometry& geometry,int origin,uint8_t ray){
  auto map=geometry;if(map.effectFloor)map.allowed=map.effectFloor;
@@ -87,8 +97,8 @@ void CombatEngine::resolveDawnSkill(const SkillRun& run,int32_t elapsed){
  }
  if(!missed&&run.target>=1&&run.target<=COMBAT_MAX_UNITS){
   const auto& target=state_.units[run.target-1];
-  if(run.skill==Skill::Sunlance){const uint32_t power=14+((mask&talentBit(Talent::FocusedLight))?3:0);const auto strength=(mask&talentBit(Talent::SteadyBeam))?std::max<uint16_t>(750,execution):execution;skillDamage(run.actor,run.target,rpgDamage(power,strength,target.stats.ward,false,false,directFracture(run.actor,target.id),directGuard(target.id)),quality==4,true);}
-  else if(run.skill==Skill::MendingLight){const uint32_t power=(mask&talentBit(Talent::Warmth))?10:8;const uint32_t amount=quality==4?power*3/2:quality==3?power:quality==2?(power*3+2)/4:power/2;skillHeal(run.actor,run.target,amount,quality==4);}
+  if(run.skill==Skill::Sunlance){const uint32_t power=dawnBasePower(run.skill,mask);const auto strength=(mask&talentBit(Talent::SteadyBeam))?std::max<uint16_t>(750,execution):execution;skillDamage(run.actor,run.target,rpgDamage(power,strength,target.stats.ward,false,false,directFracture(run.actor,target.id),directGuard(target.id),dawnPowerBonus(mask)),quality==4,true);}
+  else if(run.skill==Skill::MendingLight){skillHeal(run.actor,run.target,dawnHealing(mask,quality),quality==4);}
   else if(run.skill==Skill::DazzlingLight){auto& mark=state_.skills.talents.dazzles[run.actor-1];mark.target=run.target;mark.reduction=5+quality*5+((mask&talentBit(Talent::DeepGlare))?5:0);mark.turns=(mask&talentBit(Talent::LastingGlare))?3:2;}
  }
  state_.skills.timingError=error;if(missed)state_.skills.timingFault=3;

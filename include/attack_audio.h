@@ -13,7 +13,7 @@ const AttackClip* narrationClip(uint8_t cue);
 const AttackClip* battleMusicClip();
 const AttackClip* insectClip(uint8_t variant);
 const AttackClip* dawnClip(uint8_t skill,uint8_t variant);
-const AttackClip* dawnCueClip(uint8_t skill);
+const AttackClip* dawnCueClip(uint8_t skill,uint8_t variant=0);
 uint32_t prepareAudioStream(uint8_t slot,const AttackClip& clip,bool loop=false);
 void cancelAudioStream(uint8_t slot);
 void updateAttackAudio();

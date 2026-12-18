@@ -1,0 +1,13 @@
+{
+  "increment": "Archetypes01",
+  "source_commit": "60d9dc8198238170df2e05258a3057bedcf742f5",
+  "approved_concept_sha256": "447233c2fc52e9b627c049ba3e718b9f33c432468ee9f2ae41449934ff65dbe7",
+  "runtime_path": "/rpg/images/archetypes-overview-01.webp",
+  "runtime_sha256": "812e9f410d72473a93bd603e1a7dbc5390e6819747448f6af042c4902b3afd26",
+  "runtime_bytes": 465234,
+  "dimensions": [
+    1448,
+    1086
+  ],
+  "export": "Whole approved concept encoded as WebP quality 90. CSS clips twelve icon regions; text and counts are rendered from actual state. No new artwork or changes to original masters."
+}

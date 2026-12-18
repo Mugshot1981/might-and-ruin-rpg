@@ -359,3 +359,35 @@ Dit project is gescheiden van de bestaande Might & Ruin-wargame.
 - Joas approved the reproduced false-disconnect repair from his complete DawnAudio03 API state: wounded hero, canDrink=true and a non-running skill Preview. No potion had to be consumed. Accept None/Preview in the existing shared client check, matching the unchanged authoritative engine. Keep active cast/aim/motion/intent/AP/HP/physical/ownership restrictions and all other validation intact. Read docs/DISCONNECT_01.md.
 - Preserve gameplay, skill timing/visuals, equipment, audio, media, hardware/calibration/CAN/NVS/PlatformIO and networking/polling behavior. Only add the diagnostic DISCONNECT-01 identity. No performance instrumentation or claim about other disconnects/ESP capacity in this step.
 - Exact534-file DawnAudio03 above main42c5ad2 is leading. Include the actual-state repeated-poll regression and engine permission checks. Deliver one safe standalone Python with full preflight/external verified backups/rollback/idempotency, no new SDmedia. No agents/deps/Git writes/ESP32build/flash/realSD/NVS writes. Separate software/installer checks from real phone/bord acceptance.
+
+
+## Warrior talents03 — explicitly approved progression and icon revision
+
+- Read docs/WARRIOR_TALENTS_03.md. Breach is the Warrior root; Full Weight/Impact Guard are optional. Armor3x5% leads to both Health4x5% and Faultline with its existing upgrades. A hero may invest in at most two archetypes; viewing does not count. Use shared Sandbox/Dungeon banks, permissions, gear stats and room carry. No healing on purchase/level-up.
+- Retain the compact archetype overview. Warrior grows bottom-to-top, square active skills, clipped hex upgrades, ranks/arrows and grayed locked nodes, pan/pinch/Fit. Keep camera position when investing. Breach is a left-to-right streak and Faultline a square cracked tile; use the same active art in tree/bar. Weapon Strike remains equipped-weapon dependent, initially Fighting Stick.
+- Leading source: RPG main60d9dc8 + installed Archetypes01/Compact02. Four new versioned SD images; preserve all old masters/media, skill effects/timings and physical rules. Safe preflighted Python patch/external verified backups/rollback plus manual SD delta. No agents, dependencies, Git writes, ESP32build/flash, physicalSD/NVS writes. Host/software evidence is separate from rendered browser/phone/physical tests.
+
+## SkillInput05 — approved full-screen timing input and first two heartbeat cues
+
+- Read docs/SKILL_INPUT_05.md. During every owned Timing game the entire visible phone viewport accepts the existing skill input, once per primary press. Preserve start/targeting, timings, rules and ownership; block underlying controls and trailing clicks. Shared Sandbox/Dungeon and retained trials.
+- Only Mending's400/1000ms pulses use one lub-dub from the supplied human_heart_beat.wav, exported as SD-only mending-heartbeat-02.wav. Preserve the old third/early-MEND pulse, actual heal recordings, mixer/volume/priority and every existing medium. Original recording remains unchanged.
+- Leading source: RPG main60d9dc8 + Warrior03 + TalentUI04. Safe preflighted Python/external verified backups/rollback/idempotency and separate manual WAV copy. No agents/dependencies/Git writes/firmwarebuild/flash/physicalSD/NVS or hardware changes. Keep host/UI/installer evidence separate from phone/bord/audio testing.
+
+## SandboxReadback07 — approved practice target and post-light damage reading
+
+- Read docs/SANDBOX_READBACK_07.md. Add Sandbox-only Training Dummy with fixed50000HP for1–4 heroes and zero Armor/Ward; always passive, never activates/attacks/moves itself. Keep existing free-foot binding/forced movement and Reset Fight. Other monsters and Dungeon selection stay unchanged.
+- Damage still updates HP immediately. Use shared board-result timing to hold the damage number through the remaining light show, then3 full readable seconds and a short fade. The next chosen action retires old damage; preserve the existing sequential queue, healing/status durations, fonts/placement/colors and SkillInput06.
+- Leading source: RPG main60d9dc8 + Warrior03/TalentUI04/SkillInput05/06. Safe Python preflight/external verified backups/rollback/idempotency. No new SD assets, agents, dependencies, Git writes, firmwarebuild/flash or physicalSD/NVS/hardware changes. Keep host/UI/installer checks separate from real phone/bord evidence.
+
+## Dawnweaver08 — approved progression and icon revision
+
+- Read docs/DAWNWEAVER_08.md. Mending Light is the paid1point Dawnweaver root, like Breach. Spell Power24–26 has three1point ranks giving5/10/15% total spell damage/healing, rounded once at the end. Rank3 unlocks both existing Solar Beam/Sunlance and Dazzling Light, each separately purchasable. Preserve optional upgrades, per-character shared banks, two-archetype limit, permissions and Sandbox cascade refunds.
+- Use the shared bottom-to-top tree renderer with square active/hex passive nodes, direct arrows, visible partial-rank art and stable camera. Use the four exact approved Dawnweaver images in tree/bar/status, versioned256px SD-only WebPs; preserve old media/masters. Solar Beam is a display name for existing skill12/talent8; retain timings, full-screen input, audio paths/effects, AP/CD, target/physical rules and Dazzle magnitudes. No weapon/Warrior balance change.
+- Leading source: exact delivered SandboxReadback07 above RPG main60d9dc8, verified before changes. Deliver safe preflighted Python/external verified backups/rollback/idempotency and four-image manual SD ZIP. No agents, dependencies, Git writes, ESP32build/flash, physicalSD/NVS/hardware or PlatformIO changes. Keep native/API/Node/installer checks separate from real Samsung/bord evidence.
+
+## MultiPhone09 — approved shared quick-setup registration
+
+- Joas requests two phones with separate owned heroes and personal skill panels in both Dungeon Test and Sandbox. Read docs/MULTIPHONE_09.md. Guardian Shielded Front/enemy cards remain paused and outside this patch.
+- Expose the existing GameSession positions/count/owners in quick setup: Player1 opens slots, each browser deliberately joins, Player1 assigns heroes and starts. Require all selected players to join and own at least one hero. Retain one phone/multiple heroes and existing1–4 limits. Reuse browser keys, personal actor/banks, action ownership and full-screen input; no new combat/talent/gear/monster rules or permanent storage.
+- Registration/reset is idle-only, guarded by boot/generation/lobby revision and existing host/SD/binding checks. Commit the entire change atomically; preserve legacy lobby routes. Reopen stopped parties before guest leave; no new identity joins midgame. Both modes use the same flow.
+- Leading source: exact delivered Dawnweaver08 above RPG main60d9dc8. Safe standalone Python with complete preflight, external verified backups, idempotency and rollback. No new SD media, agents, dependencies, Git writes, ESP32build/flash, physicalSD/NVS/hardware or PlatformIO changes. Native HTTP/Node UI/installer evidence is separate from rendered browser, real phones and physical-board acceptance.

@@ -4,6 +4,7 @@ namespace rpg {
 enum class Skill : uint8_t {None,Sword,Breath,Push,Leap,Sparks,Bolt,Lightstep,Nova,Sunray,Faultline,Breach,Sunlance,MendingLight,DazzlingLight};
 enum class SkillPhase : uint8_t {None,Preview,Timing,Leap,Breach,Aim};
 constexpr uint8_t SKILL_COUNT=15;
+inline uint32_t skillResultDuration(CombatRuleset rules){return weaponRules(rules)?1000u:1100u;}
 inline bool dawnSkill(Skill skill){return skill==Skill::Sunlance||skill==Skill::MendingLight||skill==Skill::DazzlingLight;}
 int dawnTimingError(int32_t elapsed);
 struct DawnTiming {uint16_t duration,peak,critical,normal;};

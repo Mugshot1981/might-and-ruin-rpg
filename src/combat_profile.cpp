@@ -1,6 +1,7 @@
 #include "combat_profile.h"
 #include "bord.h"
 #include "room_definition.h"
+#include <cstring>
 namespace rpg {
 CombatGeometry trialGeometry() {
   CombatGeometry g;g.x=bordX;g.y=bordY;g.dx=richtingDX;g.dy=richtingDY;
@@ -17,12 +18,15 @@ const MobDefinition monsters[]={
  {"hive-worker","Worker","W",CombatAi::Worker,{CombatStats(20,5),CombatStats(20,5),CombatStats(20,5),CombatStats(20,5)},"worker-01.webp"},
  {"hive-guardian","Guardian","G",CombatAi::Guardian,{CombatStats(60,15,0,25),CombatStats(60,15,0,25),CombatStats(60,15,0,25),CombatStats(60,15,0,25)},"guardian-01.webp"},
  {"hive-burrower","Burrower","B",CombatAi::Burrower,{CombatStats(40,20,0,5),CombatStats(40,20,0,5),CombatStats(40,20,0,5),CombatStats(40,20,0,5)},"burrower-01.webp"},
- {"hive-venomweaver","Venomweaver","V",CombatAi::Venomweaver,{CombatStats(32,12,0,0,15),CombatStats(32,12,0,0,15),CombatStats(32,12,0,0,15),CombatStats(32,12,0,0,15)},"acidweaver-01.webp"}
+ {"hive-venomweaver","Venomweaver","V",CombatAi::Venomweaver,{CombatStats(32,12,0,0,15),CombatStats(32,12,0,0,15),CombatStats(32,12,0,0,15),CombatStats(32,12,0,0,15)},"acidweaver-01.webp"},
+ {"training-dummy","Training Dummy","T",CombatAi::Melee,{CombatStats(50000,1),CombatStats(50000,1),CombatStats(50000,1),CombatStats(50000,1)},nullptr}
 };
 }
 uint8_t monsterCount(){return sizeof(monsters)/sizeof(monsters[0]);}
 const MobDefinition* monsterDefinition(uint8_t id){return id&&id<=monsterCount()?&monsters[id-1]:nullptr;}
 bool dungeonMonster(const MobDefinition& mob){return mob.ai==CombatAi::Worker||mob.ai==CombatAi::Guardian||mob.ai==CombatAi::Burrower||mob.ai==CombatAi::Venomweaver;}
+bool trainingDummy(const MobDefinition& mob){return mob.type&&std::strcmp(mob.type,"training-dummy")==0;}
+bool sandboxMonster(const MobDefinition& mob){return dungeonMonster(mob)||trainingDummy(mob);}
 EncounterDefinition brakkEncounter(){static const MobDefinition* const mobs[]={monsterDefinition(3)};return EncounterDefinition(mobs,1,CombatRuleset::BrakkTrial);}
 EncounterDefinition brakkMinionEncounter(){static const MobDefinition* const mobs[]={monsterDefinition(4)};return EncounterDefinition(mobs,1,CombatRuleset::BrakkTrial);}
 ProgressionCurve brakkTrialCurve(){

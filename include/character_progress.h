@@ -22,6 +22,8 @@ struct CharacterProgress {
   uint8_t order[6]={1,10,11,12,13,14};
   uint32_t talentSequence=0;
   TalentPurchase learn(uint8_t id){
+    if(!talentDefinition(id))return TalentPurchase::Invalid;
+    id=talentNextRank(talents,id);if(!id)return TalentPurchase::AlreadyLearned;
     const auto reason=talentPurchase(talents,points,id);if(reason!=TalentPurchase::Ok)return reason;
     talents|=talentBit(id);--points;if(!++talentSequence)++talentSequence;return TalentPurchase::Ok;
   }

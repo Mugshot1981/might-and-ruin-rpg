@@ -17,7 +17,8 @@ void appendEquipment(String& json,const CombatEngine& engine,uint8_t actor,JsonF
  json+=",\"canChange\":";json+=engine.canChangeEquipment(actor)?"true":"false";
  json+=",\"canChangeWeapons\":";json+=engine.canChangeWeapons(actor)?"true":"false";
  json+=",\"canDrink\":";json+=engine.canDrinkPotion(actor)?"true":"false";
- json+=",\"weaponDamage\":";json+=String(totals.damage);json+=",\"armor\":";json+=String(totals.armor);
+ json+=",\"weaponDamage\":";json+=String(totals.damage);json+=",\"armor\":";json+=String(hero.stats.armor);
+ if(engine.earnedTalents()){json+=",\"baseArmor\":";json+=String(totals.armor);}
   json+=",\"ward\":";json+=String(hero.stats.ward);
  json+=",\"slots\":[";
  for(uint8_t slot=0;slot<EQUIPMENT_SLOTS;++slot){if(slot)json+=',';const auto& def=*gearSlotDefinition(slot);
@@ -40,9 +41,10 @@ void appendEquipment(String& json,const CombatEngine& engine,uint8_t actor,JsonF
 }
 void appendTalents(String& json,const CombatEngine& engine,uint8_t actor,JsonFlush flush){
  const auto& s=engine.view();const auto learned=engine.talentsFor(actor);const bool neutral=engine.earnedTalents();
- json+=neutral?",\"talents\":{\"version\":2,\"actor\":":",\"talents\":{\"version\":1,\"actor\":";json+=String(actor);json+=",\"character\":";json+=String(s.units[actor-1].characterId);
+ json+=neutral?",\"talents\":{\"version\":3,\"actor\":":",\"talents\":{\"version\":1,\"actor\":";json+=String(actor);json+=",\"character\":";json+=String(s.units[actor-1].characterId);
  json+=",\"level\":";json+=String(s.brakk.progression?engine.characterProgress(s.units[actor-1].characterId).level:s.brakk.level);json+=",\"points\":";json+=String(engine.talentPoints(actor));
  json+=",\"spent\":";json+=String(talentCount(learned));json+=",\"learned\":";talentIds(json,learned);
+ if(neutral){json+=",\"archetypeLimit\":";json+=String(TALENT_ARCHETYPE_LIMIT);}
  json+=",\"canLearn\":";json+=engine.canLearnTalents(actor)?"true":"false";
  json+=",\"free\":";json+=s.sandbox?"true":"false";
  json+=",\"testBuild\":";json+=s.brakk.progression?"false":"true";
@@ -61,15 +63,29 @@ void appendTalents(String& json,const CombatEngine& engine,uint8_t actor,JsonFlu
   if(flush)flush(json);
  }
  json+=']';
- json+=neutral?",\"branches\":[{\"key\":\"warrior\",\"name\":\"Warrior\",\"angle\":0,\"radius\":135,\"icon\":\"sword-strike-01.webp\",\"description\":\"Weapon attacks, ground attacks and short rushes. Spend points on the talents you want. Choosing this view does not lock your character to Warrior.\"},{\"key\":\"dawnweaver\",\"name\":\"Dawnweaver\",\"angle\":45,\"radius\":135,\"icon\":\"sunlance-01.webp\",\"description\":\"Sunlight attacks, modest healing and a weakening mark. Combine these talents with any other archetype.\"}]":",\"branches\":[{\"key\":\"warrior\",\"name\":\"Warrior\",\"angle\":0,\"radius\":135,\"icon\":\"sword-strike-01.webp\",\"description\":\"Weapon attacks, ground attacks and short rushes. Spend points on the talents you want. Choosing this view does not lock your character to Warrior.\"}]";
- json+=neutral?",\"starters\":[{\"key\":\"weapon-strike\",\"name\":\"Weapon Strike\",\"branch\":\"warrior\",\"parent\":\"warrior\",\"radius\":255,\"angle\":-85,\"skill\":1,\"icon\":\"sword-strike-01.webp\",\"description\":\"Attack the enemy on the hex directly ahead. Tap Weapon Strike, then tap STRIKE when the green light reaches the enemy. Costs 1 AP. Available each turn.\"}]":",\"starters\":[{\"key\":\"weapon-strike\",\"name\":\"Weapon Strike\",\"branch\":\"warrior\",\"parent\":\"warrior\",\"radius\":255,\"angle\":-85,\"skill\":1,\"icon\":\"sword-strike-01.webp\",\"description\":\"Attack the enemy on the hex directly ahead. Tap Weapon Strike, then tap STRIKE when the green light reaches the enemy. Costs 1 AP. Available each turn.\"},{\"key\":\"faultline\",\"name\":\"Faultline\",\"skill\":10,\"branch\":\"warrior\",\"parent\":\"warrior\",\"radius\":255,\"angle\":-35,\"icon\":\"faultline-01.webp\",\"description\":\"Hit enemies on the 3 hexes straight ahead. Tap Faultline to start, then tap SLAM as the green light reaches your target. Costs 1 AP; ready again after 3 of your turns. Allies are safe.\"}]";
+ json+=neutral?",\"branches\":[{\"key\":\"warrior\",\"name\":\"Warrior\",\"angle\":0,\"radius\":135,\"layout\":\"vertical\",\"icon\":\"sword-strike-01.webp\",\"description\":\"Weapon attacks, ground attacks and short rushes. Spend points on the talents you want. Choosing this view does not lock your character to Warrior.\"},{\"key\":\"dawnweaver\",\"name\":\"Dawnweaver\",\"angle\":45,\"radius\":135,\"layout\":\"vertical\",\"icon\":\"dawnweaver-mending-light-01.webp\",\"description\":\"Learn Mending Light, strengthen spell damage and healing with Spell Power, then learn Solar Beam and Dazzling Light. Combine up to two archetypes.\"}]":",\"branches\":[{\"key\":\"warrior\",\"name\":\"Warrior\",\"angle\":0,\"radius\":135,\"icon\":\"sword-strike-01.webp\",\"description\":\"Weapon attacks, ground attacks and short rushes. Spend points on the talents you want. Choosing this view does not lock your character to Warrior.\"}]";
+ json+=neutral?",\"starters\":[]":",\"starters\":[{\"key\":\"weapon-strike\",\"name\":\"Weapon Strike\",\"branch\":\"warrior\",\"parent\":\"warrior\",\"radius\":255,\"angle\":-85,\"skill\":1,\"icon\":\"sword-strike-01.webp\",\"description\":\"Attack the enemy on the hex directly ahead. Tap Weapon Strike, then tap STRIKE when the green light reaches the enemy. Costs 1 AP. Available each turn.\"},{\"key\":\"faultline\",\"name\":\"Faultline\",\"skill\":10,\"branch\":\"warrior\",\"parent\":\"warrior\",\"radius\":255,\"angle\":-35,\"icon\":\"faultline-01.webp\",\"description\":\"Hit enemies on the 3 hexes straight ahead. Tap Faultline to start, then tap SLAM as the green light reaches your target. Costs 1 AP; ready again after 3 of your turns. Allies are safe.\"}]";
  json+=",\"nodes\":[";
   if(flush)flush(json);
- bool firstNode=true;for(uint8_t id=1;id<=TALENT_COUNT;++id){if(!neutral&&id>6)continue;if(!firstNode)json+=',';firstNode=false;const auto& d=*talentDefinition(id);
+ bool firstNode=true;for(uint8_t id=1;id<=TALENT_COUNT;++id){if((!neutral&&id>6)||talentBaseId(id)!=id)continue;if(!firstNode)json+=',';firstNode=false;const auto& d=*talentDefinition(id);
   json+="{\"id\":";json+=String(id);json+=",\"key\":";phoneQuoted(json,d.key);json+=",\"name\":";phoneQuoted(json,d.name);
   json+=",\"description\":";phoneQuoted(json,d.description);json+=",\"icon\":";phoneQuoted(json,d.icon);
-  json+=",\"branch\":";phoneQuoted(json,id>=8?"dawnweaver":"warrior");json+=",\"parent\":";phoneQuoted(json,d.parent);json+=",\"requires\":";talentIds(json,talentRequirements(id,neutral));
-  json+=",\"cost\":1,\"ranks\":1,\"radius\":";json+=String(d.radius);json+=",\"angle\":";json+=String(d.angle);
+  json+=",\"branch\":";phoneQuoted(json,d.branch);json+=",\"parent\":";phoneQuoted(json,d.parent);json+=",\"requires\":";talentIds(json,talentRequirements(id,neutral));
+  json+=",\"cost\":1,\"ranks\":";json+=String(neutral?talentMaxRanks(id):1);
+  if(neutral){
+   json+=",\"rank\":";json+=String(talentRank(learned,id));json+=",\"rankIds\":[";
+   for(uint8_t n=0;n<talentMaxRanks(id);++n){if(n)json+=',';json+=String(id+n);}json+=']';
+   if(strcmp(d.branch,"warrior")==0){
+    int x=0,y=0;
+    switch(id){case 1:break;case 5:x=-250;y=-260;break;case 6:x=250;y=-260;break;case 17:y=-500;break;case 20:x=-260;y=-800;break;case 7:x=260;y=-800;break;case 2:y=-1100;break;case 3:x=260;y=-1100;break;case 4:x=520;y=-1100;break;default:break;}
+    json+=",\"x\":";json+=String(x);json+=",\"y\":";json+=String(y);
+   }else if(strcmp(d.branch,"dawnweaver")==0){
+    int x=0,y=0;
+    switch(id){case 9:break;case 13:x=-250;y=-260;break;case 14:x=250;y=-260;break;case 24:y=-500;break;case 8:x=-260;y=-800;break;case 10:x=260;y=-800;break;case 11:x=-520;y=-1100;break;case 12:x=-260;y=-1100;break;case 15:x=260;y=-1100;break;case 16:x=520;y=-1100;break;default:break;}
+    json+=",\"x\":";json+=String(x);json+=",\"y\":";json+=String(y);
+   }
+  }
+  json+=",\"radius\":";json+=String(d.radius);json+=",\"angle\":";json+=String(d.angle);
   json+=",\"skill\":";json+=String(d.skill);json+='}';
   if(flush)flush(json);
  }
@@ -177,8 +193,16 @@ void appendTrialSkills(String& json,const CombatTrial& trial,uint8_t actor,JsonF
 const auto* weapon=brakk&&skill==Skill::Sword?engine.basicWeapon(personal?actor:s.active&&s.units[s.active-1].team==CombatTeam::Party?s.active:1):nullptr;
     const bool bow=weapon&&weapon->range>1;
     json+="{\"id\":";json+=String(id);json+=",\"name\":";phoneQuoted(json,weapon&&s.brakk.progression?weapon->name:d.name);json+=",\"description\":";phoneQuoted(json,bow?"Lift and replace a target in the forward fan, up to three hexes away. Watch the light return, then tap SHOOT when your ring is bright green. One pass; no press means a miss. Physical damage uses Armor.":d.description);
-    if(dawnSkill(skill)){const auto mask=engine.talentsFor(actor);const uint8_t power=skill==Skill::Sunlance?14+((mask&talentBit(Talent::FocusedLight))?3:0):skill==Skill::MendingLight?((mask&talentBit(Talent::Warmth))?10:8):((mask&talentBit(Talent::DeepGlare))?25:20);json+=",\"power\":";json+=String(power);json+=",\"criticalPower\":";json+=String(skill==Skill::DazzlingLight?power+5:(power*3+1)/2);json+=",\"duration\":";json+=String(skill==Skill::DazzlingLight?((mask&talentBit(Talent::LastingGlare))?3:2):0);json+=",\"icon\":";phoneQuoted(json,skill==Skill::Sunlance?"sunlance-01.webp":skill==Skill::MendingLight?"healing-sparks-01.webp":"dazzling-light-01.webp");}
+    if(dawnSkill(skill)){
+      const auto mask=engine.talentsFor(actor);const auto base=dawnBasePower(skill,mask);const auto bonus=dawnPowerBonus(mask);
+      const uint32_t power=skill==Skill::Sunlance?rpgDamage(base,1000,0,false,false,false,false,bonus):skill==Skill::MendingLight?dawnHealing(mask,3):base;
+      const uint32_t critical=skill==Skill::Sunlance?rpgDamage(base,1500,0,false,false,false,false,bonus):skill==Skill::MendingLight?dawnHealing(mask,4):base+5;
+      json+=",\"power\":";json+=String(power);json+=",\"criticalPower\":";json+=String(critical);
+      json+=",\"duration\":";json+=String(skill==Skill::DazzlingLight?((mask&talentBit(Talent::LastingGlare))?3:2):0);
+      json+=",\"icon\":";phoneQuoted(json,skill==Skill::Sunlance?"dawnweaver-solar-beam-01.webp":skill==Skill::MendingLight?"dawnweaver-mending-light-01.webp":"dawnweaver-dazzling-light-01.webp");
+    }
     if(weapon){json+=",\"icon\":";phoneQuoted(json,weapon->icon);json+=",\"ranged\":";json+=bow?"true":"false";}
+    if(brakk&&(skill==Skill::Breach||skill==Skill::Faultline)){json+=",\"icon\":";phoneQuoted(json,skill==Skill::Breach?"warrior-breach-01.webp":"warrior-faultline-01.webp");}
     json+=",\"ap\":1,\"interval\":";json+=String(d.interval);json+=",\"range\":";json+=String(skill==Skill::MendingLight&&(learned&talentBit(Talent::GentleReach))?4:bow?3:d.range);json+=",\"offensive\":";json+=d.offensive?"true":"false";
     if(brakk){json+=",\"learned\":";json+=engine.skillLearned(actor,skill)?"true":"false";}json+='}';
     if(flush)flush(json);

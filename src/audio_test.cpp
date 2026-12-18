@@ -102,12 +102,12 @@ bool audioTestReady(){portENTER_CRITICAL(&audioMux);const bool value=ready;portE
 bool audioTestBusy(){portENTER_CRITICAL(&audioMux);const bool result=workerRunning;portEXIT_CRITICAL(&audioMux);return result;}
 bool audioStreamInUse(uint8_t slot){if(slot>=AUDIO_STREAMS)return false;portENTER_CRITICAL(&audioMux);const bool value=voices[slot].active&&voices[slot].clip;portEXIT_CRITICAL(&audioMux);return value;}
 bool audioAmbiencePlaying(){return audioStreamInUse(0);}
-bool startSkillSound(uint8_t cue,uint8_t quality){
+bool startSkillSound(uint8_t cue,uint8_t quality,uint8_t preparationVariant){
   if(!audioTestReady())return false;
   if(cue>=12&&cue<=14){
     const uint8_t index=cue-12,count=quality&&cue==13?3:1,priority=quality?2:1;
     for(uint8_t n=0;n<count;++n){
-      const uint8_t variant=(lastDawn[index]==255?n:lastDawn[index]+1+n)%count;const auto* clip=quality?dawnClip(cue,variant):dawnCueClip(cue);if(!clip)continue;
+      const uint8_t variant=(lastDawn[index]==255?n:lastDawn[index]+1+n)%count;const auto* clip=quality?dawnClip(cue,variant):dawnCueClip(cue,preparationVariant);if(!clip)continue;
       const int slot=effectSlot(priority,false);if(slot<0)return false;const auto stream=prepareAudioStream(uint8_t(slot),*clip);if(!stream)continue;
       Voice voice;voice.clip=clip;voice.stream=stream;voice.quality=quality;voice.priority=priority;voice.accent=false;
       if(!publish(uint8_t(slot),voice))return false;

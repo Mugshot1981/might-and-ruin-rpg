@@ -44,10 +44,10 @@ struct CombatPair {
 };
 int main(){
  {CombatPair p;p.build({});p.cast(Skill::Sword);}
- {CombatPair p;p.build({7,2,4});p.cast(Skill::Faultline);}
- {CombatPair p;p.build({8,11,12});p.cast(Skill::Sunlance);}
+ {CombatPair p;p.build({1,17,17,17,7,2,4});p.cast(Skill::Faultline);}
+ {CombatPair p;p.build({9,24,24,24,8,11,12});p.cast(Skill::Sunlance);}
  {CombatPair p;p.build({9,13,14});p.cast(Skill::MendingLight);assert(p.dungeon.view().units[0].hp==35);}
- {CombatPair p;p.build({10,15,16});p.cast(Skill::DazzlingLight);assert(p.dungeon.dazzleReduction(2)==25);}
+ {CombatPair p;p.build({9,24,24,24,10,15,16});p.cast(Skill::DazzlingLight);assert(p.dungeon.dazzleReduction(2)==25);}
  // The activated dummy executes the same Guardian telegraph/Bash/forced move.
  {CombatPair p;p.build({});assert(p.sandbox.pauseSandbox(true,p.sandbox.view().revision)==CombatError::Ok);assert(p.sandbox.setSandboxDummy(2,true,p.sandbox.view().revision)==CombatError::Ok);assert(p.sandbox.pauseSandbox(false,p.sandbox.view().revision)==CombatError::Ok);
   for(int turn=0;turn<2;++turn){assert(p.dungeon.endTurn(1,1,p.dungeon.view().revision)==CombatError::Ok);assert(p.sandbox.endTurn(1,1,p.sandbox.view().revision)==CombatError::Ok);p.observe(p.now+700);if(!turn)assert(p.dungeon.dungeonCombat().mobs[1].windup&&p.sandbox.dungeonCombat().mobs[1].windup);}

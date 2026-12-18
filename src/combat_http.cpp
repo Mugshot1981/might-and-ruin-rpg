@@ -53,6 +53,7 @@ void CombatHttp::reply(CombatError error) {
     case CombatError::TalentPoints:text="No unspent talent point is available.";break;
     case CombatError::TalentKnown:text="This talent is already learned.";break;
     case CombatError::TalentPrerequisite:text="Learn the connected prerequisite first.";break;
+    case CombatError::TalentArchetypes:text="Invest in at most two archetypes.";break;
     case CombatError::TalentDuringCombat:text="Finish combat before learning a talent. Skill Practice allows choices during an idle own turn.";break;
     case CombatError::EquipmentDuringCombat:text="Change equipment between fights. You can inspect items during combat.";break;
     case CombatError::EquipmentFull:text="Your bag is full. Keep this item equipped until a bag slot is free.";break;
@@ -259,7 +260,9 @@ void CombatHttp::appendState(String& json,JsonFlush flush) const {
     if(!firstHit)json+=',';
     firstHit=false;
     json+="{\"id\":";json+=String(hit.id);json+=",\"actor\":";json+=String(hit.actor);json+=",\"target\":";json+=String(hit.target);
-    json+=",\"amount\":";json+=String(hit.amount);json+=",\"tile\":";json+=String(hit.tile);json+=",\"critical\":";json+=hit.critical?"true":"false";json+=",\"healing\":";json+=hit.healing?"true":"false";json+=",\"talent\":";json+=String(hit.talent);json+='}';
+    json+=",\"amount\":";json+=String(hit.amount);json+=",\"tile\":";json+=String(hit.tile);json+=",\"critical\":";json+=hit.critical?"true":"false";json+=",\"healing\":";json+=hit.healing?"true":"false";json+=",\"talent\":";json+=String(hit.talent);
+    const uint32_t age=engine.now()-hit.created,duration=skillResultDuration(s.ruleset);
+    json+=",\"lightRemainingMs\":";json+=String(age<duration?duration-age:0);json+='}';
     if(flush)flush(json);
   }
   json+=']';

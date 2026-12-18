@@ -126,7 +126,7 @@ bool trialSkillFeedback(const CombatEngine& engine,BoardOverlay& out){
     }
     return true;
   }
-  if(k.effect.sequence&&uint32_t(now-k.effect.started)<1100&&!(k.effect.skill==Skill::Sunray&&k.sunrayActor)){
+  if(k.effect.sequence&&uint32_t(now-k.effect.started)<skillResultDuration(s.ruleset)&&!(k.effect.skill==Skill::Sunray&&k.sunrayActor)){
     const bool pulse=((now-k.effect.started)/110)%2==0;
     int maximum=0;
     if(k.effect.skill==Skill::Bolt||k.effect.skill==Skill::Push||k.effect.skill==Skill::Lightstep)

@@ -100,6 +100,7 @@
       let previous=0;
       for(const hit of c.damageEvents){if(!hit||!integer(hit.id,1,c.damageSequence)||hit.id<=previous||!ids.has(hit.actor)||!ids.has(hit.target)||!integer(hit.amount,1,4294967295)||!integer(hit.tile,1,37))invalid();previous=hit.id;}
       for(const hit of c.damageEvents)if(hit.critical!==undefined&&typeof hit.critical!=="boolean"||hit.healing!==undefined&&typeof hit.healing!=="boolean")invalid();
+      for(const hit of c.damageEvents)if(hit.lightRemainingMs!==undefined&&!integer(hit.lightRemainingMs,0,1100))invalid();
     }
     if (!integer(c.last.actor,0,c.capacity) || !integer(c.last.target,0,c.capacity) || !uint(c.last.amount) ||
         !tile(c.last.from) || !tile(c.last.to) || !face(c.last.facing)) invalid();
@@ -124,16 +125,22 @@
       if(brakk){const p=c.brakk,t=c.talents;
         if(!p||typeof p.practice!=="boolean"||![40,100,200].includes(p.raiderHp)||!Array.isArray(p.order)||p.order.length!==6||p.order.filter(Boolean).length!==(expanded&&c.phase!=="setup"?6:3)||new Set(p.order.filter(Boolean)).size!==(expanded&&c.phase!=="setup"?6:3)||p.order.some(id=>id!==0&&!skillIds.includes(id))||!integer(p.level,1,p.progression?65:6)||typeof p.upgraded!=="boolean"||p.progression!==undefined&&typeof p.progression!=="boolean"||typeof p.fullWeightReady!=="boolean"||p.fullWeightReady&&!p.fullWeight)invalid();
         if(t!==undefined){
-          if(!t||![1,2].includes(t.version)||!integer(t.actor,1,c.capacity)||!integer(t.character,c.phase==="setup"?0:1,4)||t.level!==p.level||!integer(t.points,0,65)||!integer(t.spent,0,64)||!Array.isArray(t.learned)||t.learned.length!==t.spent||new Set(t.learned).size!==t.learned.length||(sandbox&&c.phase!=="setup"?t.free!==true||t.points+t.spent!==t.level-1+(t.earnedBonus||0):t.free===true||t.points+t.spent!==t.level-1+(t.earnedBonus||0))||typeof t.canLearn!=="boolean"||typeof t.testBuild!=="boolean"||t.testBuild===!!p.progression||!Array.isArray(t.branches)||!t.branches.length||t.branches.length>64||!Array.isArray(t.starters)||!Array.isArray(t.nodes)||!t.nodes.length||t.nodes.length>64)invalid();
-          if(t.version===2&&(!integer(t.earnedBonus,0,1)||typeof t.firstChoice!=="boolean"||t.firstChoice&&(!t.earnedBonus||!t.points)))invalid();
+          if(!t||![1,2,3].includes(t.version)||!integer(t.actor,1,c.capacity)||!integer(t.character,c.phase==="setup"?0:1,4)||t.level!==p.level||!integer(t.points,0,65)||!integer(t.spent,0,64)||!Array.isArray(t.learned)||t.learned.length!==t.spent||new Set(t.learned).size!==t.learned.length||(sandbox&&c.phase!=="setup"?t.free!==true||t.points+t.spent!==t.level-1+(t.earnedBonus||0):t.free===true||t.points+t.spent!==t.level-1+(t.earnedBonus||0))||typeof t.canLearn!=="boolean"||typeof t.testBuild!=="boolean"||t.testBuild===!!p.progression||!Array.isArray(t.branches)||!t.branches.length||t.branches.length>64||!Array.isArray(t.starters)||!Array.isArray(t.nodes)||!t.nodes.length||t.nodes.length>64)invalid();
+          if(t.version>=2&&(!integer(t.earnedBonus,0,1)||typeof t.firstChoice!=="boolean"||t.firstChoice&&(!t.earnedBonus||!t.points)))invalid();
           const keys=new Set(["hero"]),nodeIds=new Set(),safeKey=v=>typeof v==="string"&&/^[a-z][a-z0-9-]{0,47}$/.test(v),safeIcon=v=>typeof v==="string"&&/^[a-z0-9-]+\.webp$/.test(v);
           for(const b of t.branches){if(!b||!safeKey(b.key)||keys.has(b.key)||!text(b.name)||!safeIcon(b.icon)||!text(b.description)||!integer(b.radius,1,2000)||!integer(b.angle,-180,180))invalid();keys.add(b.key);}
           const branches=new Set(t.branches.map(b=>b.key));
           for(const n of [...t.starters,...t.nodes]){
-            if(!n||!safeKey(n.key)||keys.has(n.key)||!text(n.name)||!text(n.description)||!safeIcon(n.icon)||!branches.has(n.branch)||!safeKey(n.parent)||(n.skill!==undefined&&!integer(n.skill,0,expanded?14:11))||!integer(n.radius,1,2000)||!integer(n.angle,-180,180))invalid();keys.add(n.key);
+            if(!n||!safeKey(n.key)||keys.has(n.key)||!text(n.name)||!text(n.description)||!safeIcon(n.icon)||!branches.has(n.branch)||!safeKey(n.parent)||(n.skill!==undefined&&!integer(n.skill,0,expanded?14:11))||!integer(n.radius,1,2000)||!integer(n.angle,-180,180)||(n.x!==undefined||n.y!==undefined)&&(!integer(n.x,-20000,20000)||!integer(n.y,-20000,20000)))invalid();keys.add(n.key);
           }
-          for(const n of t.nodes){if(!integer(n.id,1,64)||nodeIds.has(n.id)||n.cost!==1||n.ranks!==1||!integer(n.skill,0,expanded?14:11)||!Array.isArray(n.requires)||new Set(n.requires).size!==n.requires.length||n.requires.some(id=>!integer(id,1,64)||id===n.id))invalid();nodeIds.add(n.id);}
+          for(const n of t.nodes){
+            const ranks=t.version===3?n.rankIds:[n.id];
+            if(!integer(n.id,1,64)||n.cost!==1||!integer(n.ranks,1,t.version===3?4:1)||!Array.isArray(ranks)||ranks.length!==n.ranks||ranks[0]!==n.id||new Set(ranks).size!==ranks.length||ranks.some(id=>!integer(id,1,64)||nodeIds.has(id))||!integer(n.skill,0,expanded?14:11)||!Array.isArray(n.requires)||new Set(n.requires).size!==n.requires.length||n.requires.some(id=>!integer(id,1,64)||ranks.includes(id)))invalid();
+            for(const id of ranks)nodeIds.add(id);
+            if(t.version===3&&(!integer(n.rank,0,n.ranks)||ranks.some((id,i)=>t.learned.includes(id)!==(i<n.rank))))invalid();
+          }
           if(t.learned.some(id=>!nodeIds.has(id))||[...t.starters,...t.nodes].some(n=>!keys.has(n.parent))||t.nodes.some(n=>n.requires.some(id=>!nodeIds.has(id)))||t.nodes.some(n=>t.learned.includes(n.id)&&n.requires.some(id=>!t.learned.includes(id))))invalid();
+          if(t.version===3&&(t.archetypeLimit!==2||new Set(t.nodes.filter(n=>n.rank>0).map(n=>n.branch)).size>t.archetypeLimit))invalid();
           if(p.breach!==t.learned.includes(1)||p.fullWeight!==t.learned.includes(5))invalid();
           if(t.busy!==undefined&&(typeof t.busy!=="boolean"||!Array.isArray(t.statuses)||t.statuses.some(u=>!ids.has(u.actor)||!integer(u.fracturedBy,0,c.capacity)||typeof u.guard!=="boolean"||!Array.isArray(u.echoTiles)||u.echoTiles.some(v=>!integer(v,1,37)))||!integer(t.effect,0,64)))invalid();
           if(t.echo&&(!ids.has(t.echo.actor)||!uint(t.echo.starts)||!Array.isArray(t.echo.tiles)||t.echo.tiles.some(v=>!integer(v,1,37))))invalid();
@@ -154,7 +161,13 @@
             }
             let damage=0,armor=0,ward=0;
             for(const slot of e.slots)if(slot.item!==null){const item=items.get(slot.item);if(!item||!fits(item,slot.key))invalid();damage+=item.damage;armor+=item.armor;ward+=item.ward||0;}
-            if(bag.slots.some(id=>id!==null&&!items.has(id))||damage!==e.weaponDamage||armor!==e.armor||damage!==u.damage||armor!==u.armor)invalid();
+            let effectiveArmor=armor;
+            if(t?.version===3){
+              if(e.actor!==t.actor||e.baseArmor!==armor)invalid();
+              const ranks=t.nodes.find(n=>n.id===17)?.rank||0;
+              effectiveArmor=Math.min(4294967295,Math.floor((armor*(100+5*ranks)+50)/100));
+            }
+            if(bag.slots.some(id=>id!==null&&!items.has(id))||damage!==e.weaponDamage||effectiveArmor!==e.armor||damage!==u.damage||effectiveArmor!==u.armor)invalid();
             if(dungeon&&e.actor!==dungeon.viewActor)invalid();
             if(e.ward!==undefined&&(!uint(e.ward)||e.ward!==u.ward))invalid();
             if(e.version===3){

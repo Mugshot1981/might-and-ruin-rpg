@@ -11,7 +11,7 @@ int main(int argc,char** argv){
  auto start=config(2);assert(call(HTTP_POST,"/api/sandbox/start",start,keys[0],false).status==403);assert(call(HTTP_POST,"/api/sandbox/start",start,keys[0]).status==200);refresh();save(".placing");
  put(18,1,0);put(11,3,0);refresh();put(19,12,3);refresh();assert(object(state,"sandbox").find("\"pattern\":12")!=std::string::npos);put(12,4,3);refresh();save(".paused");
  assert(field(object(state,"sandbox"),"stage")=="paused"&&yes(object(combat(),"talents"),"canLearn"));
- command("level",{{"actor","1"},{"level","6"}});for(int talent:{8,9,10,11}){assert(call(HTTP_POST,"/api/combat/action",action("talent-learn"),keys[1]).status!=200);act("talent-learn",{{"talent",std::to_string(talent)}});}
+ command("level",{{"actor","1"},{"level","9"}});for(int talent:{9,24,24,24,8,10,11}){assert(call(HTTP_POST,"/api/combat/action",action("talent-learn"),keys[1]).status!=200);act("talent-learn",{{"talent",std::to_string(talent)}});}
  save(".build");const auto first=object(combat(),"talents");state=call(HTTP_GET,"/api/state",{{"hero","2"}},keys[0]).body;save(".hero2");assert(number(object(combat(),"talents"),"actor")==2&&number(object(combat(),"talents"),"spent")==0);refresh();
  command("talent-remove",{{"talent","8"}});assert(!hasTalent(8)&&!hasTalent(11));save(".removed");
  command("item",{{"item","23"}});const auto slots=object(combat(),"inventory");assert(slots.find("23")!=std::string::npos);save(".item");

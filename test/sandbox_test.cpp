@@ -11,18 +11,18 @@ struct SandboxFixture {
  void start(uint8_t heroes=1,uint8_t count=1){SandboxConfig config;config.heroes=heroes;config.count=count;for(int n=0;n<count;++n)config.monsters[n]=5;uint8_t owners[]={1,1,1,1};assert(trial.startSandbox(game,1,game.generation(),config,owners,123)==CombatError::Ok);tick();}
 };
 int main(){
- assert(monsterCount()==8);for(uint8_t id=1;id<=monsterCount();++id)assert(monsterDefinition(id)&&monsterDefinition(id)->partyStats[0].maxHp);
+ assert(monsterCount()>=8);for(uint8_t id=1;id<=monsterCount();++id)assert(monsterDefinition(id)&&monsterDefinition(id)->partyStats[0].maxHp);
  SandboxFixture f;f.start();f.put(1,18);f.tick();assert(f.trial.sandbox().patterns[0]==0);
  // The player chooses the physical foot. Even an unused hero-pattern foot is free.
  f.put(4,19,3);f.tick();assert(f.trial.sandbox().patterns[0]==4);assert(f.trial.engine().view().sandbox&&f.trial.engine().view().sandboxPaused);
  auto& e=f.trial.engine();assert(e.geometry().allowed==((uint64_t(1)<<TILE_COUNT)-1));assert(e.view().units[1].ai==CombatAi::Worker);
  assert(e.setSandboxLevel(1,1,6,e.view().revision)==CombatError::Ok);
- assert(e.learnTalent(1,1,8,e.view().revision)==CombatError::Ok);assert(e.learnTalent(1,1,9,e.view().revision)==CombatError::Ok);assert(e.learnTalent(1,1,10,e.view().revision)==CombatError::Ok);
- assert(e.removeSandboxTalent(1,1,8,e.view().revision)==CombatError::Ok&&!e.skillLearned(1,Skill::Sunlance));assert(e.talentPoints(1)==4);
+ for(uint8_t id:{9,24,24,24,8,10})assert(e.learnTalent(1,1,id,e.view().revision)==CombatError::Ok);
+ assert(e.removeSandboxTalent(1,1,8,e.view().revision)==CombatError::Ok&&!e.skillLearned(1,Skill::Sunlance));assert(e.talentPoints(1)==1);
  assert(e.giveSandboxItem(1,1,23,e.view().revision)==CombatError::Ok);assert(e.characterEquipment(1).bag[1]==23);
  assert(e.changeEquipment(1,1,12,false,e.view().revision)==CombatError::Ok&&e.view().units[0].stats.damage==0);
  assert(e.resetSandbox(f.board,f.now,123,e.view().revision)==CombatError::Ok&&e.view().sandboxPaused&&e.view().units[0].stats.damage==0);
- assert(e.talentsFor(1)==(talentBit(Talent::MendingLight)|talentBit(Talent::DazzlingLight)));
+ assert(e.talentsFor(1)==(talentBit(Talent::MendingLight)|talentBit(Talent::SpellPower)|talentBit(Talent::SpellPower2)|talentBit(Talent::SpellPower3)|talentBit(Talent::DazzlingLight)));
  assert(e.changeEquipment(1,1,2,true,e.view().revision)==CombatError::Ok);
  f.put(1,0,1);f.put(4,36,2);f.tick();assert(e.pauseSandbox(false,e.view().revision)==CombatError::Ok);assert(e.view().units[0].tile==0&&e.view().units[1].tile==36);
  assert(!e.canChangeEquipment(1)&&e.canChangeWeapons(1));assert(e.learnTalent(1,1,8,e.view().revision)==CombatError::Ok);assert(e.removeSandboxTalent(1,1,9,e.view().revision)==CombatError::Ok);

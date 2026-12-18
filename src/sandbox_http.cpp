@@ -17,7 +17,7 @@ void appendSandbox(String& json,const CombatTrial& trial,const GameSession& game
  for(uint8_t n=0;n<run.count;++n){if(n)json+=',';json+="{\"actor\":";json+=String(game.heroCount()+n+1);json+=",\"monster\":";json+=String(run.monsters[n]);json+=",\"name\":";phoneQuoted(json,run.profiles[n].name);
   json+=",\"pattern\":";json+=run.patterns[n]?String(run.patterns[n]):String("null");json+=",\"active\":";json+=(s.sandbox?!(s.passiveDummies&(uint16_t(1)<<(game.heroCount()+n))):run.enabled[n])?"true":"false";json+='}';if(flush)flush(json);}
  json+="],\"monsters\":[";
- bool firstMonster=true;for(uint8_t id=1;id<=monsterCount();++id){const auto& mob=*monsterDefinition(id);if(!dungeonMonster(mob))continue;if(!firstMonster)json+=',';firstMonster=false;json+="{\"id\":";json+=String(id);json+=",\"type\":";phoneQuoted(json,mob.type);json+=",\"name\":";phoneQuoted(json,mob.name);json+=",\"portrait\":";if(mob.portrait)phoneQuoted(json,mob.portrait);else json+="null";
+ bool firstMonster=true;for(uint8_t id=1;id<=monsterCount();++id){const auto& mob=*monsterDefinition(id);if(!sandboxMonster(mob))continue;if(!firstMonster)json+=',';firstMonster=false;json+="{\"id\":";json+=String(id);json+=",\"type\":";phoneQuoted(json,mob.type);json+=",\"name\":";phoneQuoted(json,mob.name);json+=",\"portrait\":";if(mob.portrait)phoneQuoted(json,mob.portrait);else json+="null";
   json+=",\"stats\":[";for(int n=0;n<4;++n){if(n)json+=',';const auto& v=mob.partyStats[n];json+="{\"hp\":";json+=String(v.maxHp);json+=",\"damage\":";json+=String(v.damage);json+=",\"armor\":";json+=String(v.armor);json+=",\"ward\":";json+=String(v.ward);json+='}';}json+="]}";if(flush)flush(json);}
  json+="]}";
 }

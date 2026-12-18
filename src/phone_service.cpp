@@ -127,7 +127,7 @@ void updateSkillAudio(){
   }
   if(k.run.phase==SkillPhase::Timing&&k.run.skill==Skill::MendingLight){
     dawnPrepareSeen=false;const int32_t elapsed=static_cast<int32_t>(engine.now()-k.run.starts);if(dawnBeatRun!=k.run.starts||dawnBeatActor!=k.run.actor){dawnBeatRun=k.run.starts;dawnBeatActor=k.run.actor;dawnBeat=0;}
-    const uint8_t due=elapsed>=1600?3:elapsed>=1000?2:elapsed>=400?1:0;if(due>dawnBeat){if(elapsed<int32_t(400+(due-1)*600+150))startSkillSound(13,0);dawnBeat=due;}
+    const uint8_t due=elapsed>=1600?3:elapsed>=1000?2:elapsed>=400?1:0;if(due>dawnBeat){if(elapsed<int32_t(400+(due-1)*600+150))startSkillSound(13,0,due<3?1:0);dawnBeat=due;}
   }else if(k.run.phase==SkillPhase::Timing&&dawnSkill(k.run.skill)){
     dawnBeatActor=0;const int32_t elapsed=static_cast<int32_t>(engine.now()-k.run.starts);
     if(elapsed>=0&&(!dawnPrepareSeen||lastTimingSound!=k.run.starts)){if(elapsed<150)startSkillSound(static_cast<uint8_t>(k.run.skill),0);lastTimingSound=k.run.starts;dawnPrepareSeen=true;}
@@ -328,6 +328,38 @@ void lobbyAction(){
   if(e==SessionError::Ok)quickMode=false;
   sessionReply(e);
 }
+void quickPlayersAction(){
+  if(!currentRequest())return;
+  if(sdService().busy()||trial.locked()||trial.dungeon().active()||trial.sandbox().active||trial.binding()||game.bindingHero()){
+    sessionReply(SessionError::NotReady);return;
+  }
+  uint32_t generation=0,revision=0,value=0;
+  if(!unsignedArg("generation",0,UINT32_MAX,generation)||generation!=game.generation()||
+     !unsignedArg("revision",1,UINT32_MAX,revision)||revision!=game.lobbyRevision()){
+    sessionReply(SessionError::StaleSession);return;
+  }
+  GameSession next=game;const auto key=server.header("X-RPG-Client");
+  const String action=server.arg("action");SessionError result=SessionError::InvalidHero;
+  if(action=="count"){
+    if(!unsignedArg("count",1,4,value)){sessionReply(SessionError::InvalidCount);return;}
+    if(!next.controllerCount()){
+      result=next.joinPosition(key.c_str(),1,generation);if(result!=SessionError::Ok){sessionReply(result);return;}
+    }
+    if(next.controllerFor(key.c_str())!=1){sessionReply(SessionError::NotHost);return;}
+    if(next.heroCount()){
+      result=next.resetParty(1,next.generation(),next.lobbyRevision());if(result!=SessionError::Ok){sessionReply(result);return;}
+    }
+    result=next.setPlayers(1,next.generation(),next.lobbyRevision(),value);
+  }else if(action=="join"){
+    if(!unsignedArg("position",1,4,value)){sessionReply(SessionError::InvalidClient);return;}
+    result=next.joinPosition(key.c_str(),value,generation);
+  }else if(action=="leave"){
+    result=next.leavePosition(next.controllerFor(key.c_str()),generation,revision);
+  }
+  // Count/reset and registration are one transaction; failed changes keep the old party.
+  if(result==SessionError::Ok){game=next;quickMode=true;}
+  sessionReply(result);
+}
 void quickAction(bool launch){
   if(!currentRequest())return;
   if(sdService().busy()){reply(409,"{\"ok\":false,\"error\":\"Wait for the SD upload to finish.\"}");return;}
@@ -387,6 +419,17 @@ void brakkAction(bool restart,bool fresh=false){
   }
   combatHttp.reply(error);
 }
+bool quickOwnersReady(const GameSession& next,uint8_t heroes,const uint8_t* owners){
+  // Older compatibility clients retain their original explicit owner validation.
+  if(!server.arg("players").length())return true;
+  uint32_t players=0;
+  if(!unsignedArg("players",1,4,players)){combatHttp.reply(CombatError::Invalid);return false;}
+  if(players!=(next.playerLimit()?next.playerLimit():1)||next.controllerCount()!=players||heroes<players){combatHttp.reply(CombatError::NotReady);return false;}
+  uint8_t assigned=0;
+  for(uint8_t h=0;h<heroes;++h){if(!owners[h]||owners[h]>players||!next.occupied(owners[h])){combatHttp.reply(CombatError::Invalid);return false;}assigned|=uint8_t(1u<<(owners[h]-1));}
+  if(assigned!=uint8_t((1u<<players)-1)){combatHttp.reply(CombatError::NotReady);return false;}
+  return true;
+}
 void startDungeonAction(){
   if(!currentRequest())return;
   if(sdService().busy()){combatHttp.reply(CombatError::Blocked);return;}
@@ -398,6 +441,7 @@ void startDungeonAction(){
   if(!next.controllerCount()&&next.joinPosition(key.c_str(),1,generation)!=SessionError::Ok){combatHttp.reply(CombatError::NotOwner);return;}
   const auto controller=next.controllerFor(key.c_str());uint8_t owners[4]={};const char* fields[]={"owner1","owner2","owner3","owner4"};
   for(uint8_t i=0;i<heroes;++i){uint32_t owner=controller;if(server.arg(fields[i]).length()&&!unsignedArg(fields[i],1,4,owner)){combatHttp.reply(CombatError::Invalid);return;}owners[i]=owner;}
+  if(!quickOwnersReady(next,heroes,owners))return;
   uint32_t seed=0;esp_fill_random(&seed,sizeof(seed));const auto result=trial.startDungeon(next,controller,generation,heroes,owners,seed);
   if(result==CombatError::Ok){game=next;quickMode=true;loadAttackSounds();}
   combatHttp.reply(result);
@@ -413,6 +457,7 @@ void startSandboxAction(){
  GameSession next=game;const auto key=server.header("X-RPG-Client");if(!next.controllerCount()&&next.joinPosition(key.c_str(),1,generation)!=SessionError::Ok){combatHttp.reply(CombatError::NotOwner);return;}
  const auto controller=next.controllerFor(key.c_str());uint8_t owners[4]={};const char* fields[]={"owner1","owner2","owner3","owner4"};
  for(uint8_t h=0;h<heroes;++h){uint32_t owner=controller;if(server.arg(fields[h]).length()&&!unsignedArg(fields[h],1,4,owner)){combatHttp.reply(CombatError::Invalid);return;}owners[h]=owner;}
+ if(!quickOwnersReady(next,heroes,owners))return;
  uint32_t seed=0;esp_fill_random(&seed,sizeof(seed));const auto result=trial.startSandbox(next,controller,generation,config,owners,seed);
  if(result==CombatError::Ok){game=next;quickMode=true;loadAttackSounds();}combatHttp.reply(result);
 }
@@ -603,6 +648,10 @@ bool startPhoneService() {
   server.on("/assets/sword-strike-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/sword-strike-01.webp");});
   server.on("/assets/faultline-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/faultline-01.webp");});
   server.on("/assets/breach-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/breach-01.webp");});
+  server.on("/assets/warrior-breach-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/warrior-breach-01.webp");});
+  server.on("/assets/warrior-faultline-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/warrior-faultline-01.webp");});
+  server.on("/assets/warrior-armor-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/warrior-armor-01.webp");});
+  server.on("/assets/warrior-health-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/warrior-health-01.webp");});
   server.on("/assets/fracture-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/fracture-01.webp");});
   server.on("/assets/upheaval-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/upheaval-01.webp");});
   server.on("/assets/aftershock-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/aftershock-01.webp");});
@@ -610,6 +659,10 @@ bool startPhoneService() {
   server.on("/assets/impact-guard-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/impact-guard-01.webp");});
   server.on("/assets/sunlance-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/sunlance-01.webp");});
   server.on("/assets/dazzling-light-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/dazzling-light-01.webp");});
+  server.on("/assets/dawnweaver-mending-light-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/dawnweaver-mending-light-01.webp");});
+  server.on("/assets/dawnweaver-spell-power-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/dawnweaver-spell-power-01.webp");});
+  server.on("/assets/dawnweaver-solar-beam-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/dawnweaver-solar-beam-01.webp");});
+  server.on("/assets/dawnweaver-dazzling-light-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/dawnweaver-dazzling-light-01.webp");});
   server.on("/assets/breath-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/breath-01.webp");});
   server.on("/assets/push-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/push-01.webp");});
   server.on("/assets/flame-leap-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/flame-leap-01.webp");});
@@ -663,6 +716,7 @@ bool startPhoneService() {
   server.on("/api/trial/start",HTTP_POST,[]{quickAction(true);});
   server.on("/api/brakk/start",HTTP_POST,[]{brakkAction(false);});
   server.on("/api/dungeon/start",HTTP_POST,startDungeonAction);
+  server.on("/api/trial/players",HTTP_POST,quickPlayersAction);
   server.on("/api/sandbox/start",HTTP_POST,startSandboxAction);
   server.on("/api/sandbox/action",HTTP_POST,sandboxAction);
   server.on("/api/dungeon/narration/skip",HTTP_POST,skipDungeonNarrationAction);

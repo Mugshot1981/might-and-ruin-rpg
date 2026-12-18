@@ -35,12 +35,18 @@ ExecutionColor executionColor(int error){
   out.blue=uint8_t(int(a.blue)+(int(b.blue)-a.blue)*n/d);
   return out;
 }
-uint32_t rpgDamage(uint32_t power,uint16_t execution,uint32_t defense,bool rear,bool fullWeight,bool fractured,bool guarded){
+uint32_t rpgDamage(uint32_t power,uint16_t execution,uint32_t defense,bool rear,bool fullWeight,bool fractured,bool guarded,uint8_t powerBonus){
   if(!power||!execution)return 0;
   // 6/5 bonuses and 3/4 protection keep the complete rational value in64bits.
   // Defense and all modifiers are rounded only once, at the end.
-  const uint64_t numerator=uint64_t(power)*execution*(rear?6:5)*(fullWeight?6:5)*(fractured?6:5)*(guarded?3:4);
-  const uint64_t denominator=5000*(uint64_t(defense)+100);
+  uint64_t numerator=uint64_t(power)*execution*(rear?6:5)*(fullWeight?6:5)*(fractured?6:5)*(guarded?3:4);
+  uint64_t denominator=5000*(uint64_t(defense)+100);
+  if(powerBonus){
+    // Reduce first so even UINT32_MAX power/defense and UINT16_MAX execution
+    // fit before the percentage multiplication. No intermediate rounding.
+    uint64_t a=numerator,b=denominator;while(b){const auto r=a%b;a=b;b=r;}
+    numerator=numerator/a*(100u+powerBonus);denominator=denominator/a*100u;
+  }
   return uint32_t(std::min<uint64_t>(UINT32_MAX,(numerator+denominator/2)/denominator));
 }
 }

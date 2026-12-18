@@ -1,0 +1,22 @@
+{
+  "warrior-breach-01.webp": {
+    "path": "/rpg/images/warrior-breach-01.webp",
+    "bytes": 8330,
+    "sha256": "498382f2fef33888f4511a3554a5c21e4f0159105100c9e98c9b60cbfdcf1ddd"
+  },
+  "warrior-faultline-01.webp": {
+    "path": "/rpg/images/warrior-faultline-01.webp",
+    "bytes": 22682,
+    "sha256": "9406d471dbe2e5f715ebb480658c373973000e64c07563d93b5a6afb613993ff"
+  },
+  "warrior-armor-01.webp": {
+    "path": "/rpg/images/warrior-armor-01.webp",
+    "bytes": 21632,
+    "sha256": "79c0a1a6786ff0109db0bab3a8685d28e9190272a40acf5cb5d4802dbf24f1a6"
+  },
+  "warrior-health-01.webp": {
+    "path": "/rpg/images/warrior-health-01.webp",
+    "bytes": 15330,
+    "sha256": "987492260d8043b385822d9aeeb02d41d81dc2f8cd1962420e4348299c624d04"
+  }
+}

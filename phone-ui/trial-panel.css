@@ -63,6 +63,9 @@
 .trial-boss-banner p{color:var(--text);font-size:19px;line-height:1.15;max-width:560px;margin:0}
 .trial-impact{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none;background:radial-gradient(ellipse,#091116d9,transparent 72%);text-shadow:0 3px 4px #000,0 0 20px #000;animation:impact-rise 1.3s ease-out both}
 .trial-impact[hidden]{display:none}
+.trial-impact.damage{animation:none;transform:translateY(-3px)}
+.trial-impact.damage.fading{animation:impact-fade .3s ease-out both}
+@keyframes impact-fade{from{opacity:1}to{opacity:0}}
 .impact-number{font-family:"MR Cinzel",serif;font-weight:900;font-size:clamp(90px,24vh,140px);line-height:1;color:#ffb693}
 .impact-title{font-family:"MR Cinzel",serif;font-size:24px;letter-spacing:2px;color:#ffe1b1}
 .impact-target{font-size:23px;font-weight:700;color:var(--text)}
@@ -289,7 +292,7 @@
 .talent-node{cursor:pointer;outline:none}
 .talent-node-frame{fill:#101b20;stroke:#657076;stroke-width:7}
 .talent-node[data-state=locked] image{opacity:.42;filter:grayscale(1)}
-.talent-node[data-state=available] .talent-node-frame{stroke:var(--bronze);fill:#302b20}
+.talent-node[data-state=available] .talent-node-frame{stroke:var(--bronze)}
 .talent-node[data-state=learned] .talent-node-frame{stroke:var(--gold)}
 .talent-node.selected .talent-node-frame,.talent-node:focus .talent-node-frame{stroke:#eee7d9;stroke-width:10}
 .talent-node-badge{fill:#172126;stroke:var(--bronze);stroke-width:4}
@@ -497,7 +500,80 @@
 .sandbox-modal{position:fixed;z-index:90}.sandbox-modal[hidden]{display:none!important}.sandbox-modal .modal{width:min(720px,100%);box-sizing:border-box}
 .sandbox-modal button,.sandbox-modal select,.sandbox-dummy-row button{min-height:44px}.sandbox-modal select{width:100%;margin:5px 0 12px}.sandbox-modal h3{font:700 21px "MR Cinzel",serif;color:var(--gold);margin:18px 0 6px}
 .sandbox-modal label{display:block;color:var(--text);font-size:18px}.sandbox-modal .menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.quick-players{grid-column:1/-1;display:grid;gap:7px;min-width:0;padding:8px;border:1px solid var(--bronze);background:var(--ink)}
+.quick-player-settings{display:flex;align-items:end;gap:10px}.quick-player-settings>label{flex:1}.quick-players button{min-height:44px}
+.quick-player-positions{display:flex;flex-wrap:wrap;gap:8px}.quick-player-positions>button{flex:1;min-width:110px;padding:7px}
 @media(max-width:720px){.sandbox-dummy-row{gap:7px}.sandbox-dummy-row button{min-width:74px;padding:4px 8px}.sandbox-modal .modal{padding:10px 15px}}
 
 .quick-trial.dungeon-setup .brakk-profile-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;justify-content:normal;gap:8px 14px}
+
+/* Archetypes01: standalone personal talent overview, using SD-only approved art. */
+.talent-fullscreen{position:fixed;inset:0;z-index:40;height:auto;box-sizing:border-box;grid-template-rows:64px minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#0b0e10}
+.talent-fullscreen .talent-toolbar{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:16px;padding:6px 20px;background:linear-gradient(180deg,#172126,#0b0e10);border-bottom:1px solid #bc915c38}
+.talent-fullscreen .talent-close{width:44px;height:44px;min-height:44px;padding:0;clip-path:none;font:400 32px Georgia,serif;color:var(--text);border:1px solid var(--bronze);background:linear-gradient(135deg,#303435,#101719)}
+.talent-fullscreen .talent-identity strong{font:700 25px "MR Cinzel",serif}
+.talent-fullscreen .talent-identity span{font-size:15px}
+.talent-point-bank{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;line-height:1.1;white-space:nowrap}
+.talent-point-bank>span{font-size:12px;color:var(--muted)}
+.talent-fullscreen .talent-point-count{font-size:21px}
+.talent-fullscreen .talent-body{min-height:0;background:radial-gradient(ellipse at 50% 20%,#17212666,transparent 70%)}
+.talent-fullscreen .talent-archetype-overview{padding:24px 32px 32px;background:transparent;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#74634a #0b0e10}
+.talent-fullscreen .talent-archetype-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 32px;max-width:1220px;margin:0 auto}
+.talent-fullscreen .talent-archetype-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(2.4em,auto) auto;justify-items:center;align-content:start;align-items:center;gap:5px;padding:0 6px 8px;min-height:0;min-width:0;text-align:center;white-space:normal;background:transparent;border:0;box-shadow:none;clip-path:none;color:var(--text);opacity:1}
+.talent-fullscreen .talent-archetype-card:disabled{opacity:1;cursor:default}
+.talent-fullscreen .talent-archetype-card:focus-visible{outline:2px solid var(--archetype-color);outline-offset:5px}
+.talent-fullscreen .talent-archetype-art{display:block;width:100%;max-width:220px;height:auto;aspect-ratio:1;grid-row:auto;object-fit:contain;background-image:url('/rpg/images/archetypes-overview-01.webp');background-repeat:no-repeat;border:1px solid var(--archetype-color);box-sizing:border-box;box-shadow:0 5px 16px #0009}
+.talent-fullscreen .talent-archetype-card:not(:disabled):hover .talent-archetype-art{box-shadow:0 0 0 1px var(--archetype-color),0 5px 16px #0009}
+.talent-fullscreen img.talent-archetype-art{background-image:none}
+.talent-fullscreen .talent-archetype-card .talent-archetype-name{font:700 18px "MR Cinzel",serif;line-height:1.2;overflow-wrap:normal;max-width:100%;align-self:center}
+.talent-fullscreen .talent-archetype-card .talent-archetype-invested{font:400 18px "MR Alegreya",sans-serif;line-height:1.2;color:var(--archetype-color)}
+@media(max-width:1000px){.talent-fullscreen .talent-archetype-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:670px;gap:22px 26px}.talent-fullscreen .talent-archetype-art{max-width:210px}}
+@media(max-height:500px){.talent-fullscreen{grid-template-rows:54px minmax(0,1fr)}.talent-fullscreen .talent-toolbar{padding:4px 12px;gap:10px}.talent-fullscreen .talent-archetype-overview{padding:14px 20px 24px}.talent-fullscreen .talent-archetype-art{max-width:176px}.talent-fullscreen .talent-identity strong{font-size:21px}.talent-fullscreen .talent-point-count{font-size:18px}}
+@media(max-width:720px){.talent-fullscreen .talent-toolbar{gap:7px}.talent-fullscreen .talent-identity strong{font-size:18px}.talent-fullscreen .talent-identity span{font-size:13px}.talent-fullscreen .talent-point-count{font-size:16px}.talent-fullscreen .talent-camera-tools button{min-width:36px;font-size:14px;padding:3px}.talent-fullscreen .talent-camera-tools select{max-width:90px;min-width:70px;font-size:14px}.talent-fullscreen .talent-archetype-card .talent-archetype-name{font-size:16px}.talent-fullscreen .talent-archetype-card .talent-archetype-invested{font-size:17px}}
 .quick-trial .quick-actions{flex-wrap:wrap;gap:8px}.quick-trial .quick-actions button{min-width:120px;min-height:44px}
+
+/* Archetypes02: all twelve archetypes fit a landscape phone in two rows. */
+@media (orientation:landscape) and (max-height:600px){
+ .talent-fullscreen[data-view=overview]{
+  --archetype-name-height:26px;
+  --archetype-compact-size:max(1px,min(
+   calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 56px) / 6),
+   calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 66px) / 2 - var(--archetype-name-height) - 18px)
+  ));
+  grid-template-rows:50px minmax(0,1fr);
+ }
+ .talent-fullscreen[data-view=overview] .talent-toolbar{grid-template-columns:44px minmax(0,1fr) auto;gap:8px;min-height:0;padding:2px 8px}
+ .talent-fullscreen[data-view=overview] .talent-identity strong{font-size:18px}
+ .talent-fullscreen[data-view=overview] .talent-identity span{font-size:12px}
+ .talent-fullscreen[data-view=overview] .talent-point-count{font-size:16px}
+ .talent-fullscreen[data-view=overview] .talent-point-bank>span{font-size:11px}
+ .talent-fullscreen[data-view=overview] .talent-archetype-overview{padding:4px 8px 6px;overflow-x:hidden;overflow-y:auto}
+ .talent-fullscreen[data-view=overview] .talent-archetype-cards{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:100%;min-height:0;max-width:none;gap:6px 8px;margin:0}
+ .talent-fullscreen[data-view=overview] .talent-archetype-card{grid-template-rows:minmax(0,1fr) var(--archetype-name-height) 14px;align-content:stretch;gap:2px;padding:0;min-height:0}
+ .talent-fullscreen[data-view=overview] .talent-archetype-art{width:var(--archetype-compact-size);height:var(--archetype-compact-size);max-width:none;max-height:none;align-self:center;justify-self:center}
+ .talent-fullscreen[data-view=overview] .talent-archetype-card .talent-archetype-name{display:grid;align-content:center;align-self:stretch;height:var(--archetype-name-height);font-size:clamp(10px,1.5vw,12px);line-height:13px}
+ .talent-fullscreen[data-view=overview] .talent-archetype-card .talent-archetype-invested{font-size:12px;line-height:14px}
+ .talent-fullscreen[data-view=overview] .talent-archetype-card:focus-visible{outline-offset:2px}
+}
+@media (orientation:landscape) and (max-height:600px) and (max-width:620px){
+ .talent-fullscreen[data-view=overview]{--archetype-name-height:39px}
+}
+
+/* Warrior03: square skills, clipped hex upgrades and quiet directional links. */
+.talent-fullscreen .talent-links path{stroke-width:3;opacity:.8}
+.talent-fullscreen .talent-links path[data-state=learned]{stroke-width:3;opacity:1}
+.talent-fullscreen .talent-links path[data-state=locked]{opacity:.3}
+.talent-fullscreen .talent-node-base{fill:#10171b}
+.talent-fullscreen .talent-node-frame{fill:none;stroke-width:4}
+.talent-fullscreen .talent-node.selected .talent-node-frame,
+.talent-fullscreen .talent-node:focus-visible .talent-node-frame{stroke:#eee7d9;stroke-width:5}
+.talent-fullscreen .talent-node[data-state=locked] image{opacity:.3;filter:grayscale(1)}
+.talent-fullscreen .talent-node[data-state=locked] .talent-node-name,
+.talent-fullscreen .talent-node[data-state=locked] .talent-node-rank{fill:#879093}
+.talent-fullscreen .talent-node-name{font:700 25px "MR Alegreya",sans-serif;pointer-events:none}
+.talent-fullscreen .talent-node-rank{font:400 22px "MR Alegreya",sans-serif;fill:var(--gold);pointer-events:none}
+.talent-actions{display:flex;gap:8px;min-width:0}
+.talent-actions button{min-height:44px;min-width:0;flex:1;font-size:15px;padding:4px 8px}
+
+/* SkillInput05: an invisible viewport-wide surface only during an owned timing game. */
+.trial-skill-input,.trial-skill-input:hover:enabled,.trial-skill-input:focus-visible{position:fixed;inset:0;z-index:150;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;outline:none;clip-path:none;box-shadow:none;background:transparent;filter:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

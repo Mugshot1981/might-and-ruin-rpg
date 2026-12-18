@@ -10,7 +10,7 @@
 #include "hive_combat.h"
 namespace rpg {
 enum class CombatPhase : uint8_t {Setup,Playing,Won,Lost};
-enum class CombatError : uint8_t {Ok,Invalid,NotReady,NotOwner,NotActive,Stale,Blocked,NoAP,NoAttack,Locked,BindingBusy,PatternUsed,NotHost,TimingUncertain,TalentPoints,TalentKnown,TalentPrerequisite,TalentDuringCombat,EquipmentDuringCombat,EquipmentFull,EquipmentEmpty,FullHealth};
+enum class CombatError : uint8_t {Ok,Invalid,NotReady,NotOwner,NotActive,Stale,Blocked,NoAP,NoAttack,Locked,BindingBusy,PatternUsed,NotHost,TimingUncertain,TalentPoints,TalentKnown,TalentPrerequisite,TalentDuringCombat,EquipmentDuringCombat,EquipmentFull,EquipmentEmpty,FullHealth,TalentArchetypes};
 enum class CombatBlock : uint8_t {None,Sensors,Moving,Restore,Remove};
 enum class CombatAction : uint8_t {None,Start,Move,Turn,Attack,EndTurn,Stop};
 struct CombatEvent {
@@ -21,7 +21,7 @@ struct CombatEvent {
 };
 constexpr uint8_t DAMAGE_EVENT_CAPACITY=8;
 struct DamageEvent {
-  uint32_t id=0,amount=0;
+  uint32_t id=0,amount=0,created=0;
   uint8_t actor=0,target=0,tile=0;
   bool critical=false,healing=false;
   uint8_t talent=0;
@@ -42,7 +42,7 @@ struct CombatState {
   CombatUnit units[COMBAT_MAX_UNITS];
   bool attacked=false,recovery=false;
   bool sandbox=false,sandboxPaused=false;
-  uint16_t passiveDummies=0;
+  uint16_t passiveDummies=0,fixedDummies=0;
   CombatBlock block=CombatBlock::None;
   uint8_t blockedActor=0,target=0;
   CombatMotion pending;
@@ -57,7 +57,7 @@ class CombatEngine {
   CombatError start(const CombatUnit seeds[COMBAT_MAX_UNITS],uint8_t count,uint32_t seed,
                     const TileObservation board[TILE_COUNT],uint32_t now,CombatRuleset ruleset=CombatRuleset::Legacy,BrakkProfile profile=BrakkProfile(),ProgressionCurve curve=ProgressionCurve());
   CombatError startDungeonRoom(CombatGeometry map,const CombatUnit* seeds,uint8_t count,uint32_t seed,const TileObservation* board,uint32_t now,const DungeonPartyCarry* carry,bool fresh);
-  void configureSandbox(uint16_t passive);
+  void configureSandbox(uint16_t passive,uint16_t fixed=0);
   bool canPauseSandbox() const;
   bool sandboxEditable() const;
   bool canSetSandboxLevel(uint8_t actor) const;
@@ -209,5 +209,6 @@ class CombatEngine {
   CombatError authorize(uint8_t controller,uint8_t actor,uint32_t revision) const;
   CombatError authorizeEquipment(uint8_t controller,uint8_t actor,uint32_t revision) const;
   void applyEquipment(uint8_t actor);
+  void applyTalentStats(uint8_t actor,bool resetHealth=false);
 };
 }

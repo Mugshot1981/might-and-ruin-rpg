@@ -126,7 +126,7 @@ void CombatEngine::skillDamage(uint8_t actor,uint8_t target,uint32_t amount,bool
   auto& event=state_.damageEvents[(state_.damageSequence-1)%DAMAGE_EVENT_CAPACITY];
   event=DamageEvent();event.critical=critical;
   event.talent=talent;if(direct)consumeDirectTalents(actor,target);
-  event.id=state_.damageSequence;event.actor=actor;event.target=target;event.amount=hit;event.tile=t.tile+1;
+  event.id=state_.damageSequence;event.created=now_;event.actor=actor;event.target=target;event.amount=hit;event.tile=t.tile+1;
   if(actor&&state_.units[actor-1].team==CombatTeam::Party&&t.team==CombatTeam::Enemy){auto& threat=threat_[target-1][actor-1];threat=uint32_t(std::min<uint64_t>(UINT32_MAX,uint64_t(threat)+hit));}
 }
 void CombatEngine::skillHeal(uint8_t actor,uint8_t target,uint32_t amount,bool critical){
@@ -134,7 +134,7 @@ void CombatEngine::skillHeal(uint8_t actor,uint8_t target,uint32_t amount,bool c
   const auto healed=std::min(amount,u.stats.maxHp-u.hp);if(!healed)return;
   u.hp+=healed;if(!++state_.damageSequence)++state_.damageSequence;
   auto& e=state_.damageEvents[(state_.damageSequence-1)%DAMAGE_EVENT_CAPACITY];e=DamageEvent();
-  e.id=state_.damageSequence;e.actor=actor;e.target=target;e.amount=healed;e.tile=u.tile+1;e.healing=true;e.critical=critical;
+  e.id=state_.damageSequence;e.created=now_;e.actor=actor;e.target=target;e.amount=healed;e.tile=u.tile+1;e.healing=true;e.critical=critical;
 }
 void CombatEngine::finishSkill(Skill skill,uint8_t actor,uint64_t area,uint8_t quality){
   auto& k=state_.skills;const auto id=static_cast<uint8_t>(skill);

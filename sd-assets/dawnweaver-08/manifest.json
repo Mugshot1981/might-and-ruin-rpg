@@ -1,0 +1,22 @@
+{
+  "dawnweaver-mending-light-01.webp": {
+    "path": "/rpg/images/dawnweaver-mending-light-01.webp",
+    "bytes": 10220,
+    "sha256": "7d595259f375b5db3ba5fcf37bb194ff33802314d6d87695aad607699bb16c0d"
+  },
+  "dawnweaver-spell-power-01.webp": {
+    "path": "/rpg/images/dawnweaver-spell-power-01.webp",
+    "bytes": 9194,
+    "sha256": "7702fb58dd3987e968bfbbd66c0be61a9a1d684bade4fd155080a9354f57481c"
+  },
+  "dawnweaver-solar-beam-01.webp": {
+    "path": "/rpg/images/dawnweaver-solar-beam-01.webp",
+    "bytes": 10188,
+    "sha256": "6e9a9301c4f489759a1b4e6f6ae2f2ec8bc3c172a4e92a33437f16dff0cc33fa"
+  },
+  "dawnweaver-dazzling-light-01.webp": {
+    "path": "/rpg/images/dawnweaver-dazzling-light-01.webp",
+    "bytes": 13712,
+    "sha256": "866191faf2cb63bbd859a8c7ae7dda36e9fce6cbc2c41dfd40203ab63b1cd35f"
+  }
+}

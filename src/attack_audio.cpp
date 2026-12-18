@@ -12,8 +12,8 @@ const char* const paths[]={"/rpg/audio/sword_attack1.wav","/rpg/audio/sword_atta
 const char* const dungeonPaths[]={"/rpg/audio/room1-intro.wav","/rpg/audio/room1-detected.wav","/rpg/audio/room1-guardian.wav","/rpg/audio/room1-cart.wav","/rpg/audio/battle-assault-06.wav",
  "/rpg/audio/insect_chirp_01.wav","/rpg/audio/insect_chirp_02.wav","/rpg/audio/insect_chirp_03.wav","/rpg/audio/insect_chirp_04.wav","/rpg/audio/insect_chirp_05.wav","/rpg/audio/insect_chirp_06.wav","/rpg/audio/insect_chirp_07.wav","/rpg/audio/insect_chirp_08.wav","/rpg/audio/insect_chirp_09.wav","/rpg/audio/insect_chirp_10.wav","/rpg/audio/insect_chirp_11.wav","/rpg/audio/insect_chirp_12.wav","/rpg/audio/insect_chirp_13.wav"};
 const char* const dawnPaths[]={"/rpg/audio/sunlance-impact-01.wav","/rpg/audio/heal1.wav","/rpg/audio/heal2.wav","/rpg/audio/heal3.wav","/rpg/audio/dazzling-light-01.wav"};
-const char* const dawnCuePaths[]={"/rpg/audio/sunlance-charge-01.wav","/rpg/audio/mending-heartbeat-01.wav","/rpg/audio/dazzling-start-01.wav"};
-AttackClip clips[8],dungeonClips[18],dawnClips[5],dawnCues[3];uint8_t count=0;uint32_t loops=0,errors=0;
+const char* const dawnCuePaths[]={"/rpg/audio/sunlance-charge-01.wav","/rpg/audio/mending-heartbeat-01.wav","/rpg/audio/dazzling-start-01.wav","/rpg/audio/mending-heartbeat-02.wav"};
+AttackClip clips[8],dungeonClips[18],dawnClips[5],dawnCues[4];uint8_t count=0;uint32_t loops=0,errors=0;
 struct Stream {File file;const AttackClip* clip=nullptr;int16_t ring[CAPACITY];size_t used=0,readAt=0,writeAt=0,cursor=0;uint32_t serial=0;bool ended=true,loop=false;};
 Stream streams[AUDIO_STREAMS];portMUX_TYPE streamMux=portMUX_INITIALIZER_UNLOCKED;
 uint16_t le16(const uint8_t* b){return uint16_t(b[0])|(uint16_t(b[1])<<8);}
@@ -91,7 +91,7 @@ uint8_t loadAttackSounds(){
     if(file&&readClip(file,dawnClips[i],false,i==0?7:6,512))dawnClips[i].path=dawnPaths[i];
     file.close();
   }
-  for(uint8_t i=0;i<3;++i){
+  for(uint8_t i=0;i<4;++i){
     std::free(const_cast<int16_t*>(dawnCues[i].prefix));dawnCues[i]=AttackClip();File file=sdService().openRead(dawnCuePaths[i]);
     if(file&&readClip(file,dawnCues[i],false,4,512))dawnCues[i].path=dawnCuePaths[i];
     else {Serial.print("RPG | AUDIO_FILE_UNAVAILABLE=");Serial.println(dawnCuePaths[i]);}file.close();
@@ -109,7 +109,7 @@ const AttackClip* dawnClip(uint8_t skill,uint8_t variant){
  const uint8_t offset=skill==12?0:skill==13?1:4,count=skill==13?3:1;
  const auto& clip=dawnClips[offset+variant%count];return clip.prefix&&clip.frames?&clip:nullptr;
 }
-const AttackClip* dawnCueClip(uint8_t skill){if(skill<12||skill>14)return nullptr;const auto& clip=dawnCues[skill-12];return clip.prefix&&clip.frames?&clip:nullptr;}
+const AttackClip* dawnCueClip(uint8_t skill,uint8_t variant){if(skill<12||skill>14||variant>1||(variant&&skill!=13))return nullptr;const auto& clip=dawnCues[variant?3:skill-12];return clip.prefix&&clip.frames?&clip:nullptr;}
 void cancelAudioStream(uint8_t slot){if(slot>=AUDIO_STREAMS)return;auto& s=streams[slot];if(!s.clip&&!s.file&&s.ended&&!s.used)return;s.file.close();portENTER_CRITICAL(&streamMux);if(++s.serial==0)++s.serial;s.used=s.readAt=s.writeAt=s.cursor=0;s.ended=true;s.clip=nullptr;portEXIT_CRITICAL(&streamMux);}
 uint32_t prepareAudioStream(uint8_t slot,const AttackClip& clip,bool loop){
   if(slot>=AUDIO_STREAMS||sdService().busy())return 0;

@@ -1,5 +1,7 @@
 #include "combat_engine.h"
 #include "brakk_rules.h"
+#include "combat_profile.h"
+#include <algorithm>
 
 namespace rpg {
 TalentMask CombatEngine::talentsFor(uint8_t actor) const {
@@ -26,19 +28,31 @@ CombatError CombatEngine::learnTalent(uint8_t controller,uint8_t actor,uint8_t t
  if(!controller||hero.controller!=controller)return CombatError::NotOwner;
  if(!canLearnTalents(actor))return state_.phase==CombatPhase::Playing&&!state_.brakk.practice?CombatError::TalentDuringCombat:CombatError::Blocked;
  if(!earnedTalents()&&talent>6)return CombatError::Invalid;
+ talent=talentNextRank(talentsFor(actor),talent);if(!talent)return CombatError::TalentKnown;
  const auto required=talentRequirements(talent,earnedTalents());
  if((talentsFor(actor)&required)!=required)return CombatError::TalentPrerequisite;
  const auto reason=talentPurchase(talentsFor(actor),talentPoints(actor),talent);
  if(reason==TalentPurchase::AlreadyLearned)return CombatError::TalentKnown;
  if(reason==TalentPurchase::Prerequisite)return CombatError::TalentPrerequisite;
  if(reason==TalentPurchase::NoPoints)return CombatError::TalentPoints;
+ if(reason==TalentPurchase::ArchetypeLimit)return CombatError::TalentArchetypes;
  if(reason!=TalentPurchase::Ok)return CombatError::Invalid;
  const auto learned=talentsFor(actor)|talentBit(talent);
  if(state_.brakk.progression){
   if(hero.characterId<1||hero.characterId>4)return CombatError::Invalid;
   const auto bought=characters_[hero.characterId-1].learn(talent);characters_[hero.characterId-1].firstChoicePending=false;if(bought!=TalentPurchase::Ok)return CombatError::Invalid;
  }
- state_.brakk.selectedTalents=learned;state_.brakk.customTalents=true;bump();return CombatError::Ok;
+ state_.brakk.selectedTalents=learned;state_.brakk.customTalents=true;applyTalentStats(actor);bump();return CombatError::Ok;
+}
+void CombatEngine::applyTalentStats(uint8_t actor,bool resetHealth){
+ if(!earnedTalents()||actor<1||actor>COMBAT_MAX_UNITS)return;
+ auto& hero=state_.units[actor-1];if(!hero.id||hero.team!=CombatTeam::Party||hero.characterId<1||hero.characterId>4)return;
+ const auto mask=talentsFor(actor);const auto armor=characterEquipment(hero.characterId).totals().armor;
+ hero.stats.armor=uint32_t(std::min<uint64_t>(UINT32_MAX,(uint64_t(armor)*(100+5*talentRank(mask,17))+50)/100));
+ const auto health=talentRank(mask,20);
+ if(health||resetHealth){auto profile=BrakkProfile(characterProgress(hero.characterId).level);profile.progression=true;
+  const auto base=brakkHeroStats(profile).maxHp;hero.stats.maxHp=uint32_t(std::min<uint64_t>(UINT32_MAX,(uint64_t(base)*(100+5*health)+50)/100));hero.hp=std::min(hero.hp,hero.stats.maxHp);
+ }
 }
 bool CombatEngine::directFracture(uint8_t actor,uint8_t target) const {
  if(!weaponRules(state_.ruleset)||actor<1||actor>COMBAT_MAX_UNITS||target<1||target>COMBAT_MAX_UNITS)return false;

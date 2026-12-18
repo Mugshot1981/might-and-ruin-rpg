@@ -2,7 +2,7 @@
 (function(){
  "use strict";
  const $=id=>document.getElementById(id),root=$("skillbar-editor-backdrop"),grid=$("skillbar-edit-grid"),done=$("skillbar-edit-done"),cancel=$("skillbar-edit-cancel"),status=$("skillbar-edit-status"),ghost=$("skillbar-drag-ghost");
- const defaults=[1,11,10,0,0,0],names={1:"Fighting Stick",11:"Breach",10:"Faultline",12:"Sunlance",13:"Mending Light",14:"Dazzling Light"},art={1:"fighting-stick",11:"breach",10:"faultline",12:"sunlance",13:"healing-sparks",14:"dazzling-light"};
+ const defaults=[1,11,10,0,0,0],names={1:"Fighting Stick",11:"Breach",10:"Faultline",12:"Solar Beam",13:"Mending Light",14:"Dazzling Light"},art={1:"fighting-stick",11:"warrior-breach",10:"warrior-faultline",12:"dawnweaver-solar-beam",13:"dawnweaver-mending-light",14:"dawnweaver-dazzling-light"};
  let config=null,draft=defaults.slice(),selected=-1,pointer=null,saving=false,suppressClick=false,latest=null,connected=false;
  function valid(order){return Array.isArray(order)&&order.length===6&&order.every(id=>id===0||[1,10,11,12,13,14].includes(id))&&[3,6].includes(order.filter(Boolean).length)&&new Set(order.filter(Boolean)).size===order.filter(Boolean).length;}
  function remembered(character){try{const order=JSON.parse(localStorage.getItem("mr-rpg-skillbar-v1:"+character));return valid(order)?order.slice():null;}catch(_){return null;}}
@@ -75,13 +75,15 @@
 (function(){
  "use strict";
  const root=document.getElementById("trial-panel"),buttons=new Map();
- const art={1:"sword-strike",2:"breath",3:"push",4:"flame-leap",5:"healing-sparks",10:"faultline",11:"breach",12:"sunlance",13:"healing-sparks",14:"dazzling-light"};
+ const art={1:"sword-strike",2:"breath",3:"push",4:"flame-leap",5:"healing-sparks",10:"warrior-faultline",11:"warrior-breach",12:"sunlance",13:"healing-sparks",14:"dazzling-light"};
  let definitionStamp="",messageContext="";
  const isBrakk=()=>state?.combat.scenario==="brakk-trial-01";
  let state=null,online=false,blocked=false,pending=false,infoOpen=false,message="",externalMessage="",stamp="";
  let clock={offset:0,uncertainty:Infinity,at:-Infinity,boot:""},syncing=null,runStamp=0,runOffset=0;
  const time=()=>performance.now();
  function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+ const skillInput=node("button",undefined,"trial-skill-input");skillInput.id="trial-skill-input";skillInput.type="button";skillInput.hidden=true;document.body.append(skillInput);
+ let inputPointer=null,discardInputClick=false;
  const top=node("div",undefined,"trial-heading"),name=node("h2","","trial-hero-name"),owners=node("nav",undefined,"trial-heroes"),ap=node("span","","trial-ap");
  top.append(name,owners,ap);const grid=node("div",undefined,"trial-grid");
  const unitRow=node("div",undefined,"trial-units");unitRow.id="trial-units";
@@ -130,7 +132,7 @@
  const enemyBadge=node("span","Enemy","brakk-enemy-badge");enemyTitle.append(enemyNameLabel,enemyBadge);enemyDetail.append(enemyTitle,enemyHp,enemyBar);enemySummary.append(enemyImage,enemyFallback,enemyDetail);enemyPanel.append(enemySummary);
  const fractureIcon=node("img",undefined,"talent-status-icon");fractureIcon.id="brakk-fracture-icon";fractureIcon.src="/assets/fracture-01.webp";fractureIcon.alt="Fractured";fractureIcon.title="Fractured: the next friendly direct hit deals 20% more raw damage.";fractureIcon.hidden=true;enemySummary.append(fractureIcon);
  const frenzyIcon=node("img",undefined,"talent-status-icon");frenzyIcon.id="hive-frenzy-icon";frenzyIcon.src="/assets/full-weight-01.webp";frenzyIcon.hidden=true;enemySummary.append(frenzyIcon);
- const dazzleIcon=node("img",undefined,"talent-status-icon");dazzleIcon.id="dazzle-status-icon";dazzleIcon.src="/assets/dazzling-light-01.webp";dazzleIcon.hidden=true;enemySummary.append(dazzleIcon);
+ const dazzleIcon=node("img",undefined,"talent-status-icon");dazzleIcon.id="dazzle-status-icon";dazzleIcon.src="/assets/dawnweaver-dazzling-light-01.webp";dazzleIcon.hidden=true;enemySummary.append(dazzleIcon);
  for(const image of [guardIcon,fractureIcon,frenzyIcon])image.addEventListener("error",()=>{image.dataset.missing="1";image.hidden=true;});
  const controls=node("div",undefined,"brakk-controls");controls.append(node("p","Hold a skill for details.","brakk-hint"));stage.append(intro,enemyPanel,controls);
  const profileView=node("section",undefined,"brakk-profile-view");profileView.id="brakk-profile-view";profileView.hidden=true;stage.append(profileView);
@@ -161,9 +163,9 @@
    physicalCopy.textContent=!online?"Board disconnected. Wait for the connection.":c.block==="sensors"||["uncertain","duplicate"].includes(enemy?.presence)?"Wait for steady piece readings.":c.block==="restore"?"Restore the indicated piece and facing. Follow the board lights.":c.block==="remove"?"Remove the defeated piece first.":"";physicalCopy.hidden=!physicalCopy.textContent;
  }
  const tabs=["combat","inventory","talents"].map(key=>[key,document.getElementById("character-"+key)]);let tab="combat",profileStamp="";
- const talentTree=window.rpgTalents.create({learn:(actor,talent)=>window.rpgCombat.action("talent-learn",{actor,talent}),unlearn:(actor,talent)=>window.rpgSandbox.action("talent-remove",{actor,talent})});
+ const talentTree=window.rpgTalents.create({close:()=>{tab="combat";paint();document.getElementById("character-talents").focus();},learn:(actor,talent)=>window.rpgCombat.action("talent-learn",{actor,talent}),unlearn:(actor,talent)=>window.rpgSandbox.action("talent-remove",{actor,talent})});
  const equipmentView=window.rpgEquipment.create({action:(name,values)=>window.rpgCombat.action(name,values)});
- for(const [key,button] of tabs)button.addEventListener("click",()=>{if(!button.disabled&&isBrakk()){tab=key;hideHover();infoOpen=false;info.hidden=true;paint();}});
+ for(const [key,button] of tabs)button.addEventListener("click",()=>{if(!button.disabled&&isBrakk()){tab=key;if(key==="talents")talentTree.open();hideHover();infoOpen=false;info.hidden=true;paint();}});
  function paintProfile(){
    const c=state.combat,p=c.brakk,h=inspected(),u=c.units.find(u=>u.id===h?.id),k=c.skills;
    if(c.dungeon)blocked=blocked||!!c.dungeon.interaction;
@@ -316,7 +318,12 @@
    enemyPanel.classList.toggle("announcing",!!k.intent||!!c.pending||!!k.motion);
  }
 
- let eventKey="",seen=0,seenEffect=0,impactBusy=false,impactTimer=null,queue=[],unitStamp="",lastIntent="",intentAt=0;
+ let eventKey="",seen=0,seenEffect=0,impactBusy=false,impactTimer=null,queue=[],unitStamp="",lastIntent="",intentAt=0,impactMoveStamp="";
+ function clearImpact(){clearTimeout(impactTimer);impactTimer=null;impactBusy=false;queue=[];impact.hidden=true;}
+ function retireDamage(){
+  queue=queue.filter(hit=>hit.healing||hit.dazzle||hit.miss);
+  if(impact.classList.contains("damage")){clearTimeout(impactTimer);impactTimer=null;impactBusy=false;impact.hidden=true;showImpact();}
+ }
  function unitName(id){return state.combat.enemies.find(u=>u.id===id)?.name||window.rpgUi.heroName(id);}
  function enemyName(){return state.combat.enemies.find(u=>u.id===state.combat.active)?.name||state.combat.enemies[0]?.name||"Enemy";}
  function showImpact(){
@@ -326,12 +333,20 @@
   impact.className="trial-impact "+(hit.miss?"miss":heal?"healing":"damage")+(hit.critical?" critical":"");
   impact.replaceChildren(node("strong",hit.miss?"SHOT":hit.critical?"CRITICAL!":heal?"HEALED":"HIT","impact-title"),node("span",hit.miss?"MISS":(heal?"+":"−")+hit.amount,"impact-number"),node("span",hit.miss?"":unitName(hit.target),"impact-target"));impact.hidden=false;
   if(hit.talent){const talent=state.combat.talents?.nodes.find(n=>n.id===hit.talent);if(talent)impact.append(node("span",talent.name,"impact-source"));}
-  impactTimer=setTimeout(()=>{impact.hidden=true;impactBusy=false;showImpact();},1300);
+  const finish=()=>{impact.hidden=true;impactBusy=false;showImpact();};
+  if(!heal&&!hit.miss){
+   const hold=Math.max(0,(hit.lightUntil||time())-time())+3000;
+   impactTimer=setTimeout(()=>{impact.classList.toggle("fading",true);impactTimer=setTimeout(finish,300);},hold);
+  }else impactTimer=setTimeout(finish,1300);
  }
  function damageEvents(){
   const key=state.session.boot+"/"+state.session.generation+(state.combat.dungeon?"/"+state.combat.dungeon.room:"");
-  if(key!==eventKey){eventKey=key;seen=state.combat.damageSequence||0;seenEffect=state.combat.skills.effectSequence||0;queue=[];clearTimeout(impactTimer);impactBusy=false;impact.hidden=true;return;}
-  for(const hit of state.combat.damageEvents||[])if(hit.id>seen)queue.push(hit);
+  const move=JSON.stringify([state.combat.round,state.combat.last]);
+  if(key!==eventKey){eventKey=key;seen=state.combat.damageSequence||0;seenEffect=state.combat.skills.effectSequence||0;impactMoveStamp=move;clearImpact();return;}
+  if((state.combat.damageSequence||0)<seen||(state.combat.skills.effectSequence||0)<seenEffect){seen=0;seenEffect=0;clearImpact();}
+  if(move!==impactMoveStamp&&state.combat.last.actor===inspected()?.id&&["move","turn"].includes(state.combat.last.kind))retireDamage();
+  impactMoveStamp=move;
+  for(const hit of state.combat.damageEvents||[])if(hit.id>seen)queue.push({...hit,lightUntil:time()+(hit.lightRemainingMs||0)});
   const k=state.combat.skills;if(k.effectSequence!==seenEffect){if(k.shotMiss)queue.push({miss:true});if(k.effectSkill===14&&k.markTarget&&k.markReduction)queue.push({dazzle:true,target:k.markTarget,amount:k.markReduction});seenEffect=k.effectSequence;}
   seen=Math.max(seen,state.combat.damageSequence||0);showImpact();
  }
@@ -414,6 +429,7 @@
  }
  async function send(action,extra){
   if(pending||!online||blocked)return;
+  if(["skill-preview","skill-start","end-turn","trail-finish"].includes(action))retireDamage();
   pending=true;message="";paint();
   try{await window.rpgCombat.action(action,extra||{});}
   catch(error){message=error.message||"The board could not complete this action.";}
@@ -456,6 +472,44 @@
    await send("skill-start",{actor:h.id,skill:def.id});
   }else await send("skill-preview",{actor:h.id,skill:def.id});
  }
+ function inputDefinition(){
+  if(!state||!online||root.hidden||document.visibilityState==="hidden"||infoOpen||window.rpgSkillBar.isOpen()||isBrakk()&&tab!=="combat")return null;
+  const c=state.combat,k=c.skills,h=inspected();
+  if(!k?.enabled||k.phase!=="timing"||c.phase!=="playing"||c.block!=="none"||c.pending||k.motion||!h||h.id!==c.active||k.actor!==h.id||h.controller!==state.session.me)return null;
+  return k.definitions.find(def=>def.id===k.selected)||null;
+ }
+ function paintSkillInput(){
+  const def=inputDefinition(),opening=skillInput.hidden;skillInput.hidden=!def;
+  if(!def){inputPointer=null;return;}
+  skillInput.setAttribute("aria-label",def.name+" timing: tap anywhere");skillInput.setAttribute("aria-disabled",String(!allowed(def)));
+  if(opening){hideHover();skillInput.focus();}
+ }
+ function inputTime(event){const received=time(),stamp=event.timeStamp;return Number.isFinite(stamp)&&Math.abs(stamp-received)<5000?stamp:received;}
+ // Keep a finished timing press from clicking a control exposed by its result.
+ // A fresh physical press clears the latch even if the browser omitted click.
+ window.addEventListener("pointerdown",event=>{
+  if(event.isPrimary!==false)discardInputClick=false;
+  const def=inputDefinition();if(!def)return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();discardInputClick=true;
+  if(event.button>0||event.isPrimary===false||inputPointer!==null)return;
+  inputPointer=event.pointerId;
+  return tap(def,inputTime(event));
+ },{capture:true,passive:false});
+ window.addEventListener("keydown",event=>{if(!event.repeat)discardInputClick=false;if(event.key==="Tab"&&inputDefinition()){event.preventDefault();event.stopPropagation();skillInput.focus();}},true);
+ window.addEventListener("click",event=>{
+  if(!discardInputClick&&!(inputDefinition()&&(event.target!==skillInput||event.detail>0)))return;
+  discardInputClick=false;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();
+ },true);
+ function releaseInput(event){if(event.pointerId===inputPointer)inputPointer=null;}
+ window.addEventListener("pointerup",releaseInput,true);window.addEventListener("pointercancel",releaseInput,true);
+ window.addEventListener("blur",()=>{inputPointer=null;});
+ window.addEventListener("visibilitychange",()=>{inputPointer=null;paintSkillInput();},true);
+ skillInput.addEventListener("keydown",event=>{
+  if(![" ","Enter"].includes(event.key))return;event.preventDefault();event.stopPropagation();
+  if(event.repeat)return;discardInputClick=true;const def=inputDefinition();if(def)return tap(def,time());
+ });
+ skillInput.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();if(event.detail===0){const def=inputDefinition();if(def)return tap(def,time());}});
+ window.addEventListener("contextmenu",event=>{if(inputDefinition()||discardInputClick){event.preventDefault();event.stopPropagation();}},true);
  function build(definitions){
   const order=isBrakk()?state.combat.brakk.order:definitions.map(d=>d.id);
   const arranged=order.map(id=>definitions.find(d=>d.id===id&&(isBrakk()?d.learned!==false:true)));
@@ -539,7 +593,7 @@
  }
  function paint(){
   updateRange();
-  if(!state||!state.combat.skills?.enabled)return;
+  if(!state||!state.combat.skills?.enabled){paintSkillInput();return;}
   const c=state.combat,k=c.skills,h=inspected();configureLayout();build(k.definitions);grid.classList.toggle("brakk-grid",isBrakk());root.classList.toggle("brakk-panel",isBrakk());
   if(isBrakk()){paintBrakk();paintProfile();paintPhysicalInstruction();}else renderUnits();
   name.textContent=h?window.rpgUi.heroName(h.id):"Your Heroes";
@@ -582,6 +636,7 @@
   }else if(bossMotion){const m=k.motion;bossSkill.textContent=m.skill===7?"Lightstep":"Move / Turn";bossCopy.textContent=`Move ${unitName(m.actor)}`;}
   if(c.dungeon&&(pendingEnemy||bossMotion||k.intent&&[1,2].includes(k.intent.step)))bossBanner.hidden=true;
   prompt.textContent=c.dungeon?(["aim","timing","preview","breach","leap"].includes(k.phase)?textPrompt():""):textPrompt();
+  paintSkillInput();
  }
  function render(next,connected,busy,notice){
   const context=JSON.stringify([next.session.boot,next.session.generation,next.combat.revision,next.combat.skills?.units.map(u=>u.availability)]);
@@ -590,7 +645,7 @@
   const current=state.combat,h=inspected(),runState=current.skills;
   if(infoOpen&&guideSkill&&isBrakk()&&(current.phase!=="playing"||current.active!==h?.id||h?.controller!==state.session.me||current.block!=="none"||current.pending||runState.phase!=="none"||runState.intent||runState.motion)){infoOpen=false;info.hidden=true;guideSkill=0;}
   updateRange();
-  if(!state?.combat.skills?.enabled)return;
+  if(!state?.combat.skills?.enabled){paintSkillInput();return;}
   if(clock.boot&&clock.boot!==state.session.boot){clock={offset:0,uncertainty:Infinity,at:-Infinity,boot:""};runStamp=0;}
   const run=state.combat.skills;
   if(run.phase==="timing")hideHover();

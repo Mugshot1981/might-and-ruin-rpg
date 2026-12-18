@@ -61,6 +61,7 @@ CombatError CombatEngine::authorizeEquipment(uint8_t controller,uint8_t actor,ui
 void CombatEngine::applyEquipment(uint8_t actor){
   auto& hero=state_.units[actor-1];const auto totals=characterEquipment(hero.characterId).totals();
   hero.stats.damage=totals.damage;hero.stats.armor=totals.armor;hero.stats.ward=totals.ward;
+  applyTalentStats(actor);
 }
 CombatError CombatEngine::changeEquipment(uint8_t controller,uint8_t actor,uint8_t slot,bool fromBag,uint32_t revision){
   const auto allowed=authorizeEquipment(controller,actor,revision);if(allowed!=CombatError::Ok)return allowed;

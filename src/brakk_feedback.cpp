@@ -288,7 +288,7 @@ bool brakkSkillFeedback(const CombatEngine& engine,BoardOverlay& out){
     return true;
   }
   const uint32_t age=now-k.effect.started;
-  if(k.effect.sequence&&age<1000)impact(engine,out,k.effect,age);
+  if(k.effect.sequence&&age<skillResultDuration(s.ruleset))impact(engine,out,k.effect,age);
   return true;
 }
 }

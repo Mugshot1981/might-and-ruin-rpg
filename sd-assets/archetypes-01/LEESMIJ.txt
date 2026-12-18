@@ -1,0 +1,10 @@
+ARCHETYPES 01 — SD-AFBEELDING
+
+Plaats images/archetypes-overview-01.webp handmatig op de SD-kaart als:
+/rpg/images/archetypes-overview-01.webp
+
+Dit pakket bevat alleen de nieuwe afbeelding. Bestaande bestanden blijven staan.
+Het patchscript wijzigt bronbestanden en maakt geen verbinding met het bord.
+De UI-code is in de firmware ingebed: de wijziging verschijnt pas na een afzonderlijke build en flash, het plaatsen van deze afbeelding en het verversen van de spelpagina.
+
+Alleen Warrior en Dawnweaver hebben momenteel talenten. De andere tien archetypes staan zichtbaar met nul punten en zijn voorlopig niet te openen. Bestaande skills, spelregels en boomweergave zijn behouden.

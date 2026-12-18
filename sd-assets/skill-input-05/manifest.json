@@ -1,0 +1,17 @@
+{
+  "audio/mending-heartbeat-02.wav": {
+    "source_library_file_id": "libfile_cc04e54b8e0881919f9d3b4e94b4e63f",
+    "source_name": "human_heart_beat.wav",
+    "source_sha256": "8893f656734f307e0cba21141112bb397a7fb22be04f0a2380a2e4c86c9ded96",
+    "source_start_seconds": 1.24,
+    "duration_seconds": 0.56,
+    "sample_rate": 22050,
+    "channels": 1,
+    "bits": 16,
+    "fade_in_ms": 5,
+    "fade_out_ms": 40,
+    "sd_path": "/rpg/audio/mending-heartbeat-02.wav",
+    "bytes": 24812,
+    "sha256": "79ab140dff32af1e588539fbb355f913010d9ca39b7d126f8438c7c79df8aa73"
+  }
+}

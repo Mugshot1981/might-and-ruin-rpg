@@ -57,7 +57,7 @@ TEST_BINARY(testAlegreyaBold,"phone_ui_assets_alegreya_bold_01_ttf_gz")
 float baseline[NUM_TEGELS][3]={};
 bool baselineGereed=true;
 static rpg::TileObservation tiles[NUM_TEGELS];
-static int ledCalls=0,audioCalls=0,skillAudioCalls=0,skillPreparationCalls[15]={};
+static int ledCalls=0,audioCalls=0,skillAudioCalls=0,skillPreparationCalls[15]={},mendingHeartbeats=0;
 extern "C" void esp_fill_random(void* destination,size_t length) {
   static uint8_t seed=1;auto* bytes=static_cast<uint8_t*>(destination);
   for(size_t i=0;i<length;++i)bytes[i]=seed++;
@@ -76,7 +76,7 @@ bool startLedTest(uint8_t tile,uint32_t) {++ledCalls;return tile>=1 && tile<=37;
 bool audioTestReady() {return true;}
 bool audioTestBusy() {return false;}
 bool startAudioTest() {++audioCalls;return true;}
-bool startSkillSound(uint8_t skill,uint8_t quality){++skillAudioCalls;if(!quality&&skill<15)++skillPreparationCalls[skill];return true;}
+bool startSkillSound(uint8_t skill,uint8_t quality,uint8_t preparationVariant){++skillAudioCalls;if(!quality&&skill<15)++skillPreparationCalls[skill];if(skill==13&&!quality&&preparationVariant==1)++mendingHeartbeats;return true;}
 static bool lastAttackWasBreach=false,lastAttackWasFaultline=false;
 bool startAttackSound(bool faultline,uint8_t,uint8_t,bool breach){++skillAudioCalls;lastAttackWasFaultline=faultline;lastAttackWasBreach=breach;return true;}
 uint8_t loadAttackSounds(){return 6;}

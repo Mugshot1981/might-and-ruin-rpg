@@ -6,7 +6,7 @@ bool initializeAudioTest();
 bool audioTestReady();
 bool audioTestBusy();
 bool startAudioTest();
-bool startSkillSound(uint8_t skill,uint8_t quality);
+bool startSkillSound(uint8_t skill,uint8_t quality,uint8_t preparationVariant=0);
 bool startAttackSound(bool faultline,uint8_t variant,uint8_t quality,bool breach=false);
 void updateAmbiencePlayback(bool wanted,bool battle=false);
 bool startNarrationSound(uint8_t cue);

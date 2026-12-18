@@ -91,7 +91,7 @@ function environment(state, storage = new Map(), options = {}) {
     for(const a of match[2].matchAll(/([\w-]+)="([^"]*)"/g))n.setAttribute(a[1],a[2]);
   }
   
-  const listeners = {}, timers = new Map(); let timerId = 0;
+  const listeners = {}, captureListeners = {}, timers = new Map(); let timerId = 0;
   const world = {state: clone(state), offline: false, requests: [], elements, storage, onAction: null,time:1000};
   const sandbox = {
     console, URLSearchParams, AbortController, Uint8Array,performance:{now:()=>world.time},
@@ -102,10 +102,10 @@ function environment(state, storage = new Map(), options = {}) {
     },
     document: {body:new Element("body"),getElementById: id => elements[id] || Object.values(elements).concat([sandbox.document.body]).map(n=>walk(n,child=>child.id===id)).find(Boolean), createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag)},
     CustomEvent: class {constructor(type, value={}) {this.type = type; this.detail = value.detail;}},
-    setTimeout: (callback, delay) => {timers.set(++timerId, {callback, delay}); return timerId;},
+    setTimeout: (callback, delay) => {timers.set(++timerId, {callback, delay,at:world.time+(delay||0)}); return timerId;},
     clearTimeout: id => timers.delete(id),
     confirm: () => true,
-    addEventListener: (type, handler) => {(listeners[type] ||= []).push(handler);},
+    addEventListener: (type, handler, options) => {const list=options===true||options?.capture?captureListeners:listeners;(list[type] ||= []).push(handler);},
     dispatchEvent: event => {for (const handler of listeners[event.type] || []) handler(event);},
     fetch: async (url, request = {}) => {
       const body = request.body ? Object.fromEntries(request.body.entries()) : {};
@@ -113,6 +113,8 @@ function environment(state, storage = new Map(), options = {}) {
       if (world.offline) throw Error("offline");
       let response = {ok: true};
       if (url === "/api/state"||url.startsWith("/api/state?hero=")) response = clone(world.state);
+      else if(url === "/api/trial/players"&&world.onPlayers)response=await world.onPlayers(body);
+      else if(url === "/api/dungeon/start"&&world.onDungeon)response=await world.onDungeon(body);
       else if((url === "/api/sandbox/start"||url === "/api/sandbox/action")&&world.onSandbox)response=await world.onSandbox(url,body);
       else if(url === "/api/audio/volume" && world.onAudio)response=await world.onAudio(body);
       else if(url === "/api/dungeon/narration/skip" && world.onNarrationSkip)response=await world.onNarrationSkip(body);
@@ -139,7 +141,21 @@ function environment(state, storage = new Map(), options = {}) {
     }
   };
   world.refresh = async () => {await context.rpgBoard.refresh(); await world.flush();};
+  world.advance = async ms => {
+    const until=world.time+ms;
+    for(;;){const next=[...timers].filter(([,t])=>t.at<=until).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;
+      world.time=next[1].at;timers.delete(next[0]);await next[1].callback();await world.flush();}
+    world.time=until;await world.flush();
+  };
   world.find = (id) => elements[id] || Object.values(elements).concat([sandbox.document.body]).map(e=>walk(e,n=>n.id===id)).find(Boolean);
+  // Model the browser boundary needed by full-screen pointer/click interception.
+  world.input = async (target,type,extra={}) => {
+    let stopped=false;const event=Object.assign({type,target,button:0,isPrimary:true,detail:1,
+      preventDefault(){this.defaultPrevented=true;},stopPropagation(){stopped=true;},stopImmediatePropagation(){stopped=true;}},extra);
+    for(const handler of captureListeners[type]||[]){await handler(event);if(stopped)break;}
+    if(!stopped)await target.emit(type,event);
+    return event;
+  };
   world.profile = id => walk(elements["flow-content"],n=>n.dataset.profile===String(id));
   world.owner = id => walk(elements["flow-content"],n=>n.dataset.owner===String(id));
   world.ownHero = id => walk(elements["own-heroes"],n=>n.dataset.hero===String(id));
