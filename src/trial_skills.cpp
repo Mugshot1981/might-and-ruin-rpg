@@ -16,6 +16,9 @@ const SkillDefinition& skillDefinition(Skill skill){
     {"Sunray","Charge a fixed direction, then fire on the next boss turn. The core deals 6 damage and its flanks deal 2. Pushing the boss shifts the marked area without cancelling the charge.",3,0,true},
     {"Faultline","A three-hex physical ground rupture straight ahead. Tap once: the line appears, then the pressure wave starts automatically. Tap SLAM to strike. Each enemy takes damage based on the color under its own hex. Bright green is critical; allies are safe. No rear bonus.",3,3,true},
     {"Breach","Tap the Breach icon, then lift your hero and place them on a white-blue endpoint. Choose any free hex reachable within three steps around you, toward or away from enemies. The route may turn; occupied or uncertain hexes block it. Choose facing physically. No damage. Returning to the original hex and facing cancels. If you learn Full Weight, moving at least two steps boosts this turn's next physical attack by 20%.",3,3,false}
+    ,{"Sunlance","A focused bolt of sunlight. Lift and replace a visible enemy in your forward fan, then tap once as each of three golden rays reaches your caster. 14 magic power, 21 critical; Ward reduces damage. Three perfect taps give a critical hit. Missing a ray misses.",1,3,true},
+    {"Mending Light","Restore 8 HP to one living ally, including yourself; bright green restores12. Lift and replace the target in clear sight, then tap MEND on the third heartbeat after two soft pulses. Cannot revive. Combat only; no tap gives no healing.",3,3,false},
+    {"Dazzling Light","Weaken one visible enemy for its next2turns. Green:20%less attack and skill damage; critical:25%. One target per caster. Lift and replace the target, then tap CLOSE when both wide golden rings join and flash bright green. No tap gives no mark.",3,3,true}
   };
   const auto id=static_cast<uint8_t>(skill);
   return definitions[id<SKILL_COUNT?id:0];

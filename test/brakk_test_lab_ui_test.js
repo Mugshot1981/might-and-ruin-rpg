@@ -3,25 +3,14 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),{environment,wa
 const base=process.argv[2],read=s=>JSON.parse(fs.readFileSync(base+s,"utf8"));
 (async()=>{
  const w=environment(read(".setup"));await w.flush();
- assert(w.find("brakk-test-mode"),"Placement must expose Practice and Combat before starting.");
- assert.equal(w.find("brakk-test-mode").value,"2");assert.equal(w.find("brakk-raider-hp").value,"40");
- w.find("brakk-test-mode").value="1";await w.find("brakk-test-mode").emit("change");assert.equal(w.find("brakk-raider-hp").value,"200");
- assert(w.find("quick-edit-skills"));
- const mode=w.find("brakk-test-mode");mode.value="0";await mode.emit("change");assert.equal(w.find("brakk-raider-hp").value,"40");
- w.find("brakk-raider-hp").value="100";await w.find("brakk-raider-hp").emit("change");
- w.find("brakk-profile-level").value="3";await w.find("brakk-profile-level").emit("change");w.find("brakk-profile-weapon").value="1";await w.find("brakk-profile-weapon").emit("change");
- await w.find("quick-edit-skills").emit("click");for(const i of [1,2,2,3])await w.find("skillbar-edit-slot-"+i).emit("click");await w.find("skillbar-edit-done").emit("click");
- assert(!w.requests.some(r=>r.method==="POST"));
- w.onBrakk=(url,body)=>{assert.equal(url,"/api/brakk/start");assert.equal(body.practice,"0");assert.equal(body.raiderHp,"100");assert.equal(body.level,"3");assert.equal(body.weapon,"1");assert.equal(body.slot1,"11");assert.equal(body.slot2,"10");assert.equal(body.slot3,"1");w.state=read(".combat");};
- await w.find("quick-start").emit("click");await w.flush();
- assert.equal(w.find("quick-trial").hidden,true);assert.deepEqual(w.find("brakk-skill-row").children.filter(n=>n.dataset.skill).map(n=>n.dataset.skill),["11","10","1"]);
+ assert.deepEqual(w.find("brakk-test-mode").children.map(n=>n.textContent),["Dungeon Test","Sandbox"]);
+ assert(!w.find("brakk-raider-hp")&&!w.find("brakk-profile-level")&&!w.find("quick-edit-skills"));
+ assert(!w.requests.some(r=>r.method==="POST"),"Opening the modern setup never starts a legacy mode.");
  const p=environment(read(".playing"));await p.flush();assert.deepEqual(p.find("brakk-skill-row").children.filter(n=>n.dataset.skill).map(n=>n.dataset.skill),["1","11","10"]);
  assert(p.find("brakk-enemy-hp").textContent.includes("200"));
  assert.equal(p.find("turn-order").children.length,1,"The passive target must not be announced as NEXT.");
  await p.find("trial-skill-11").emit("pointerdown",{pointerType:"touch"});await p.fireTimer(500);assert(!p.find("trial-info").textContent.includes("STRIKE"),"Breach help must describe physical placement, not an attack-timing tap.");await p.find("trial-info-close").emit("click");
- await p.find("menu-open").emit("click");assert.equal(p.find("menu-restart-test").hidden,false);
- p.onBrakk=(url,body)=>{assert.equal(url,"/api/brakk/restart");assert.equal(body.revision,undefined);assert.equal(body.level,undefined);p.state=read(".restart");};
- await p.find("menu-restart-test").emit("click");await p.flush();assert(p.requests.some(r=>r.url==="/api/brakk/restart"));assert.equal(p.find("modal-backdrop").hidden,true);
+ await p.find("menu-open").emit("click");assert(p.find("menu-restart-test").hidden,"The removed lab restart cannot be started from Menu.");
  const blocked=environment(read(".nolanding"));await blocked.flush();const before=blocked.requests.length;
  await blocked.find("trial-skill-11").emit("click");await blocked.flush();assert(!blocked.find("trial-panel").textContent.includes("No legal Breach landing"));
  assert(blocked.requests.slice(before).some(r=>r.url==="/api/combat/action"&&r.body.skill==="11"),"Distant enemies no longer prevent a free rush.");
@@ -29,5 +18,5 @@ const base=process.argv[2],read=s=>JSON.parse(fs.readFileSync(base+s,"utf8"));
  const uncertain=environment(read(".uncertainpath"));await uncertain.flush();await uncertain.find("trial-skill-11").emit("click");await uncertain.flush();assert(uncertain.find("trial-panel").textContent.includes("steady readings along"));
  uncertain.state=read(".steadypath");await uncertain.refresh();assert(!uncertain.find("trial-panel").textContent.includes("steady readings along"),"A resolved path warning must clear even if the combat revision did not change.");
 
- console.log("Brakk test lab UI: defaults, slot swaps, exact start payload, real bar order, passive target, physical help, reset and blocked-skill reason passed");
+ console.log("Brakk test lab UI: removed legacy setup/restart, retained real bar order/passive target, physical help and blocked-skill reason passed");
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -1,4 +1,5 @@
 #include "dungeon_feedback.h"
+#include "combat_feedback.h"
 namespace rpg {
 namespace {
 const int faceLed[6]={0,5,4,3,2,1};
@@ -20,11 +21,17 @@ void dungeonFeedback(const CombatTrial& trial,BoardOverlay& overlay){
   if(count==1&&source!=placement.tile){auto& glow=overlay.tiles[source];glow=BoardPixelHint();glow.active=glow.individual=true;for(int led=0;led<6;++led){glow.leds[led].red=5;glow.leds[led].green=led==int(now/140%6)?145:15;glow.leds[led].blue=led==int(now/140%6)?205:25;}}
   target(overlay,placement,now);return;
  }
+ if(engine.rangeView().actor)return;
+ if(engine.burrowerMotion().actor){hiveFeedback(engine,overlay,now);return;}
  if(state.block!=CombatBlock::None||state.pending.active()||state.skills.motion.actor||state.skills.run.phase!=SkillPhase::None)return;
  if(state.skills.effect.sequence&&uint32_t(now-state.skills.effect.started)<900)return;
  if(static_cast<int32_t>(run.rippleUntil()-now)>0){const uint8_t pulse=uint8_t(now/110%3);for(int tile=0;tile<TILE_COUNT;++tile)if(room.walkable&(uint64_t(1)<<tile))solid(overlay,tile,35+25*pulse,35+20*pulse,5);return;}
- for(const auto& unit:state.units)if(unit.id&&unit.hp&&unit.ai==CombatAi::Guardian){const auto& action=engine.dungeonCombat().mobs[unit.id-1];if(action.windup)for(int tile=0;tile<TILE_COUNT;++tile)if(action.area&(uint64_t(1)<<tile))solid(overlay,tile,now/180%2?180:60,70,3);}
- for(int tile=0;tile<TILE_COUNT;++tile)if((run.goldAt(tile)||run.ground().hasItems(tile))&&tileObservation(tile).match.kind==MatchKind::Empty)solid(overlay,tile,10,170,35);
- if(engine.dungeonCombat().exploring&&!run.queued())for(int tile=0;tile<TILE_COUNT;++tile)if(room.gather&(uint64_t(1)<<tile))solid(overlay,tile,10,run.canLeave(engine)?120:45,30);
+ guardianTelegraphFeedback(engine,overlay,now);
+ for(int tile=0;tile<TILE_COUNT;++tile)if((run.goldAt(tile)||run.foodAt(tile)||run.ground().hasItems(tile))&&tileObservation(tile).match.kind==MatchKind::Empty)solid(overlay,tile,10,170,35);
+ for(const auto& unit:state.units)if(unit.id&&unit.hp&&run.carriedFood(unit.id)){
+  auto& glow=overlay.tiles[unit.tile];glow.active=glow.individual=true;const int face=faceLed[unit.facing];for(int n=0;n<6;++n)if(n!=face){glow.leds[n].red=150;glow.leds[n].green=105;glow.leds[n].blue=20;}
+ }
+ if(engine.dungeonCombat().exploring&&!run.queued())solid(overlay,room.exit,now/260%2?175:95,now/260%2?120:65,18);
+ hiveFeedback(engine,overlay,now);
 }
 }

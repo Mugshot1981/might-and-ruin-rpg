@@ -3,6 +3,7 @@
 #include "skill_http.h"
 #include "dungeon_http.h"
 #include "combat_feedback.h"
+#include "hive_http.h"
 #include <esp_random.h>
 namespace rpg {
 namespace {
@@ -80,6 +81,11 @@ void CombatHttp::action() {
      !phoneUnsignedArg(server_,"revision",0,UINT32_MAX,revision)) {reply(CombatError::Invalid);return;}
   if(generation!=game_.generation()) {reply(CombatError::Stale);return;}
   const String name=server_.arg("action");CombatError error=CombatError::Invalid;
+  if(name=="world-choice"){
+    uint32_t interaction=0,yes=0;if(!phoneUnsignedArg(server_,"actor",1,4,actor)||!phoneUnsignedArg(server_,"interaction",1,UINT32_MAX,interaction)||!phoneUnsignedArg(server_,"yes",0,1,yes)){reply(CombatError::Invalid);return;}
+    reply(trial_.dungeon().respond(trial_.engine(),controller,actor,revision,interaction,yes));return;
+  }
+  if((trial_.dungeon().interaction().active()||trial_.dungeon().narration().view().active)&&name!="stop"){reply(CombatError::Blocked);return;}
   if(name=="dungeon-next"||name=="cart-investigate"){
     if(!phoneUnsignedArg(server_,"actor",1,4,actor)){reply(CombatError::Invalid);return;}
     reply(name=="dungeon-next"?trial_.dungeon().nextRoom(trial_.engine(),controller,actor,revision):trial_.dungeon().investigate(trial_.engine(),controller,actor,revision));return;
@@ -130,12 +136,13 @@ void CombatHttp::action() {
     if(!phoneUnsignedArg(server_,"actor",1,COMBAT_MAX_UNITS,actor)){reply(CombatError::Invalid);return;}
     reply(trial_.engine().finishTrail(controller,actor,revision));return;
   }
-  if(name=="skill-preview"||name=="skill-start"||name=="skill-hit"){
-    uint32_t skill=0,occurred=0;
+  if(name=="skill-preview"||name=="skill-start"||name=="skill-hit"||name=="skill-charge"){
+    uint32_t skill=0,occurred=0,cast=0;
     if(!phoneUnsignedArg(server_,"actor",1,COMBAT_MAX_UNITS,actor)){reply(CombatError::Invalid);return;}
-    if(name=="skill-hit"){
+    if(name=="skill-hit"||name=="skill-charge"){
       if(!phoneUnsignedArg(server_,"occurred",0,UINT32_MAX,occurred)){reply(CombatError::Invalid);return;}
-      error=trial_.engine().hitSkill(controller,actor,revision,occurred,millis());
+      if((name=="skill-charge"||trial_.engine().view().skills.run.skill==Skill::Sunlance)&&!phoneUnsignedArg(server_,"run",0,UINT32_MAX,cast)){reply(CombatError::Invalid);return;}
+      error=name=="skill-charge"?trial_.engine().chargeDawnSkill(controller,actor,revision,occurred,millis(),cast):trial_.engine().hitSkill(controller,actor,revision,occurred,millis(),cast);
     }else{
       if(!phoneUnsignedArg(server_,"skill",1,SKILL_COUNT-1,skill)){reply(CombatError::Invalid);return;}
       uint32_t selected=0;
@@ -165,10 +172,10 @@ void CombatHttp::action() {
   }
   reply(error);
 }
-void CombatHttp::appendState(String& json) const {
+void CombatHttp::appendState(String& json,JsonFlush flush) const {
   const auto& engine=trial_.engine();const auto& s=engine.view();
   uint8_t viewActor=1;
-  if(trial_.dungeon().active()){
+  if(trial_.dungeon().active()||trial_.sandbox().active){
     const auto controller=game_.controllerFor(server_.header("X-RPG-Client").c_str());uint32_t requested=0;
     if(server_.arg("hero").length()&&phoneUnsignedArg(server_,"hero",1,4,requested)&&game_.hero(requested)&&game_.hero(requested)->controller==controller)viewActor=requested;
     else if(s.active&&s.units[s.active-1].team==CombatTeam::Party&&s.units[s.active-1].controller==controller)viewActor=s.active;
@@ -196,6 +203,7 @@ void CombatHttp::appendState(String& json) const {
     json+=",\"hp\":";json+=String(s.units[id-1].id ? s.units[id-1].hp : stats.maxHp);
     json+=",\"damage\":";json+=String(s.units[id-1].id ? s.units[id-1].stats.damage : stats.damage);
     json+=",\"target\":";json+=String(s.units[id-1].id ? s.units[id-1].target : 0);json+='}';
+    if(flush)flush(json);
   }
   json+=']';
   json+=",\"units\":[";bool first=true;
@@ -205,7 +213,7 @@ void CombatHttp::appendState(String& json) const {
     json+="{\"id\":";json+=String(u.id);json+=",\"kind\":\"";json+=u.team==CombatTeam::Party ? "hero" : "enemy";json+='"';
     json+=",\"controller\":";json+=String(u.controller);json+=",\"patternId\":";json+=String(u.pattern);
     json+=",\"hp\":";json+=String(u.hp);json+=",\"maxHp\":";json+=String(u.stats.maxHp);
-    json+=",\"damage\":";json+=String(u.stats.damage);json+=",\"initiative\":";json+=String(u.stats.initiative);
+    json+=",\"submerged\":";json+=flag(u.submerged);json+=",\"damage\":";json+=String(u.stats.damage);json+=",\"initiative\":";json+=String(u.stats.initiative);
     json+=",\"armor\":";json+=String(u.stats.armor);json+=",\"ward\":";json+=String(u.stats.ward);
     json+=",\"roll\":";json+=String(u.roll);json+=",\"tile\":";json+=location(u.tile);
     json+=",\"facing\":";json+=direction(u.facing);json+=",\"target\":";json+=String(u.target);json+=",\"threats\":[";
@@ -215,6 +223,7 @@ void CombatHttp::appendState(String& json) const {
       json+="{\"enemy\":";json+=String(enemy);json+=",\"value\":";json+=String(engine.threat(enemy,u.id));json+='}';
     }
     json+="]}";
+    if(flush)flush(json);
   }
   json+="],\"order\":[";
   for(uint8_t i=0;i<s.unitCount;++i) {if(i)json+=',';json+=String(s.order[i]);}
@@ -251,10 +260,14 @@ void CombatHttp::appendState(String& json) const {
     firstHit=false;
     json+="{\"id\":";json+=String(hit.id);json+=",\"actor\":";json+=String(hit.actor);json+=",\"target\":";json+=String(hit.target);
     json+=",\"amount\":";json+=String(hit.amount);json+=",\"tile\":";json+=String(hit.tile);json+=",\"critical\":";json+=hit.critical?"true":"false";json+=",\"healing\":";json+=hit.healing?"true":"false";json+=",\"talent\":";json+=String(hit.talent);json+='}';
+    if(flush)flush(json);
   }
   json+=']';
-  appendDungeon(json,trial_,viewActor);
-  appendTrialSkills(json,trial_,viewActor);
+  if(flush)flush(json);
+  appendDungeon(json,trial_,viewActor,game_.controllerFor(server_.header("X-RPG-Client").c_str()));
+  if(flush)flush(json);
+  appendTrialSkills(json,trial_,viewActor,flush);
+  appendHive(json,engine,flush);
   json+=",\"last\":{\"kind\":\"";json+=actionName(s.last.kind);json+='"';
   json+=",\"actor\":";json+=String(s.last.actor);json+=",\"target\":";json+=String(s.last.target);
   json+=",\"amount\":";json+=String(s.last.amount);json+=",\"from\":";json+=location(s.last.from);

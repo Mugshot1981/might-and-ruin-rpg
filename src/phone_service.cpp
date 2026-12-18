@@ -2,6 +2,7 @@
 #include "audio_test.h"
 #include "attack_audio.h"
 #include "quick_trial.h"
+#include "sandbox_http.h"
 #include "board_service.h"
 #include "calibration_store.h"
 #include "kalibratie.h"
@@ -14,6 +15,7 @@
 #include "sd_http.h"
 #include <Arduino.h>
 #include <cstdlib>
+#include <cstdio>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <stdlib.h>
@@ -28,6 +30,7 @@ extern const uint8_t rpgStyleCss[] asm("_binary_phone_ui_style_css_start");
 extern const uint8_t rpgRoomJs[] asm("_binary_phone_ui_room_js_start");
 extern const uint8_t rpgCameraJs[] asm("_binary_phone_ui_camera_js_start");
 extern const uint8_t rpgPregameJs[] asm("_binary_phone_ui_pregame_js_start");
+extern const uint8_t rpgWorldJs[] asm("_binary_phone_ui_world_layer_js_start");
 extern const uint8_t rpgAppJs[] asm("_binary_phone_ui_app_js_start");
 extern const uint8_t rpgQuickJs[] asm("_binary_phone_ui_quick_trial_js_start");
 extern const uint8_t rpgTrialJs[] asm("_binary_phone_ui_trial_panel_js_start");
@@ -60,20 +63,78 @@ BoardOverlay combatOverlay;
 uint32_t lastSkillSound=0,lastTimingSound=0;
 bool quickMode=true;
 BrakkProfile lastBrakkProfile(1,false,true,200);
+uint32_t dawnBeatRun=0;uint8_t dawnBeat=0,dawnBeatActor=0;bool dawnPrepareSeen=false;
+uint32_t narrationGeneration=0,narrationStarted=0,narrationEnded=0,lastInsectEvent=0;
+void updateDungeonNarration(){
+ auto& run=trial.dungeon();const auto now=millis();
+ if(!run.active()||narrationGeneration!=game.generation()){
+  stopNarrationSound();narrationGeneration=game.generation();narrationStarted=narrationEnded=lastInsectEvent=0;
+  if(!run.active())return;
+ }
+ auto& narration=run.narration();const auto speech=narration.view();
+ if(speech.active){
+  narration.progress(narrationSoundPositionMs());
+  if(narrationSoundPlaying())narrationEnded=0;
+  else if(!narrationEnded)narrationEnded=now?now:1;
+  if((narrationEnded&&uint32_t(now-narrationEnded)>=40)||uint32_t(now-narrationStarted)>speech.duration+30000){narration.finish();stopNarrationSound();}
+ }
+ const auto next=narration.next();if(!next)return;
+ const auto* clip=narrationClip(next);
+ if(!clip){narration.skip(next);Serial.print("RPG | NARRATION_UNAVAILABLE=");Serial.println(next);return;}
+ // Do not consume a running skill's timing window while speech is queued.
+ if(!run.sensorsReady()||!dungeonNarrationReady(trial.engine()))return;
+ if(startNarrationSound(next)){narration.start(next,uint32_t((uint64_t(clip->frames)*1000+22049)/22050));narrationStarted=now;narrationEnded=0;trial.engine().pauseDungeon(true);}
+ else{narration.skip(next);Serial.print("RPG | NARRATION_UNAVAILABLE=");Serial.println(next);}
+}
+void updateInsectAudio(){
+ const auto& engine=trial.engine();const auto& state=engine.view();
+ if(!trial.dungeon().active()&&!trial.sandbox().active){lastInsectEvent=0;return;}
+ if(state.damageSequence<lastInsectEvent)lastInsectEvent=0;
+ const uint32_t first=state.damageSequence>=DAMAGE_EVENT_CAPACITY?state.damageSequence-DAMAGE_EVENT_CAPACITY+1:1;
+ bool played=false;
+ for(uint32_t id=std::max(first,lastInsectEvent+1);id<=state.damageSequence&&id;++id){
+  const auto& hit=state.damageEvents[(id-1)%DAMAGE_EVENT_CAPACITY];if(hit.id!=id||hit.healing||!hit.actor)continue;
+  const auto ai=state.units[hit.actor-1].ai;
+  if(!played&&(ai==CombatAi::Worker||ai==CombatAi::Guardian||ai==CombatAi::Venomweaver||ai==CombatAi::Burrower)){uint8_t variant=0;esp_fill_random(&variant,sizeof(variant));played=startInsectAttackSound(variant,hit.critical?4:0);}
+ }
+ lastInsectEvent=state.damageSequence;
+}
+uint8_t skillSoundCue(Skill skill){
+ if(skill==Skill::Faultline||skill==Skill::Breach)return 4;
+ if(skill==Skill::Sunlance)return 6;
+ if(skill==Skill::MendingLight)return 5;
+ if(skill==Skill::DazzlingLight)return 2;
+ return static_cast<uint8_t>(skill);
+}
 void updateSkillAudio(){
+  updateInsectAudio();
   const auto& engine=trial.engine();const auto& k=engine.view().skills;
-  if(!k.enabled){lastSkillSound=lastTimingSound=0;return;}
+  if(!k.enabled){lastSkillSound=lastTimingSound=0;dawnBeatActor=dawnBeat=0;dawnPrepareSeen=false;return;}
   if(!k.effect.sequence)lastSkillSound=0;
-  if(k.effect.sequence&&k.effect.sequence!=lastSkillSound){
+  const auto ai=k.effect.actor?engine.view().units[k.effect.actor-1].ai:CombatAi::None;
+  const bool hiveHit=engine.hive().effectSequence==k.effect.sequence&&(engine.hive().effect==HiveAbility::VenomSpit||engine.hive().effect==HiveAbility::TunnelStrike);
+  const bool insectHit=(trial.dungeon().active()||trial.sandbox().active)&&(ai==CombatAi::Worker||ai==CombatAi::Guardian||((ai==CombatAi::Venomweaver||ai==CombatAi::Burrower)&&(k.effect.skill==Skill::Sword||hiveHit)));
+  if(k.effect.sequence&&k.effect.sequence!=lastSkillSound&&!insectHit){
+    // An on-time early MEND can resolve just before the third scheduled beat.
+    // Give that final water pulse once, rather than silently dropping it.
+    if(k.effect.skill==Skill::MendingLight&&k.effect.quality&&dawnBeatActor==k.effect.actor&&dawnBeat==2){startSkillSound(13,0);dawnBeat=3;}
     const uint8_t quality=k.effect.skill==Skill::Sunray?(k.sunrayActor?0:3):k.effect.quality;
     const bool attack=k.effect.skill==Skill::Sword||k.effect.skill==Skill::Faultline||k.effect.skill==Skill::Breach;
     uint8_t variant=0;if(attack)esp_fill_random(&variant,sizeof(variant));
     const bool played=attack&&startAttackSound(k.effect.skill==Skill::Faultline,variant,quality,k.effect.skill==Skill::Breach);
-    if(played||startSkillSound(k.effect.skill==Skill::Faultline||k.effect.skill==Skill::Breach?4:static_cast<uint8_t>(k.effect.skill),quality)||uint32_t(engine.now()-k.effect.started)>400)lastSkillSound=k.effect.sequence;
+    const uint8_t cue=dawnSkill(k.effect.skill)?static_cast<uint8_t>(k.effect.skill):skillSoundCue(k.effect.skill);
+    if((dawnSkill(k.effect.skill)&&!quality)||played||startSkillSound(cue,quality)||uint32_t(engine.now()-k.effect.started)>400)lastSkillSound=k.effect.sequence;
   }
-  if(k.run.phase==SkillPhase::Timing&&weaponRules(engine.view().ruleset)){
+  if(k.run.phase==SkillPhase::Timing&&k.run.skill==Skill::MendingLight){
+    dawnPrepareSeen=false;const int32_t elapsed=static_cast<int32_t>(engine.now()-k.run.starts);if(dawnBeatRun!=k.run.starts||dawnBeatActor!=k.run.actor){dawnBeatRun=k.run.starts;dawnBeatActor=k.run.actor;dawnBeat=0;}
+    const uint8_t due=elapsed>=1600?3:elapsed>=1000?2:elapsed>=400?1:0;if(due>dawnBeat){if(elapsed<int32_t(400+(due-1)*600+150))startSkillSound(13,0);dawnBeat=due;}
+  }else if(k.run.phase==SkillPhase::Timing&&dawnSkill(k.run.skill)){
+    dawnBeatActor=0;const int32_t elapsed=static_cast<int32_t>(engine.now()-k.run.starts);
+    if(elapsed>=0&&(!dawnPrepareSeen||lastTimingSound!=k.run.starts)){if(elapsed<150)startSkillSound(static_cast<uint8_t>(k.run.skill),0);lastTimingSound=k.run.starts;dawnPrepareSeen=true;}
+  }else if(k.run.phase==SkillPhase::Timing&&weaponRules(engine.view().ruleset)){
+    dawnPrepareSeen=false;dawnBeatActor=0;
     // One preparation cue leaves the audio task free for the actual hit/critical cue.
-    const uint8_t cue=k.run.skill==Skill::Faultline?4:static_cast<uint8_t>(k.run.skill);
+    const uint8_t cue=skillSoundCue(k.run.skill);
     if(lastTimingSound!=k.run.starts&&startSkillSound(cue,0))lastTimingSound=k.run.starts;
   }else if(k.run.phase==SkillPhase::Timing){
     const int32_t elapsed=static_cast<int32_t>(engine.now()-k.run.starts);
@@ -81,7 +142,7 @@ void updateSkillAudio(){
     const int period=heal?1400:400,centre=heal?700:200;
     const uint32_t key=k.run.starts+(elapsed>=0?uint32_t(elapsed/period)*period:0);
     if(elapsed>=0&&std::abs(elapsed%period-centre)<=70&&lastTimingSound!=key&&startSkillSound(k.run.skill==Skill::Faultline?4:static_cast<uint8_t>(k.run.skill),3))lastTimingSound=key;
-  }else lastTimingSound=0;
+  }else {lastTimingSound=0;dawnBeatActor=0;dawnPrepareSeen=false;}
 }
 const char* jsonBool(bool value) { return value ? "true" : "false"; }
 void noCache() { server.sendHeader("Cache-Control","no-store"); }
@@ -341,6 +402,60 @@ void startDungeonAction(){
   if(result==CombatError::Ok){game=next;quickMode=true;loadAttackSounds();}
   combatHttp.reply(result);
 }
+void startSandboxAction(){
+ if(!currentRequest())return;
+ if(sdService().busy()){combatHttp.reply(CombatError::Blocked);return;}
+ uint32_t generation=0,revision=0,heroes=0,count=0;
+ if(!unsignedArg("generation",0,UINT32_MAX,generation)||!unsignedArg("revision",0,UINT32_MAX,revision)||!unsignedArg("heroes",1,4,heroes)||!unsignedArg("count",1,SANDBOX_MAX_DUMMIES,count)){combatHttp.reply(CombatError::Invalid);return;}
+ if(generation!=game.generation()||revision!=trial.engine().view().revision){combatHttp.reply(CombatError::Stale);return;}
+ SandboxConfig config;config.heroes=heroes;config.count=count;
+ for(uint8_t n=0;n<count;++n){char field[24];uint32_t value=0;std::snprintf(field,sizeof(field),"monster%u",unsigned(n+1));if(!unsignedArg(field,1,monsterCount(),value)){combatHttp.reply(CombatError::Invalid);return;}config.monsters[n]=value;std::snprintf(field,sizeof(field),"active%u",unsigned(n+1));if(!unsignedArg(field,0,1,value)){combatHttp.reply(CombatError::Invalid);return;}config.enabled[n]=value;}
+ GameSession next=game;const auto key=server.header("X-RPG-Client");if(!next.controllerCount()&&next.joinPosition(key.c_str(),1,generation)!=SessionError::Ok){combatHttp.reply(CombatError::NotOwner);return;}
+ const auto controller=next.controllerFor(key.c_str());uint8_t owners[4]={};const char* fields[]={"owner1","owner2","owner3","owner4"};
+ for(uint8_t h=0;h<heroes;++h){uint32_t owner=controller;if(server.arg(fields[h]).length()&&!unsignedArg(fields[h],1,4,owner)){combatHttp.reply(CombatError::Invalid);return;}owners[h]=owner;}
+ uint32_t seed=0;esp_fill_random(&seed,sizeof(seed));const auto result=trial.startSandbox(next,controller,generation,config,owners,seed);
+ if(result==CombatError::Ok){game=next;quickMode=true;loadAttackSounds();}combatHttp.reply(result);
+}
+void sandboxAction(){
+ if(!currentRequest())return;
+ if(sdService().busy()){combatHttp.reply(CombatError::Blocked);return;}
+ const auto controller=requester();if(!controller){combatHttp.reply(CombatError::NotOwner);return;}
+ uint32_t generation=0,revision=0,actor=0,value=0;
+ if(!unsignedArg("generation",0,UINT32_MAX,generation)||!unsignedArg("revision",0,UINT32_MAX,revision)){combatHttp.reply(CombatError::Invalid);return;}
+ if(generation!=game.generation()||revision!=trial.engine().view().revision){combatHttp.reply(CombatError::Stale);return;}
+ if(!trial.sandbox().active){combatHttp.reply(CombatError::Invalid);return;}
+ auto& engine=trial.engine();const auto action=server.arg("action");
+ if(action=="level"){
+  if(!unsignedArg("actor",1,4,actor)||!unsignedArg("level",1,65,value)){combatHttp.reply(CombatError::Invalid);return;}
+  combatHttp.reply(engine.setSandboxLevel(controller,actor,value,revision));return;
+ }
+ if(action=="item"||action=="talent-remove"){
+  if(!unsignedArg("actor",1,4,actor)||!unsignedArg(action=="item"?"item":"talent",1,action=="item"?ITEM_COUNT:TALENT_COUNT,value)){combatHttp.reply(CombatError::Invalid);return;}
+  combatHttp.reply(action=="item"?engine.giveSandboxItem(controller,actor,value,revision):engine.removeSandboxTalent(controller,actor,value,revision));return;
+ }
+ if(controller!=game.host()){combatHttp.reply(CombatError::NotHost);return;}
+ if(action=="pause"||action=="resume"){combatHttp.reply(engine.pauseSandbox(action=="pause",revision));return;}
+ if(action=="reset"){uint32_t seed=0;esp_fill_random(&seed,sizeof(seed));combatHttp.reply(engine.resetSandbox(sessionBoard,millis(),seed,revision));return;}
+ if(action=="dummy"){
+  if(!unsignedArg("actor",1,COMBAT_MAX_UNITS,actor)||!unsignedArg("active",0,1,value)){combatHttp.reply(CombatError::Invalid);return;}
+  combatHttp.reply(engine.setSandboxDummy(actor,value,revision));return;
+ }
+ combatHttp.reply(CombatError::Invalid);
+}
+void skipDungeonNarrationAction(){
+  if(!currentRequest())return;
+  if(!requester()){combatHttp.reply(CombatError::NotOwner);return;}
+  uint32_t generation=0,revision=0,serial=0;
+  if(!unsignedArg("generation",0,UINT32_MAX,generation)||
+     !unsignedArg("revision",0,UINT32_MAX,revision)||
+     !unsignedArg("narration",1,UINT32_MAX,serial)){combatHttp.reply(CombatError::Invalid);return;}
+  auto& run=trial.dungeon();const auto speech=run.narration().view();
+  if(generation!=game.generation()||revision!=trial.engine().view().revision||
+     !run.active()||!speech.active||speech.serial!=serial){combatHttp.reply(CombatError::Stale);return;}
+  stopNarrationSound();run.narration().finish();narrationStarted=narrationEnded=0;
+  // The next normal board update resumes play with the existing sensor locks.
+  combatHttp.reply(CombatError::Ok);
+}
 void appendBrakkProfile(String& json,const BrakkProfile& profile){
   json+="{\"level\":";json+=String(profile.level);json+=",\"upgraded\":";json+=jsonBool(profile.upgraded);
   json+=",\"practice\":";json+=jsonBool(profile.practice);json+=",\"raiderHp\":";json+=String(profile.raiderHp);
@@ -383,11 +498,21 @@ const char* observationStatus(const TileObservation& o) {
   if(o.match.kind==MatchKind::Uncertain) return "uncertain";
   return "empty";
 }
+void flushState(String& json) {
+  if(json.length()<1024)return;
+  server.sendContent(json);
+  json=""; // Retain the reserved buffer; do not allocate the entire document.
+}
 void sendState() {
   const CalibrationStatus& calibration=calibrationStatus();
   String json;
-  json.reserve(14000);
-  json="{\"application\":\"might-and-ruin-rpg\",\"milestone\":\"dungeon-01\",\"schemaVersion\":1";
+  if(!json.reserve(4096)){
+    reply(503,"{\"ok\":false,\"error\":\"State buffer unavailable. Try again.\"}");return;
+  }
+  noCache();
+  server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+  server.send(200,"application/json; charset=utf-8","");
+  json="{\"application\":\"might-and-ruin-rpg\",\"milestone\":\"disconnect-01\",\"schemaVersion\":1";
   json+=",\"uptime\":"; json+=String(millis());
   json+=",\"sensorDataReady\":"; json+=jsonBool(sensorenActueel());
   json+=",\"calibration\":{\"loaded\":"; json+=jsonBool(calibration.loaded);
@@ -425,9 +550,10 @@ void sendState() {
     json+=known ? String(static_cast<int>(o.match.facing)) : String("null");
     json+=",\"quality\":"; json+=String(static_cast<uint8_t>(o.match.quality));
     json+='}';
+    flushState(json);
   }
   json+=']';
-  const auto& room=trial.dungeon().active()?dungeonVisualRoom(trial.dungeon().roomIndex()):trialRoom();
+  const auto& room=trial.sandbox().active?sandboxVisualRoom():trial.dungeon().active()?dungeonVisualRoom(trial.dungeon().roomIndex()):trialRoom();
   json+=",\"room\":{\"id\":";phoneQuoted(json,room.id);json+=",\"name\":";phoneQuoted(json,room.name);
   json+=",\"floor\":[";
   for(uint16_t i=0;i<room.floorCount;++i) {
@@ -443,8 +569,12 @@ void sendState() {
   const auto displayStats=quickMode&&(trial.brakkEncounter()||trial.engine().view().phase==CombatPhase::Setup)?brakkHeroStats(trial.engine().view().brakk):quickMode?CombatStats(12,2):trialHeroStats();
   json+="]},\"heroStats\":{\"maxHp\":";json+=String(displayStats.maxHp);
   json+=",\"damage\":";json+=String(displayStats.damage);json+='}';
-  appendSession(json);combatHttp.appendState(json);sdHttp.appendState(json);appendQuick(json);appendBrakk(json);json+='}';
-  noCache(); server.send(200,"application/json; charset=utf-8",json);
+  flushState(json);appendSession(json);flushState(json);
+  combatHttp.appendState(json,flushState);flushState(json);
+  sdHttp.appendState(json);flushState(json);
+  appendQuick(json);flushState(json);appendBrakk(json);flushState(json);appendSandbox(json,trial,game,flushState);json+='}';
+  if(json.length())server.sendContent(json);
+  server.sendContent(""); // Exactly one final zero-length chunk.
 }
 }
 
@@ -478,6 +608,8 @@ bool startPhoneService() {
   server.on("/assets/aftershock-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/aftershock-01.webp");});
   server.on("/assets/full-weight-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/full-weight-01.webp");});
   server.on("/assets/impact-guard-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/impact-guard-01.webp");});
+  server.on("/assets/sunlance-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/sunlance-01.webp");});
+  server.on("/assets/dazzling-light-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/dazzling-light-01.webp");});
   server.on("/assets/breath-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/breath-01.webp");});
   server.on("/assets/push-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/push-01.webp");});
   server.on("/assets/flame-leap-01.webp",HTTP_GET,[]{sdHttp.serveFile("/rpg/images/flame-leap-01.webp");});
@@ -495,6 +627,7 @@ bool startPhoneService() {
   sdHttp.registerRoutes();
   server.on("/camera.js",HTTP_GET,[]{noCache();server.send_P(200,"application/javascript; charset=utf-8",reinterpret_cast<const char*>(rpgCameraJs));});
   server.on("/pregame.js",HTTP_GET,[]{noCache();server.send_P(200,"application/javascript; charset=utf-8",reinterpret_cast<const char*>(rpgPregameJs));});
+  server.on("/world-layer.js",HTTP_GET,[]{noCache();server.send_P(200,"application/javascript; charset=utf-8",reinterpret_cast<const char*>(rpgWorldJs));});
   server.on("/app.js",HTTP_GET,[]{noCache();server.send_P(200,"application/javascript; charset=utf-8",reinterpret_cast<const char*>(rpgAppJs));});
   server.on("/quick-trial.js",HTTP_GET,[]{noCache();server.send_P(200,"application/javascript; charset=utf-8",reinterpret_cast<const char*>(rpgQuickJs));});
   server.on("/talents.js",HTTP_GET,[]{noCache();server.send_P(200,"application/javascript; charset=utf-8",reinterpret_cast<const char*>(rpgTalentsJs));});
@@ -530,6 +663,9 @@ bool startPhoneService() {
   server.on("/api/trial/start",HTTP_POST,[]{quickAction(true);});
   server.on("/api/brakk/start",HTTP_POST,[]{brakkAction(false);});
   server.on("/api/dungeon/start",HTTP_POST,startDungeonAction);
+  server.on("/api/sandbox/start",HTTP_POST,startSandboxAction);
+  server.on("/api/sandbox/action",HTTP_POST,sandboxAction);
+  server.on("/api/dungeon/narration/skip",HTTP_POST,skipDungeonNarrationAction);
   server.on("/api/brakk/restart",HTTP_POST,[]{brakkAction(true);});
   server.on("/api/brakk/new-test",HTTP_POST,[]{brakkAction(true,true);});
   server.on("/api/trial/claim",HTTP_POST,[]{quickAction(false);});
@@ -549,7 +685,7 @@ bool startPhoneService() {
   });
   server.on("/api/audio/volume",HTTP_POST,[]{
     if(!currentRequest())return;
-    if(!requester()){reply(403,"{\"ok\":false,\"error\":\"Start or join a game to change board volume.\"}");return;}
+    if(!requester()&&!(quickMode&&trial.engine().view().phase==CombatPhase::Setup)){reply(403,"{\"ok\":false,\"error\":\"Start or join a game to change board volume.\"}");return;}
     uint32_t ambience=0,effects=0,revision=0;
     if(!unsignedArg("ambience",0,100,ambience)||!unsignedArg("effects",0,100,effects)||!unsignedArg("version",1,UINT32_MAX,revision)){reply(400,"{\"ok\":false,\"error\":\"Choose volume from 0 to 100.\"}");return;}
     if(!setAudioVolumes(ambience,effects,revision)){reply(409,"{\"ok\":false,\"error\":\"Board volume changed. Try again with the current settings.\"}");return;}
@@ -562,15 +698,18 @@ bool startPhoneService() {
   });
   server.onNotFound([]{if(sdHttp.serveFile())return;reply(404,"{\"ok\":false,\"error\":\"Not found.\"}");});
   server.begin();
-  Serial.println("RPG | UI=DUNGEON-01 | HEROES=1-4");
+  Serial.println("RPG | UI=DISCONNECT-01 | HEROES=1-4");
   Serial.print("RPG | Open http://"); Serial.println(WiFi.softAPIP());
   return true;
 }
 void updatePhoneService() {
+  updateDungeonNarration();
   copyBoard(sessionBoard);game.observe(sessionBoard);trial.update(game,sessionBoard,millis());
+  updateDungeonNarration();
   combatFeedback(trial.engine(),trial.enemySightings(),trial.enemyCount(),combatOverlay);
   minionPlacementFeedback(trial,combatOverlay);
   dungeonFeedback(trial,combatOverlay);
+  if(trial.sandbox().active){for(int tile=0;tile<TILE_COUNT;++tile)if(!combatOverlay.tiles[tile].active){auto& ring=combatOverlay.tiles[tile];ring.active=true;ring.red=3;ring.green=10;ring.blue=13;}guardianTelegraphFeedback(trial.engine(),combatOverlay,millis());hiveFeedback(trial.engine(),combatOverlay,millis());}
   const auto& run=trial.minions();const auto& live=trial.engine().view();
   if(run.stage!=MinionStage::Inactive&&run.stage!=MinionStage::Complete&&run.stage!=MinionStage::Defeat&&
      live.block==CombatBlock::None&&!live.pending.active()&&!live.skills.motion.actor&&
@@ -585,7 +724,9 @@ void updatePhoneService() {
   }
   setBoardOverlay(&combatOverlay);
   const auto stage=trial.minions().stage;
-  updateAmbiencePlayback(trial.brakkEncounter()&&(trial.engine().view().phase==CombatPhase::Playing||stage==MinionStage::Remove||stage==MinionStage::Place||stage==MinionStage::Rest));
+  const auto& dungeon=trial.dungeon();const auto speech=dungeon.narration().view();
+  const bool battle=dungeon.active()&&!trial.engine().dungeonCombat().exploring&&(dungeon.roomIndex()>0||dungeon.narration().played(2))&&!(speech.active&&speech.cue==2);
+  updateAmbiencePlayback(trial.brakkEncounter()&&(trial.engine().view().phase==CombatPhase::Playing||stage==MinionStage::Remove||stage==MinionStage::Place||stage==MinionStage::Rest),battle);
   updateAttackAudio();updateSkillAudio();
   sdService().tick(millis());server.handleClient();
 }

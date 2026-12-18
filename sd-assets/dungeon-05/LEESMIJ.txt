@@ -1,0 +1,11 @@
+Dungeon05 — uitsluitend zeven nieuwe Dawnweaver-effecten.
+Voeg rpg/audio/*.wav uit de ZIP samen met de bestaande /rpg/audio/ op de SD.
+Geen eerdere media opnieuw uploaden. Geen afbeeldingen in dit pakket.
+
+Mending Light: heal1.wav, heal2.wav, heal3.wav
+Sunlance: breath1.wav, breath2.wav
+Dazzling Light: dazzling1.wav, dazzling2.wav
+
+PCM 16-bit mono 22050 Hz; volledige duur behouden, geen normalisatie of crop.
+De originele uploads blijven ongewijzigd; checksums/formaat staan in manifest.json.
+Dit zijn geen narratoropnames. Die zes WAVs worden apart aangeleverd en later gekoppeld.

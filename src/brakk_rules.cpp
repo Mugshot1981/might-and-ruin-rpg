@@ -6,7 +6,7 @@ const SkillDefinition& brakkSkillDefinition(Skill skill){
   static const SkillDefinition weapon={"Weapon Strike","One adjacent enemy directly ahead of your facing. Tap to begin; tap STRIKE when the green core reaches that enemy. Timing scales your weapon damage; bright green is a critical hit. Physical damage uses Armor. Rear attacks gain 20% before defense.",1,1,true};
   return skill==Skill::Sword?weapon:skillDefinition(skill);
 }
-bool brakkSkillAllowed(Skill skill){return skill==Skill::Sword||skill==Skill::Faultline||skill==Skill::Breach;}
+bool brakkSkillAllowed(Skill skill){return skill==Skill::Sword||skill==Skill::Faultline||skill==Skill::Breach||dawnSkill(skill);}
 uint32_t brakkTimingDuration(Skill skill){return skill==Skill::Sword?3u*2400:skill==Skill::Faultline?3u*1200:0;}
 int faultlineError(uint8_t index,int32_t elapsed){
   if(index>=3||elapsed<0)return 1200;

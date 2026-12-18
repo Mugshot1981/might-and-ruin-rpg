@@ -27,7 +27,7 @@ class Element {
   prepend(...nodes) {for(const node of nodes.reverse()){if(node.parentElement)node.parentElement.children=node.parentElement.children.filter(n=>n!==node);node.parentElement=this;this.children.unshift(node);}}
   focus() {this.focused=true;}
   getBoundingClientRect() {return {left:0,top:0,width:600,height:300};}
-  querySelectorAll(selector) {const match=n=>selector==='button'?n.tagName==='button':selector==='select'?n.tagName==='select':false;const found=[];const visit=n=>{for(const child of n.children){if(match(child))found.push(child);visit(child);}};visit(this);return found;}
+  querySelectorAll(selector) {const match=n=>selector.split(',').includes(n.tagName);const found=[];const visit=n=>{for(const child of n.children){if(match(child))found.push(child);visit(child);}};visit(this);return found;}
   setPointerCapture() {this.captured=true;}
   hasPointerCapture() {return false;}
   releasePointerCapture() {}
@@ -100,8 +100,8 @@ function environment(state, storage = new Map(), options = {}) {
       getItem: key => {if (options.blockStorage) throw Error("storage blocked"); return storage.get(key) || null;},
       setItem: (key, value) => {if (options.blockStorage) throw Error("storage blocked"); storage.set(key, value);}
     },
-    document: {getElementById: id => elements[id] || Object.values(elements).map(n=>walk(n,child=>child.id===id)).find(Boolean), createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag)},
-    CustomEvent: class {constructor(type, value) {this.type = type; this.detail = value.detail;}},
+    document: {body:new Element("body"),getElementById: id => elements[id] || Object.values(elements).concat([sandbox.document.body]).map(n=>walk(n,child=>child.id===id)).find(Boolean), createElement: tag => new Element(tag), createElementNS: (_, tag) => new Element(tag)},
+    CustomEvent: class {constructor(type, value={}) {this.type = type; this.detail = value.detail;}},
     setTimeout: (callback, delay) => {timers.set(++timerId, {callback, delay}); return timerId;},
     clearTimeout: id => timers.delete(id),
     confirm: () => true,
@@ -113,7 +113,9 @@ function environment(state, storage = new Map(), options = {}) {
       if (world.offline) throw Error("offline");
       let response = {ok: true};
       if (url === "/api/state"||url.startsWith("/api/state?hero=")) response = clone(world.state);
+      else if((url === "/api/sandbox/start"||url === "/api/sandbox/action")&&world.onSandbox)response=await world.onSandbox(url,body);
       else if(url === "/api/audio/volume" && world.onAudio)response=await world.onAudio(body);
+      else if(url === "/api/dungeon/narration/skip" && world.onNarrationSkip)response=await world.onNarrationSkip(body);
       else if(url === "/api/combat/clock")response={now:world.time,boot:world.state.session.boot};
       else if (url === "/api/session/join") {
         if(world.onJoin)world.onJoin(body);else {world.state.session.me = 1; world.state.session.controllers = Math.max(1, world.state.session.controllers);}
@@ -127,7 +129,7 @@ function environment(state, storage = new Map(), options = {}) {
     }
   };
   sandbox.window = sandbox; const context = vm.createContext(sandbox);
-  for(const name of ["room.js","client-identity.js","camera.js","ui.js","board.js","session.js","combat.js","pregame.js","talents.js","equipment.js","quick-trial.js","trial-panel.js","app.js"])
+  for(const name of ["room.js","client-identity.js","camera.js","ui.js","board.js","session.js","combat.js","pregame.js","talents.js","equipment.js","quick-trial.js","trial-panel.js","world-layer.js","app.js"])
     vm.runInContext(fs.readFileSync(path.join(ROOT,"phone-ui",name),"utf8"),context,{filename:name});
   world.context = context;
   world.flush = async () => {
@@ -137,7 +139,7 @@ function environment(state, storage = new Map(), options = {}) {
     }
   };
   world.refresh = async () => {await context.rpgBoard.refresh(); await world.flush();};
-  world.find = (id) => elements[id] || Object.values(elements).map(e=>walk(e,n=>n.id===id)).find(Boolean);
+  world.find = (id) => elements[id] || Object.values(elements).concat([sandbox.document.body]).map(e=>walk(e,n=>n.id===id)).find(Boolean);
   world.profile = id => walk(elements["flow-content"],n=>n.dataset.profile===String(id));
   world.owner = id => walk(elements["flow-content"],n=>n.dataset.owner===String(id));
   world.ownHero = id => walk(elements["own-heroes"],n=>n.dataset.hero===String(id));

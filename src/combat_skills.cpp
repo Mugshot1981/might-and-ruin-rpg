@@ -7,11 +7,11 @@
 namespace rpg {
 namespace {constexpr int32_t TIMING_TRANSPORT_MS=750;}
 bool CombatEngine::skillBusy() const {
-  return (state_.ruleset==CombatRuleset::Dungeon&&(dungeon_.paused||dungeon_.pushes))||(state_.skills.enabled&&(state_.skills.motion.actor||pendingTalents()||state_.skills.run.phase==SkillPhase::Aim||state_.skills.run.phase==SkillPhase::Timing||state_.skills.run.phase==SkillPhase::Leap||state_.skills.run.phase==SkillPhase::Breach));
+  return (state_.ruleset==CombatRuleset::Dungeon&&((dungeon_.paused&&!(state_.sandbox&&state_.sandboxPaused))||dungeon_.pushes))||(state_.skills.enabled&&(state_.skills.motion.actor||pendingTalents()||state_.skills.run.phase==SkillPhase::Aim||state_.skills.run.phase==SkillPhase::Timing||state_.skills.run.phase==SkillPhase::Leap||state_.skills.run.phase==SkillPhase::Breach));
 }
 bool CombatEngine::freeSkillTile(int tile,uint8_t except) const {
   if(tile<0||tile>=TILE_COUNT||!(map_.allowed&(uint64_t(1)<<tile))||!usableTile(board_[tile]))return false;
-  for(const auto& u:state_.units)if(u.id&&u.hp&&u.id!=except&&u.tile==tile)return false;
+  for(const auto& u:state_.units)if(combatPresent(u)&&u.id!=except&&u.tile==tile)return false;
   return board_[tile].match.kind==MatchKind::Empty||(except&&board_[tile].match.patternId==state_.units[except-1].pattern);
 }
 bool CombatEngine::certainSkillPath(uint64_t path) const {
@@ -34,7 +34,7 @@ CombatError CombatEngine::previewSkill(uint8_t controller,uint8_t actor,Skill sk
   const auto error=authorize(controller,actor,revision);if(error!=CombatError::Ok)return error;
   auto& k=state_.skills;const auto id=static_cast<uint8_t>(skill);
   if(weaponRules(state_.ruleset)){
-    if(k.run.phase==SkillPhase::Aim&&k.run.ranged&&k.run.actor==actor&&skill==Skill::Sword){k.run=SkillRun();bump();return CombatError::Ok;}
+    if(k.run.phase==SkillPhase::Aim&&k.run.actor==actor&&(skill==Skill::Sword||dawnSkill(skill))){k.run=SkillRun();bump();return CombatError::Ok;}
     if(skillBusy())return CombatError::Blocked;
     return beginBrakkSkill(actor,skill);
   }
@@ -85,17 +85,19 @@ CombatError CombatEngine::startSkill(uint8_t controller,uint8_t actor,Skill skil
   }
   return CombatError::Invalid;
 }
-CombatError CombatEngine::hitSkill(uint8_t controller,uint8_t actor,uint32_t revision,uint32_t occurred,uint32_t received){
+CombatError CombatEngine::hitSkill(uint8_t controller,uint8_t actor,uint32_t revision,uint32_t occurred,uint32_t received,uint32_t cast){
   now_=received;const auto error=authorize(controller,actor,revision);if(error!=CombatError::Ok)return error;
   auto& k=state_.skills;const auto run=k.run;
   if(!k.enabled||run.phase!=SkillPhase::Timing||run.actor!=actor)return CombatError::Invalid;
   const int32_t latency=static_cast<int32_t>(received-occurred);
   if(latency < -100||latency>TIMING_TRANSPORT_MS){if(!run.ranged)k.run.phase=SkillPhase::Preview;k.timingFault=2;bump();return CombatError::TimingUncertain;}
-  const int32_t elapsed=static_cast<int32_t>(occurred-run.starts);
+  if(run.skill==Skill::Sunlance&&cast!=run.starts)return CombatError::Invalid;
+  const int32_t elapsed=static_cast<int32_t>(occurred-(dawnSkill(run.skill)?dawnStart(run):run.starts));
   const uint8_t quality=run.skill==Skill::Sword?swirlQuality(skillDirection(map_,state_.units[actor-1].tile,state_.units[run.target-1].tile),run.facing,elapsed):timingQuality(run.skill,elapsed);
   const auto& u=state_.units[actor-1];uint64_t area=run.area;
   if(weaponRules(state_.ruleset)){
-    if(!certainSkillPath(run.ranged?run.route:area)){k.run.phase=SkillPhase::Preview;k.timingFault=1;bump();return CombatError::NotReady;}
+    if(!certainSkillPath((run.ranged||dawnSkill(run.skill))?run.route:area)){k.run.phase=SkillPhase::Preview;k.timingFault=1;bump();return CombatError::NotReady;}
+    if(dawnSkill(run.skill)){if(elapsed<0)return CombatError::Invalid;k.timingLatency=latency>0?latency:0;resolveDawnSkill(run,elapsed);return CombatError::Ok;}
     if(run.ranged){if(elapsed<0)return CombatError::Invalid;k.timingLatency=latency>0?latency:0;resolveBow(run,elapsed);return CombatError::Ok;}
     k.timingLatency=latency>0?latency:0;
     resolveBrakkSkill(run,elapsed);return CombatError::Ok;
@@ -106,7 +108,7 @@ CombatError CombatEngine::hitSkill(uint8_t controller,uint8_t actor,uint32_t rev
   k.timingLatency=latency>0?latency:0;
   k.timingError=run.skill==Skill::Sword?swirlError(skillDirection(map_,u.tile,state_.units[run.target-1].tile),run.facing,elapsed):run.skill==Skill::Sparks?elapsed%1400-700:elapsed%400-200;
   if(run.skill==Skill::Sparks){skillHeal(actor,run.target,quality==4?5:quality,quality==4);finishSkill(run.skill,actor,area,quality);finishSkillState();return CombatError::Ok;}
-  for(auto& target:state_.units)if(target.id&&target.hp&&target.team!=u.team&&(area&(uint64_t(1)<<target.tile))){
+  for(auto& target:state_.units)if(combatPresent(target)&&target.team!=u.team&&(area&(uint64_t(1)<<target.tile))){
     const uint32_t amount=run.skill==Skill::Sword?modifiedDamage(quality,facingDefense(map_,target.tile,target.facing,u.tile)):quality;
     skillDamage(actor,target.id,amount,quality==4);
   }
@@ -119,8 +121,8 @@ CombatError CombatEngine::showHealth(uint32_t revision){
   state_.skills.health=!state_.skills.health;bump();return CombatError::Ok;
 }
 void CombatEngine::skillDamage(uint8_t actor,uint8_t target,uint32_t amount,bool critical,bool direct,uint8_t talent){
-  auto& t=state_.units[target-1];const uint32_t hit=std::min(t.hp,amount);if(!hit)return;
-  t.hp-=hit;if(!t.hp)t.killedBy=actor;if(!++state_.damageSequence)++state_.damageSequence;
+  auto& t=state_.units[target-1];if(!combatPresent(t))return;const uint32_t hit=std::min(t.hp,reduceOutgoing(actor,amount));if(!hit)return;
+  t.hp-=hit;if(!t.hp)t.killedBy=actor;if(t.team==CombatTeam::Enemy)grantFirstHit(actor);if(!++state_.damageSequence)++state_.damageSequence;
   auto& event=state_.damageEvents[(state_.damageSequence-1)%DAMAGE_EVENT_CAPACITY];
   event=DamageEvent();event.critical=critical;
   event.talent=talent;if(direct)consumeDirectTalents(actor,target);
@@ -155,7 +157,7 @@ void CombatEngine::finishSkillState(){
 }
 void CombatEngine::skillEntry(uint8_t actor,bool fire){
   if(!state_.skills.enabled)return;
-  auto& k=state_.skills;auto& u=state_.units[actor-1];
+  auto& k=state_.skills;auto& u=state_.units[actor-1];hiveEntry(actor);if(!combatPresent(u))return;
   if(fire&&k.fire[u.tile].owner){skillDamage(k.fire[u.tile].owner,actor,1);++k.effect.sequence;k.effect.skill=Skill::Leap;k.effect.actor=actor;k.effect.area=uint64_t(1)<<u.tile;k.effect.started=now_;}
   if(u.hp&&u.hp<u.stats.maxHp)for(auto& spark:k.sparks)if(spark.tile==u.tile){
     u.hp=std::min(u.stats.maxHp,u.hp+2);spark=SparkTile();++k.effect.sequence;k.effect.skill=Skill::Sparks;k.effect.actor=actor;k.effect.area=uint64_t(1)<<u.tile;k.effect.started=now_;bump();break;
@@ -184,7 +186,7 @@ CombatError CombatEngine::finishTrail(uint8_t controller,uint8_t actor,uint32_t 
 }
 bool CombatEngine::checkSkillMotion(){
   auto& k=state_.skills;const auto motion=k.motion;
-  for(const auto& u:state_.units)if(u.id&&u.hp&&u.id!=motion.actor){
+  for(const auto& u:state_.units)if(combatPresent(u)&&u.id!=motion.actor){
     const auto sight=locatePiece(board_,u.pattern);
     if(sight.presence!=PiecePresence::Present||sight.tile!=u.tile||sight.facing!=u.facing){
       if(sight.presence==PiecePresence::Present){state_.recovery=true;setBlock(CombatBlock::Restore,u.id);}else setBlock(CombatBlock::Sensors,u.id);
@@ -219,13 +221,13 @@ void CombatEngine::pollSkills(){
   auto& k=state_.skills;if(!k.enabled)return;
   if(pollTalents())return;
   if(weaponRules(state_.ruleset)&&k.run.phase==SkillPhase::Timing){
-    const auto run=k.run;const auto duration=run.ranged?BOW_TIMING_MS:brakkTimingDuration(run.skill);
-    if(run.ranged&&!certainSkillPath(run.route)){k.run.phase=SkillPhase::Preview;k.timingFault=1;bump();return;}
+    const auto run=k.run;const auto duration=dawnSkill(run.skill)?dawnDuration(run):run.ranged?BOW_TIMING_MS:brakkTimingDuration(run.skill);const auto starts=dawnSkill(run.skill)?dawnStart(run):run.starts;
+    if((run.ranged||dawnSkill(run.skill))&&!certainSkillPath(run.route)){k.run.phase=SkillPhase::Preview;k.timingFault=1;bump();return;}
     // Close the bow after one pass and melee after three cycles. Keep the existing
     // 750ms input-transport allowance, so an on-time press can arrive late.
-    if(duration&&static_cast<int32_t>(now_-run.starts)>=static_cast<int32_t>(duration+TIMING_TRANSPORT_MS)){
-      if(!certainSkillPath(run.ranged?run.route:run.area)){k.run.phase=SkillPhase::Preview;k.timingFault=1;bump();return;}
-      k.timingLatency=0;if(run.ranged)resolveBow(run,static_cast<int32_t>(duration));else resolveBrakkSkill(run,static_cast<int32_t>(duration));
+    if(duration&&static_cast<int32_t>(now_-starts)>=static_cast<int32_t>(duration+TIMING_TRANSPORT_MS)){
+      if(!certainSkillPath((run.ranged||dawnSkill(run.skill))?run.route:run.area)){k.run.phase=SkillPhase::Preview;k.timingFault=1;bump();return;}
+      k.timingLatency=0;if(dawnSkill(run.skill))resolveDawnSkill(run,static_cast<int32_t>(duration));else if(run.ranged)resolveBow(run,static_cast<int32_t>(duration));else resolveBrakkSkill(run,static_cast<int32_t>(duration));
     }
     return;
   }

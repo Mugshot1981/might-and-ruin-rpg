@@ -710,5 +710,41 @@
       1254
     ],
     "export": "RGBA128px,Lanczos,WebPquality90/method6; original transparent artwork preserved."
+  },
+  "/assets/sunlance-01.webp": {
+    "file": "phone-ui/assets/sunlance-01.webp",
+    "bytes": 4582,
+    "sha256": "553ab7fcef77da12771e801547d36017d6eed1c7deabfdd9694bd8d1228c5ff3",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/sunlance-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/dawn-media-02/sunlance-02.png",
+    "source_sha256": "f404289280340d6c6800a337de795b77cac5eb5363bfd76a4898990d3b90c0d0",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Approved generated icon; mechanical Lanczos128px WebP quality90/method6. No repainting, frame or text."
+  },
+  "/assets/dazzling-light-01.webp": {
+    "file": "phone-ui/assets/dazzling-light-01.webp",
+    "bytes": 6488,
+    "sha256": "70925943a7eddfe7cf797c32e26d1b4a26a3d10b106ae7a430cc9de6a67ee535",
+    "mime": "image/webp",
+    "encoding": "identity",
+    "storage": "sd",
+    "sd_path": "/rpg/images/dazzling-light-01.webp",
+    "width": 128,
+    "height": 128,
+    "source_file": "assets/art-reference/dawn-media-02/dazzling-light-02.png",
+    "source_sha256": "51bbe15100ed70cad918484c6972eaf072f1221084113fadf2dedc9ffb2fbcd0",
+    "source_dimensions": [
+      1254,
+      1254
+    ],
+    "export": "Approved generated icon; mechanical Lanczos128px WebP quality90/method6. No repainting, frame or text."
   }
 }

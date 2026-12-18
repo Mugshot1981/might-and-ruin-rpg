@@ -1,0 +1,132 @@
+{
+  "milestone": "dungeon-04",
+  "base": "Dungeon03 audio and monster portraits, unchanged",
+  "dawnweaver_icons": "Existing approved breath, Healing Stream and Push art reused byte-for-byte; no new generation",
+  "files": [
+    {
+      "sd_path": "/rpg/audio/battle-assault-06.wav",
+      "bytes": 1146644,
+      "sha256": "26e979f5a331f6a3468108665430ee4050785388b8daabd7947655860b28a157"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_01.wav",
+      "bytes": 15354,
+      "sha256": "827907b39c89c4e30f7b523fed5f569871fa14bbba5fcc425a0eca1df90646f2"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_02.wav",
+      "bytes": 13274,
+      "sha256": "a1beaefbaefcbc6d5c2289718f9ad78b5a26f9cc0c1d45d0df7b653c32f3a0b8"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_03.wav",
+      "bytes": 33776,
+      "sha256": "9b6129accb0e757a6e488a715d4065bd76ec90da4ef69dafd6d496a30db295f6"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_04.wav",
+      "bytes": 19992,
+      "sha256": "e46fa4f12a5f7a5a9228ba79a671ee637f40cdb7226ad81ad901c2ad707e9245"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_05.wav",
+      "bytes": 16640,
+      "sha256": "e70ee7523a626562cf9f3f711e43a1f614431a1d2db4db15ab588e72d513e621"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_06.wav",
+      "bytes": 19160,
+      "sha256": "e0d1d83bb202ec2fab77a1bf5e20b20d9afb936e1fc001598a8eac65bdf6b480"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_07.wav",
+      "bytes": 10666,
+      "sha256": "24c6f9837a1bb8eda7f2787a181a7366726c5d0ff6196a1d11863041a226e8d8"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_08.wav",
+      "bytes": 20836,
+      "sha256": "5d97099eb992a2eba3690777d4de857226bbd2a3264041b66910d701a7749ce3"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_09.wav",
+      "bytes": 5774,
+      "sha256": "405037ff9d0bfa3b53833995c369723590bf04e97c4e354024c9f62451af3f87"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_10.wav",
+      "bytes": 11686,
+      "sha256": "26964ae5cb7cd16ce74b7cf44914c3300ec8322ce6f3a6882220b9a95be4e49c"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_11.wav",
+      "bytes": 7454,
+      "sha256": "b3f58285c0aebec2f4f97c6fe1a845c4e966c7e1000adf4a963d31d5cedb8a39"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_12.wav",
+      "bytes": 9926,
+      "sha256": "b05a8b32516464638138bb1e58cc3ce999353515fc02085937bfd041da4fd893"
+    },
+    {
+      "sd_path": "/rpg/audio/insect_chirp_13.wav",
+      "bytes": 6748,
+      "sha256": "e129e9ebcf8862021ca9bb93ce24474f1f9c0dfa35222a663a68d714a3aebb1d"
+    },
+    {
+      "sd_path": "/rpg/audio/room1-cart.wav",
+      "bytes": 789164,
+      "sha256": "30a39f66d3eaaf97165eadf44e5b631cdb4488d83d5aa07678f31206258d8088"
+    },
+    {
+      "sd_path": "/rpg/audio/room1-detected.wav",
+      "bytes": 633644,
+      "sha256": "87034ba670d9134542a86421ca36c52469b2734b132d74ed5d969c6e6e4bdb34"
+    },
+    {
+      "sd_path": "/rpg/audio/room1-guardian.wav",
+      "bytes": 548396,
+      "sha256": "6c3096089383c8119c463c0f9c6dc19ff8045c1dc5ea11cce31852e982db336e"
+    },
+    {
+      "sd_path": "/rpg/audio/room1-intro.wav",
+      "bytes": 1248812,
+      "sha256": "beef47759a1a9cbeef72e338350896e972f9c0e704453080b4dc381e9a584291"
+    },
+    {
+      "sd_path": "/rpg/images/acidweaver-01.webp",
+      "bytes": 21390,
+      "sha256": "281910eaecf3b3cced4b0b08253ad920d33e52b2cc74ae336293cd2b0a1afc8d"
+    },
+    {
+      "sd_path": "/rpg/images/breath-01.webp",
+      "bytes": 5730,
+      "sha256": "3c34b491c056b0d3ddba09b8eb2b55ee3d2f53e02f7f74e2aa6acd4ca442bb70"
+    },
+    {
+      "sd_path": "/rpg/images/burrower-01.webp",
+      "bytes": 23366,
+      "sha256": "53b93144125473012288f65ab9379801e2ce376688012689bfc33c10101f65a5"
+    },
+    {
+      "sd_path": "/rpg/images/guardian-01.webp",
+      "bytes": 22180,
+      "sha256": "b2c8c0dab51387fed238c6049fdee6e76135e52bd0611c058264502ae3a63bae"
+    },
+    {
+      "sd_path": "/rpg/images/healing-sparks-01.webp",
+      "bytes": 5326,
+      "sha256": "86f8e666bc0f076860fc23439c814627846884d311183b0f9cb41dc5e795b40b"
+    },
+    {
+      "sd_path": "/rpg/images/push-01.webp",
+      "bytes": 6664,
+      "sha256": "79a9cbecd0e315e8e937ece7e109e9267dca5d45db9612f03b2b713a87e31a62"
+    },
+    {
+      "sd_path": "/rpg/images/worker-01.webp",
+      "bytes": 23954,
+      "sha256": "1cfcf9faaa4fc6223e96c88c21e11d5974a245f5e9d985dbceaf1b69580cd6a5"
+    }
+  ]
+}

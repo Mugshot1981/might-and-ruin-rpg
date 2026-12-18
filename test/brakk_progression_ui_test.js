@@ -3,13 +3,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),{environment,cl
 const base=process.argv[2],read=s=>JSON.parse(fs.readFileSync(base+s,"utf8"));
 (async()=>{
  const setup=read(".setup"),w=environment(setup);await w.flush();
- w.find("brakk-test-mode").value="1";await w.find("brakk-test-mode").emit("change");
- const level=w.find("brakk-profile-level"),weapon=w.find("brakk-profile-weapon");assert(level&&weapon);
- assert(w.find("brakk-profile-stats").textContent.includes("80 HP"));
- level.value="3";await level.emit("change");weapon.value="1";await weapon.emit("change");
- assert(w.find("brakk-profile-stats").textContent.includes("88 HP"));assert(w.find("brakk-profile-stats").textContent.includes("22 Weapon Damage"));
- assert(!w.requests.some(r=>r.method==="POST"),"Choosing a profile must not start/join a game.");
- await w.find("quick-start").emit("click");await w.flush();const start=w.requests.find(r=>r.url==="/api/brakk/start");assert.equal(start.body.level,"3");assert.equal(start.body.weapon,"1");
+ assert.deepEqual(w.find("brakk-test-mode").children.map(n=>n.textContent),["Dungeon Test","Sandbox"]);assert(!w.find("brakk-profile-level")&&!w.find("brakk-profile-weapon"));assert(!w.requests.some(r=>r.method==="POST"));
  const fight=environment(read(".level3"));await fight.flush();const actions=()=>fight.requests.filter(r=>r.url==="/api/combat/action");
  assert.equal(fight.find("brakk-hero-hp").textContent,"88 / 88");
  await fight.find("character-inventory").emit("click");assert.equal(fight.find("brakk-profile-view").hidden,false);assert(fight.find("brakk-profile-view").textContent.includes("22 Weapon Damage"));

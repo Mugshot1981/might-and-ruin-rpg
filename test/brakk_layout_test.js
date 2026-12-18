@@ -10,8 +10,8 @@ const base=process.argv[2],read=suffix=>JSON.parse(fs.readFileSync(base+(suffix|
  assert.equal(w.find("brakk-hero-name").textContent,"Brakk");assert.equal(w.find("brakk-hero-hp").textContent,"80 / 80");
  assert.equal(w.find("brakk-ap").textContent,"2 AP");assert.equal(w.find("brakk-portrait").src,"/assets/brakk-01.webp");
  assert.equal(w.find("brakk-enemy-name").textContent,"Raider");assert.equal(w.find("brakk-enemy-hp").textContent,"40 / 40");
- const slots=w.find("brakk-skill-row");assert.equal(slots.children.length,6);
- assert.equal(slots.querySelectorAll("button").length,2,"Unlearned Breach leaves an empty position at level1.");assert(!w.find("trial-skill-11"));
+ const slots=w.find("brakk-skill-row");assert.equal(slots.children.length,2);
+ assert.equal(slots.querySelectorAll("button").length,2,"Unlearned Breach takes no position in the live row.");assert(!w.find("trial-skill-11"));
  assert.notEqual(w.find("trial-end").parentElement,slots,"End Turn is separate from ability positions.");
  const actions=()=>w.requests.filter(r=>r.url==="/api/combat/action");const before=actions().length;
  const enemyButton=walk(w.find("turn-order"),n=>n.dataset.actor==="2");assert(enemyButton);
@@ -51,5 +51,5 @@ const base=process.argv[2],read=suffix=>JSON.parse(fs.readFileSync(base+(suffix|
   assert.equal(party.find("brakk-hero-name").textContent,"Brakk","Inspecting another hero must not hide an active SLAM.");
   assert(party.find("trial-skill-10").textContent.includes("SLAM"));assert.equal(party.requests.filter(r=>r.url==="/api/combat/action").length,0);
  }
- console.log("Brakk layout: fixed owner identity, six positions, separate End Turn, local enemy inspection, portrait turns, announced actor, AP ownership and offline guard passed");
+ console.log("Brakk layout: fixed owner identity, packed unlocked positions, separate End Turn, local enemy inspection, portrait turns, announced actor, AP ownership and offline guard passed");
 })().catch(error=>{console.error(error);process.exit(1);});

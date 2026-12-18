@@ -1,0 +1,8 @@
+DUNGEON04 — SD-bestanden
+
+Voeg de map rpg uit dit ZIP-bestand samen met de bestaande rpg-map op de SD.
+25media:18bestaande Dungeon03-WAVs,4monsterportretten en3bestaande castericonen.
+De bestanden hebben dezelfde namen; bestaande overige RPG-bestanden blijven nodig.
+Het Python-patchscript schrijft niet naar de fysieke SD.
+Kamer2 heeft nieuwe grote tekstvensters; hiervoor zijn nog geen nieuwe voice-overopnames aangeleverd.
+Firmware zelf Build/Upload doen en de telefoonpagina volledig verversen.

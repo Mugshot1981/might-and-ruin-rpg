@@ -211,7 +211,7 @@
   async function poll() {
     if (polling) { pollAgain = true; return; }
     clearTimeout(pollTimer); polling = true;
-    try { state = validate(await request("/api/state"+(state?.combat?.dungeon&&ui.inspectedHero()?"?hero="+ui.inspectedHero():""))); connected = true; }
+    try { state = validate(await request("/api/state"+((state?.combat?.dungeon||state?.sandbox?.active)&&ui.inspectedHero()?"?hero="+ui.inspectedHero():""))); connected = true; }
     catch (_) { connected = false; }
     window.dispatchEvent(new CustomEvent(connected ? "rpg:state" : "rpg:offline", {detail: state}));
     render();

@@ -75,24 +75,24 @@
   function learned(item){return item.free||state.combat.talents.learned.includes(item.id);}
   function missingRequirements(item){return (item.requires||[]).filter(id=>!state.combat.talents.learned.includes(id)).map(id=>state.combat.talents.nodes.find(n=>n.id===id)?.name||"prerequisite");}
   function nodeState(item){return learned(item)?"learned":missingRequirements(item).length||!state.combat.talents.points?"locked":"available";}
-  function mayLearn(item){const t=state.combat.talents,h=state.session.heroes.find(h=>h.id===t.actor);return connected&&!blocked&&!pending&&h?.controller===state.session.me&&t.canLearn&&!learned(item)&&!missingRequirements(item).length&&t.points>0;}
+  function mayLearn(item){const t=state.combat.talents,h=state.session.heroes.find(h=>h.id===t.actor);return connected&&!blocked&&!pending&&h?.controller===state.session.me&&t.canLearn&&!item.free&&(t.free&&learned(item)||!learned(item)&&!missingRequirements(item).length&&t.points>0);}
   function paintDetail(){
    if(!state||!entries.length){detail.hidden=true;return;}const item=byKey.get(selected)||entries[0],t=state.combat.talents,needs=missingRequirements(item),known=learned(item);
    detail.hidden=!detailOpen;heading.textContent=item.name;description.textContent=item.description||"";
    if(icon.getAttribute("src")!==item.iconUrl){icon.setAttribute("src",item.iconUrl||"");icon.src=item.iconUrl||"";}
-   learn.hidden=item.free;learn.disabled=!mayLearn(item);learn.textContent=pending?"Learning…":known?"Learned":needs.length?"Requires "+needs.join(" + "):"Learn — 1 point";
+   learn.hidden=item.free;learn.disabled=!mayLearn(item);learn.textContent=pending?"Applying…":t.free&&known?"Remove talent":known?"Learned":needs.length?"Requires "+needs.join(" + "):t.free?"Learn":"Learn — 1 point";
    if(missing&&!error.textContent)error.textContent="Upload the talent images to /rpg/images/ using SD Files.";
    error.hidden=!error.textContent;
   }
   function paint(){
    if(!state)return;const t=state.combat.talents;
-   title.textContent=window.rpgUi.heroName(t.actor)+" · Talents";mode.textContent=(t.testBuild?"Test build":"Character")+" · Level "+t.level;
+   title.textContent=window.rpgUi.heroName(t.actor)+" · Talents";mode.textContent=(t.free?"Sandbox":t.testBuild?"Test build":"Character")+" · Level "+t.level;
    points.textContent=`${t.points} talent point${t.points===1?"":"s"}`;points.classList.toggle("has-points",t.points>0);
-   for(const item of entries){const value=elements.get(item.key),stateName=nodeState(item);value.g.setAttribute("data-state",stateName);value.g.setAttribute("aria-pressed",String(selected===item.key));value.g.setAttribute("aria-label",`${item.name} · ${item.skill?"Active skill":"Passive upgrade"} · ${item.free?"starting skill":stateName}${item.free?"":" · 1 point"}`);value.g.classList.toggle("selected",selected===item.key);value.badge.setAttribute("visibility",item.free?"hidden":"visible");value.badgeText.setAttribute("visibility",item.free?"hidden":"visible");value.badgeText.textContent=learned(item)?"✓":"1";}
+   for(const item of entries){const value=elements.get(item.key),stateName=nodeState(item);value.g.setAttribute("data-state",stateName);value.g.setAttribute("aria-pressed",String(selected===item.key));value.g.setAttribute("aria-label",`${item.name} · ${item.skill?"Active skill":"Passive upgrade"} · ${item.free?"starting skill":stateName}${item.free||t.free?"":" · 1 point"}`);value.g.classList.toggle("selected",selected===item.key);value.badge.setAttribute("visibility",item.free?"hidden":"visible");value.badgeText.setAttribute("visibility",item.free?"hidden":"visible");value.badgeText.textContent=learned(item)?"✓":t.free?"+":"1";}
    for(const {line,item} of lines)line.setAttribute("data-state",nodeState(item));paintDetail();
   }
   learn.addEventListener("click",async()=>{const item=byKey.get(selected);if(!item||!mayLearn(item))return;pending=true;error.textContent="";paint();
-   try{await options.learn(state.combat.talents.actor,item.id);}catch(e){error.textContent=e.message||"The board could not learn this talent.";}
+   try{await (state.combat.talents.free&&learned(item)?options.unlearn:options.learn)(state.combat.talents.actor,item.id);}catch(e){error.textContent=e.message||"The board could not learn this talent.";}
    finally{pending=false;paint();}
   });
   function gestureStart(tapKey=null){const values=[...pointers.values()];if(!values.length){gesture=null;return;}const middle=values.length>1?{x:(values[0].x+values[1].x)/2,y:(values[0].y+values[1].y)/2}:values[0];gesture={...middle,camera:{...camera},distance:values.length>1?Math.hypot(values[1].x-values[0].x,values[1].y-values[0].y):0,moved:false,tapKey:values.length===1?tapKey:null};}

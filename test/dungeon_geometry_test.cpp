@@ -19,7 +19,7 @@ int main(){
  assert(dungeonVisible(clear,origin,0,rear));assert(!dungeonVisible(clear,origin,0,far));assert(dungeonVisible(clear,origin,3,far));
  assert(dungeonVisible(a,a.tile(6),0,a.tile(2)));
  // All initial hero positions are legal, distinct and outside the cart/table mask.
- for(const auto* room:{&a,&b}){uint64_t used=0;for(int t:room->heroes){assert(t>=0&&(room->walkable&(uint64_t(1)<<t))&&!(used&(uint64_t(1)<<t)));used|=uint64_t(1)<<t;}assert(__builtin_popcountll(room->gather)==4&&!(room->gather&room->blocked));}
+ for(const auto* room:{&a,&b}){uint64_t used=0;for(int t:room->heroes){assert(t>=0&&(room->walkable&(uint64_t(1)<<t))&&!(used&(uint64_t(1)<<t)));used|=uint64_t(1)<<t;}assert(__builtin_popcountll(room->gather)==1&&!(room->gather&room->blocked));}
  auto noTables=b;noTables.walkable=noTables.floor;assert(dungeonVisible(noTables,b.tile(5),2,b.tile(7)));assert(!dungeonVisible(b,b.tile(5),2,b.tile(7))); // The sorting tables occlude the cross-room ray.
  std::cout<<"Dungeon geometry: actual physical mapping,19/23floor, cart/table collision, 1–4hero populations, rear adjacency, blocked LOS and legal distinct starts/gather passed\n";
 }

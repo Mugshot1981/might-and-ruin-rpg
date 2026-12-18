@@ -1,0 +1,10 @@
+Dawn Audio03 — drie nieuwe bestanden, alle drie naar /rpg/audio/
+
+sunlance-charge-01.wav  — Swoosh003 bij iedere Sunlance-laadstraal.
+mending-heartbeat-01.wav — korte Water Whoosh op alle drie hartslagen.
+dazzling-start-01.wav   — Shimmers bij de Dazzling-start.
+
+Upload buiten een actief spel via SD Files. Laat eerdere audio en afbeeldingen
+staan. Installeer de bijbehorende Pythonpatch, doe zelf Build/Upload en ververs
+de telefoon volledig. Start daarna het spel om de audiocatalogus te laden.
+Zie docs/DAWN_AUDIO_03.md. Het script schrijft niet naar de fysieke SD-kaart.

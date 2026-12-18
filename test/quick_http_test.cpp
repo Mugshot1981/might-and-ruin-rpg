@@ -24,11 +24,11 @@ int main(int argc,char** argv){
   if(marker!=std::string::npos){const auto m=state.substr(marker);for(auto& t:tiles)if(t.match.patternId==10)t.match=rpg::PatternMatch();put(number(m,"tile")-1,10,number(m,"facing"));}
  }
  if(argc>1)std::ofstream(argv[1])<<state;
- for(const char* name:{"sword-strike-01.webp","breath-01.webp","push-01.webp","flame-leap-01.webp","healing-sparks-01.webp","veyra-01.webp","solar-arcanist-01.webp"}){
+ for(const char* name:{"sunlance-01.webp","dazzling-light-01.webp","sword-strike-01.webp","breath-01.webp","push-01.webp","flame-leap-01.webp","healing-sparks-01.webp","veyra-01.webp","solar-arcanist-01.webp"}){
   const auto path=std::string("/rpg/images/")+name;std::ifstream input(std::string("phone-ui/assets/")+name,std::ios::binary);
   const std::string bytes((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());assert(bytes.size()>100);
   auto file=SD.open(path.c_str(),FILE_WRITE);file.write(reinterpret_cast<const uint8_t*>(bytes.data()),bytes.size());file.close();
   auto response=call(HTTP_GET,(std::string("/assets/")+name).c_str());assert(response.status==200&&response.type=="image/webp"&&response.body==bytes);
  }
- std::cout<<"Quick HTTP: placement/start, one phone, calibrated boss, pre-announced movement and seven real SD image routes passed\n";
+ std::cout<<"Quick HTTP: placement/start, one phone, calibrated boss, pre-announced movement and nine real SD image routes passed\n";
 }

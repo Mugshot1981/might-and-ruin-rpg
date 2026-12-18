@@ -45,7 +45,7 @@
       b.addEventListener("keydown",e=>{
         if(e.key==="Escape"){finishDrag();selected=null;detail.hidden=true;e.preventDefault();return;}
         if((e.key===" "||e.key==="Enter")&&keySource){const d=keySource;finishDrag();transfer(d,c);skipClick=Date.now()+350;e.preventDefault();return;}
-        if(e.key===" "&&read(c)&&mayChange()){finishDrag();keySource=capture(c);detail.hidden=true;highlight(c,null);live.textContent=item(read(c)).name+" picked up. Choose a slot, then press Enter.";e.preventDefault();}
+        if(e.key===" "&&read(c)&&mayChange(c)){finishDrag();keySource=capture(c);detail.hidden=true;highlight(c,null);live.textContent=item(read(c)).name+" picked up. Choose a slot, then press Enter.";e.preventDefault();}
       });
       return c;
     }
@@ -56,19 +56,21 @@
     function read(c){return !c||!state?null:c.fromBag?state.combat.inventory.slots[c.index]:gear().slots.find(s=>s.key===c.key)?.item;}
     function quantity(c){return !read(c)?0:c.fromBag?state.combat.inventory.quantities?.[c.index]||1:1;}
     function labelFor(c){return c.fromBag?"Bag slot "+(c.index+1):gear()?.slots.find(s=>s.key===c.key)?.name||c.key;}
-    function mayChange(){const e=gear(),h=state?.session.heroes.find(h=>h.id===e?.actor);return !!(online&&!busy&&!pending&&e?.canChange&&h?.controller===state.session.me);}
+    function handItem(value){return !!value&&["main-hand","off-hand"].includes(value.slot);}
+    function mayChange(c=null){const e=gear(),h=state?.session.heroes.find(h=>h.id===e?.actor);return !!(online&&!busy&&!pending&&h?.controller===state.session.me&&(e?.canChange||e?.canChangeWeapons&&(!c||handItem(item(read(c))))));}
     function mayDrink(){const e=gear(),h=state?.session.heroes.find(h=>h.id===e?.actor);return !!(online&&!busy&&!pending&&e?.canDrink&&h?.controller===state.session.me);}
     function fits(value,key){return value.slot===key||["ring-1","ring-2"].includes(value.slot)&&["ring-1","ring-2"].includes(key);}
     function canDrop(from,to){
-      if(!mayChange()||!from||!to||from===to)return false;
+      if(!from||!to||!mayChange(from)||from===to)return false;
       const a=item(read(from)),b=item(read(to));if(!a||!to.fromBag&&!fits(a,to.key)||!from.fromBag&&b&&!fits(b,from.key))return false;
+      if(!gear().canChange&&(!handItem(a)||b&&!handItem(b)||!from.fromBag&&!["main-hand","off-hand"].includes(from.key)||!to.fromBag&&!["main-hand","off-hand"].includes(to.key)))return false;
       if(from.fromBag&&to.fromBag&&a.heal&&a.id===b?.id)return quantity(from)+quantity(to)<=65535;
       const after=key=>!from.fromBag&&from.key===key?b:!to.fromBag&&to.key===key?a:item(gear().slots.find(s=>s.key===key)?.item);
       return !(after("main-hand")?.twoHanded&&after("off-hand"));
     }
     function token(){const e=gear();return e?[context,e.actor,e.sequence,state.combat.revision].join("/"):"";}
     function capture(from){return {from,item:read(from),token:token(),revision:state.combat.revision,context};}
-    function current(d){return d.token===token()&&d.item===read(d.from)&&mayChange();}
+    function current(d){return d.token===token()&&d.item===read(d.from)&&mayChange(d.from);}
     function endpoint(c){return c.fromBag?c.index:gear().slots.findIndex(s=>s.key===c.key);}
     async function transfer(d,to){
       if(!current(d)||!canDrop(d.from,to))return;
@@ -95,14 +97,14 @@
       const hero=state.combat.units.find(u=>u.id===gear().actor);
       detailHint.textContent=value?.heal?hero?.hp===hero?.maxHp?"HP is already full.":mayDrink()?"Drink on your turn. Uses 1 AP.":"Drink when your hero is ready on your turn.":!mayChange()?"Change equipment after combat.":value?value.slot===null?"Drag to rearrange, or discard.":"Drag this item to move it.":"Drop a matching item here.";
       drink.hidden=!value?.heal||!selected.fromBag;drink.disabled=!mayDrink();
-      discard.hidden=!value||!selected.fromBag;discard.disabled=!mayChange();
+      discard.hidden=!value||!selected.fromBag;discard.disabled=!mayChange(selected);
       detailIcon.hidden=!value;if(value&&detailIcon.getAttribute("src")!=="/rpg/images/"+value.icon)detailIcon.src="/rpg/images/"+value.icon;
     }
     function paintStatus(){root.classList.toggle("stale",!online);root.classList.toggle("in-combat",!mayChange());error.hidden=!error.textContent;const tile=state?.combat.units.find(u=>u.id===gear()?.actor)?.tile,drop=state?.combat.lootTiles?.find(v=>v.tile===tile),full=state?.combat.inventory.slots.every(Boolean)&&drop?.items?.length;
-      hint.textContent=pending?"Updating…":!online?"Board disconnected.":full?"Bag full · Items remain on this hex.":mayChange()?"Drag an item to equip or store it.":"Inspect items. Equipment is locked during combat.";}
+      hint.textContent=pending?"Updating…":!online?"Board disconnected.":full?"Bag full · Items remain on this hex.":mayChange()?gear()?.canChange?"Drag an item to equip or store it.":"Drag a weapon to equip or store it. Pause to change clothing.":"Inspect items. Equipment is locked during combat.";}
     close.addEventListener("click",()=>{selected=null;detail.hidden=true;});
     discard.addEventListener("click",async()=>{
-      if(!selected?.fromBag||!read(selected)||!mayChange())return;
+      if(!selected?.fromBag||!read(selected)||!mayChange(selected))return;
       const d=capture(selected),value=item(d.item),actor=gear().actor;
       if(!window.confirm("Discard "+(quantity(selected)>1?quantity(selected)+" × ":"")+value.name+"? This item will be lost.")||!current(d))return;
       selected=null;detail.hidden=true;finishDrag();pending=true;error.textContent="";paintStatus();
@@ -126,7 +128,7 @@
       e.preventDefault();from.b.focus({preventScroll:true});
     });
     root.addEventListener("pointermove",e=>{
-      if(!drag||drag.pointer!==e.pointerId||!drag.item||!mayChange())return;
+      if(!drag||drag.pointer!==e.pointerId||!drag.item||!mayChange(drag.from))return;
       if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
       if(!current(drag)){finishDrag();return;}
       if(!drag.active){drag.active=true;selected=null;detail.hidden=true;ghostImage.src="/rpg/images/"+item(drag.item).icon;ghost.hidden=false;root.classList.toggle("dragging",true);}
@@ -161,8 +163,8 @@
       state=next;online=connected;busy=blocked;const e=gear(),bagState=state.combat.inventory,key=state.session.boot+"/"+state.session.generation+"/"+e.character;
       if(key!==context){context=key;selected=null;stamp="";error.textContent="";finishDrag();}
       if((drag&&!current(drag))||(keySource&&!current(keySource))||root.isConnected===false)finishDrag();
-      const signature=JSON.stringify([e,bagState]);
-      if(signature!==stamp){stamp=signature;totals.damage.textContent=e.weaponDamage;totals.armor.textContent=e.armor;totals.ward.textContent=e.ward??state.combat.units.find(u=>u.id===e.actor).ward;capacity.textContent=bagState.slots.filter(Boolean).length+" / 10";goldText.textContent="Gold "+bagState.gold;
+      const signature=JSON.stringify([e,bagState,state.combat.dungeon?.food,state.combat.dungeon?.rope]);
+      if(signature!==stamp){stamp=signature;totals.damage.textContent=e.weaponDamage;totals.armor.textContent=e.armor;totals.ward.textContent=e.ward??state.combat.units.find(u=>u.id===e.actor).ward;capacity.textContent=bagState.slots.filter(Boolean).length+" / 10";goldText.textContent="Gold "+bagState.gold+(state.combat.dungeon?" · Food "+(state.combat.dungeon.food||0)+" / "+(state.combat.dungeon.foodGoal||10)+(state.combat.dungeon.rope?" · Rope 1":""):"");
         for(const c of cells){const value=item(read(c)),label=labelFor(c),amount=quantity(c);c.count.textContent=amount>1?String(amount):"";c.count.hidden=amount<=1;c.b.dataset.quality=value?.rarity||"";c.tint.hidden=!value;c.b.classList.toggle("occupied",!!value);c.b.setAttribute("aria-label",label+": "+(value?value.name+(amount>1?" × "+amount:""):"empty"));c.b.setAttribute("aria-description",value?"Drag to move. Tap for details. Space picks up for keyboard movement.":"Equipment destination");if(c.label)c.label.textContent=label;if(c.symbol)c.symbol.setAttribute("visibility",value?"hidden":"visible");
           c.image.hidden=!value;c.fallback.hidden=true;c.fallback.textContent=value?value.name.split(" ").map(w=>w[0]).join(""):"";
           const url=value?"/rpg/images/"+value.icon:"";if(value&&c.image.getAttribute("src")!==url){c.image.src=url;c.b.classList.toggle("image-missing",false);}else if(c.b.classList.contains("image-missing")){c.image.hidden=true;c.fallback.hidden=!value;}

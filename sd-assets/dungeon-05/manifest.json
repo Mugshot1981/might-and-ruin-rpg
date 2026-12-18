@@ -1,0 +1,75 @@
+{
+  "files": [
+    {
+      "name": "heal1.wav",
+      "sd_path": "/rpg/audio/heal1.wav",
+      "source_sha256": "22bd4927be136fe7929dcd6397c868712e0d6dd3a123dc7a43b189cd2acf87d1",
+      "sha256": "eebd3391f6b03123fac206d9f2e89e31ee9bcdcaad51ed856ee7544c203271a3",
+      "bytes": 126832,
+      "frames": 63394,
+      "seconds": 2.875,
+      "format": "PCM16 mono 22050 Hz"
+    },
+    {
+      "name": "heal2.wav",
+      "sd_path": "/rpg/audio/heal2.wav",
+      "source_sha256": "72cf7718a70d141929e9e88156523cfbe0c535db12d968eb6f20c83d678cade0",
+      "sha256": "6d7d9164ebfe7b0c7bf310ef02a418c734413fe1f99752761b31a36ff819b7ec",
+      "bytes": 170932,
+      "frames": 85444,
+      "seconds": 3.875,
+      "format": "PCM16 mono 22050 Hz"
+    },
+    {
+      "name": "heal3.wav",
+      "sd_path": "/rpg/audio/heal3.wav",
+      "source_sha256": "1bb09e43f78e4e19f4aec729b2ab64721fe89ad5809133d3939612a22e3d64ed",
+      "sha256": "5a5f587572dddf8e828bf78099d7c1d378885baaf2977c62144e2c07e6e2f9d9",
+      "bytes": 115808,
+      "frames": 57882,
+      "seconds": 2.625,
+      "format": "PCM16 mono 22050 Hz"
+    },
+    {
+      "name": "breath1.wav",
+      "sd_path": "/rpg/audio/breath1.wav",
+      "source_sha256": "fb6855831bb2395c46d596b9b733de34af0da983db02f793c8820d130fbe2d57",
+      "sha256": "d64df984f3162930d6748f8bdf959fe9a1c2af1105151be546307dd35d7cd2d6",
+      "bytes": 224812,
+      "frames": 112384,
+      "seconds": 5.0968,
+      "format": "PCM16 mono 22050 Hz"
+    },
+    {
+      "name": "breath2.wav",
+      "sd_path": "/rpg/audio/breath2.wav",
+      "source_sha256": "278ed1ced38f2aa82a243a08b25ec96ea7e649917814e6b72f31505532a85528",
+      "sha256": "defbf935371c678f8c176c8f7235a20303716913cdbf87d7fdf63fb4886e9bd5",
+      "bytes": 237656,
+      "frames": 118806,
+      "seconds": 5.388,
+      "format": "PCM16 mono 22050 Hz"
+    },
+    {
+      "name": "dazzling1.wav",
+      "sd_path": "/rpg/audio/dazzling1.wav",
+      "source_sha256": "e2bd5844a218f608742246953786a9a3a2bdec95fab0d71a1a5c77cf63b8fe35",
+      "sha256": "0c9b97e85dc41c045f81599fa0ee079c8384d0219d97b4222f037fbed1b5b2e3",
+      "bytes": 124936,
+      "frames": 62446,
+      "seconds": 2.832,
+      "format": "PCM16 mono 22050 Hz"
+    },
+    {
+      "name": "dazzling2.wav",
+      "sd_path": "/rpg/audio/dazzling2.wav",
+      "source_sha256": "467afa67c0ee0465a23c75caf0003482f456f706b56f60db4532260a7c6f7b2b",
+      "sha256": "a24dc167f0919fd085edcda654fee51e854ceb481e3f0b7d35b38ac0ed53a283",
+      "bytes": 86834,
+      "frames": 43395,
+      "seconds": 1.968,
+      "format": "PCM16 mono 22050 Hz"
+    }
+  ],
+  "note": "Only seven newly supplied effects. No earlier media repeated. Originals unchanged. Full durations retained; no normalization or crop."
+}

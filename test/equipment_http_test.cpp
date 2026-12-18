@@ -24,7 +24,7 @@ int main(int argc,char** argv){
   assert(number(inventory(),"gold")==uint32_t(killed));
   if(killed<3){const auto spawn=sequence();assert(field(spawn,"stage")=="place");put(number(spawn,"tile")-1,10,number(spawn,"facing"));refresh();}
  }
- assert(field(sequence(),"stage")=="rest"&&number(growth(),"level")==2&&number(growth(),"points")==1);
+ assert(field(sequence(),"stage")=="rest"&&number(growth(),"level")==2&&number(growth(),"points")==2);
  assert(equipment().find("\"canChange\":true")!=std::string::npos);
  // Isolate the older gear-swap scenarios after checking the new kit separately in weapons_http.
  const auto bagBefore=inventory();auto cursor=bagBefore.find("\"slots\":[")+9;
@@ -62,7 +62,7 @@ int main(int argc,char** argv){
  assert(number(equipment(),"armor")==5&&number(equipment(),"sequence")==baseSequence+1&&inventory().find("\"slots\":[2,null")!=std::string::npos);save(".unequipped");
  assert(call(HTTP_POST,"/api/combat/action",request,keys[0]).status==409);refresh();
  assert(call(HTTP_POST,"/api/combat/action",itemAction("item-unequip",2),keys[0]).status==409);refresh();
- assert(number(hero(),"hp")==hp&&number(growth(),"xp")==xp&&number(growth(),"points")==1&&number(inventory(),"gold")==gold);
+ assert(number(hero(),"hp")==hp&&number(growth(),"xp")==xp&&number(growth(),"points")==2&&number(inventory(),"gold")==gold);
  change("item-equip",0);assert(number(equipment(),"armor")==10&&number(equipment(),"sequence")==baseSequence+2);save(".reequipped");
  change("item-unequip",2);change("item-unequip",6);change("item-unequip",7);
  assert(number(equipment(),"armor")==0&&number(hero(),"damage")==20);save(".naked");

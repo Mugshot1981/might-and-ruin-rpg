@@ -38,6 +38,13 @@ EnemyMotionCue enemyMotionCue(const CombatEngine& engine){
   if(!engine.certainTile(cue.from))return EnemyMotionCue();
   return cue;
 }
+void guardianTelegraphFeedback(const CombatEngine& engine,BoardOverlay& overlay,uint32_t now){
+ const auto& state=engine.view();
+ if(state.sandboxPaused||engine.rangeView().actor||state.block!=CombatBlock::None||state.pending.active()||state.skills.motion.actor||state.skills.run.phase!=SkillPhase::None||
+    (state.skills.effect.sequence&&uint32_t(now-state.skills.effect.started)<900))return;
+ for(const auto& unit:state.units)if(unit.id&&unit.hp&&unit.ai==CombatAi::Guardian){const auto& action=engine.dungeonCombat().mobs[unit.id-1];
+  if(action.windup)for(int tile=0;tile<TILE_COUNT;++tile)if(action.area&(uint64_t(1)<<tile)){auto& ring=overlay.tiles[tile];ring=BoardPixelHint();ring.active=true;ring.red=now/180%2?180:60;ring.green=70;ring.blue=3;}}
+}
 bool enemyMotionFeedback(const CombatEngine& engine,BoardOverlay& overlay){
   const auto cue=enemyMotionCue(engine);
   if(!cue.actor){
@@ -101,5 +108,33 @@ bool minionPlacementFeedback(const CombatTrial& trial,BoardOverlay& overlay){
   if(run.stage==MinionStage::Remove){for(const auto& enemy:state.units)if(enemy.id&&enemy.team==CombatTeam::Enemy&&!enemy.hp)mark(overlay,enemy.tile,150,0,90,enemy.facing);}
   else if(run.stage==MinionStage::Place&&run.certain&&run.heroPlaced)destinationCue(overlay,run.tile,run.facing,engine.now());
   return true;
+}
+}
+
+namespace rpg {
+void hiveFeedback(const CombatEngine& engine,BoardOverlay& overlay,uint32_t now){
+ const auto& s=engine.view();const auto& k=s.skills;const auto& h=engine.hive();
+ if(s.phase!=CombatPhase::Playing||engine.dungeonCombat().paused)return;
+ const auto motion=engine.burrowerMotion();
+ if(motion.actor&&s.block==CombatBlock::Moving){auto& ring=overlay.tiles[motion.tile];ring=BoardPixelHint();ring.active=ring.individual=true;for(int n=0;n<6;++n){ring.leds[n].red=5;ring.leds[n].green=n==int(now/140%6)?175:25;ring.leds[n].blue=n==int(now/140%6)?220:65;}if(motion.facing>=0){const int led[6]={0,5,4,3,2,1};auto& p=ring.leds[led[motion.facing]];p.red=p.green=p.blue=240;}return;}
+ if(engine.rangeView().actor||s.block!=CombatBlock::None||s.pending.active()||k.motion.actor||k.run.phase!=SkillPhase::None)return;
+ const bool effect=h.effectSequence&&h.effectSequence==k.effect.sequence&&uint32_t(now-k.effect.started)<900;
+ if(k.effect.sequence&&uint32_t(now-k.effect.started)<900&&!effect)return;
+ const int facingLed[6]={0,5,4,3,2,1};
+ auto light=[&](int tile,uint8_t red,uint8_t green,uint8_t blue){
+  if(tile<0||tile>=TILE_COUNT||!(engine.geometry().allowed&(uint64_t(1)<<tile)))return;
+  auto& ring=overlay.tiles[tile];ring=BoardPixelHint();ring.active=ring.individual=true;
+  for(int n=0;n<6;++n){ring.leds[n].red=red;ring.leds[n].green=green;ring.leds[n].blue=blue;}
+  for(const auto& u:s.units)if(combatPresent(u)&&u.tile==tile&&u.facing>=0&&u.facing<6){auto& face=ring.leds[facingLed[u.facing]];face.red=face.green=face.blue=235;}
+ };
+ for(const auto& pool:h.pools)if(pool.owner)for(int tile=0;tile<TILE_COUNT;++tile)if(pool.area&(uint64_t(1)<<tile))light(tile,25,now/240%2?145:90,4);
+ for(const auto& u:s.units)if(u.id&&u.hp&&u.ai==CombatAi::Venomweaver){const auto& r=engine.dungeonCombat().mobs[u.id-1];if(r.windup)for(int tile=0;tile<TILE_COUNT;++tile)if(r.area&(uint64_t(1)<<tile))light(tile,now/180%2?180:70,now/180%2?145:65,3);}
+ for(const auto& u:s.units)if(u.id&&u.hp&&u.submerged){const auto& r=h.burrowers[u.id-1];for(int tile=0;tile<TILE_COUNT;++tile)if(r.trail&(uint64_t(1)<<tile))light(tile,now/180%2?70:35,35,5);if(r.stage==BurrowStage::Warning||r.stage==BurrowStage::Place){light(r.exit,180,100,5);light(r.victim,185,35,5);}}
+ if(engine.hive().casting==HiveAbility::VenomSpit)for(int tile=0;tile<TILE_COUNT;++tile)if(k.intent.area&(uint64_t(1)<<tile))light(tile,65,160,5);
+ if(effect)for(int tile=0;tile<TILE_COUNT;++tile)if(k.effect.area&(uint64_t(1)<<tile)){
+  if(h.effect==HiveAbility::HiveFrenzy)light(tile,185,135,35);
+  else if(h.effect==HiveAbility::Burrow||h.effect==HiveAbility::TunnelWarning)light(tile,160,100,5);
+  else light(tile,35,175,5);
+ }
 }
 }

@@ -632,5 +632,467 @@
       "installer_cases": 20,
       "no_hardware_claim": true
     }
+  },
+  "dungeon_02": {
+    "approved": "2026-12-15",
+    "baseline": "committed and user-playtested Dungeon01 chain;410 committed files",
+    "rpg_repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "prior_installer_sha256": "67600af01a0d09ba91b8bcb2b8821482690a3be15088890a0596b3afe610cf27",
+    "scope": "one gold door; physical-entry owned Yes/No contexts; English world windows; numbered existing feet; eight visible header units; packed unlocked skill display with saved layout intact",
+    "preserved": "physical profiles including5/6; room scaling/AI/formulas/loot/growth/HP-stock transfer; hardware/CAN/geometry/calibration/NVS/recognition/low-levelLED/audio/art/fonts/SD",
+    "platformio": "only embeds new text module phone-ui/world-layer.js",
+    "new_sd_assets": 0,
+    "durable_save": false,
+    "esp32_build": false,
+    "physical_test": false,
+    "verification": {
+      "host": "full current C++11/HTTP/Node suite passed, including original arena/boss/general paths and timed two-room engine/API acceptance",
+      "native_browser": [
+        "844x390",
+        "667x320"
+      ],
+      "native_scope": "actual API cart/door Yes-No/reentry, Unit5 placement above Inventory/Talents, Menu hide/restore,24 separate44px slots, eight actual unit targets; eleven-card CSS overflow stress only",
+      "native_compatibility": "test-only replaceChildren polyfill and explicit-edge CSS for old Qt Chromium; production source unmodified by helpers",
+      "sanitizers": "ASan+UBSan context/world HTTP/actual timed acceptance passed; detect_leaks=0 because executor tracer does not support LSan",
+      "installer_cases": 20,
+      "no_hardware_claim": true
+    }
+  },
+  "dungeon_03": {
+    "approved": "2026-12-15",
+    "baseline": "exact delivered Dungeon02;416files on committed Dungeon01 checkpoint",
+    "rpg_repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "prior_installer_sha256": "f582034e9214121d787fe73c885229e757bc4efc3a2f3521dd98fba3b1f7f3e5",
+    "scope": "four user-confirmed room1 recordings and always-visible large captions, post-detection Assault6,13nonrepeating insect voices then standard hit, role portraits, once-only shared food with bow; prior Worker approach/attack and forced-destination/range priority feedback",
+    "new_sd_audio": 18,
+    "new_sd_images": 4,
+    "active_new_monster_portraits": [
+      "worker",
+      "guardian"
+    ],
+    "prepared_portraits_only": [
+      "burrower",
+      "acidweaver"
+    ],
+    "media_manifest": "sd-assets/dungeon-03/manifest.json",
+    "narration_text": "user confirmed exact last-discussed scripts; no ASR transcript invented",
+    "audio_processing": "PCM16mono22050; speech/music-3dB to retain headroom; original inputs unchanged",
+    "architecture": "existingthree boundedstreams/I2S/mixer; narration priority and sampleprogress; game actions wait during actualspeech; in-flight action finishes before narration",
+    "preserved": "physical patterns/CAN/geometry/calibration/NVS/recognition/low-levelLED/pins/DMA; profiles/stat values/loot/skill damage-cooldown formulas; retained arena/boss/general paths",
+    "later": "room2food removal/table actions and broader dungeon objective not implemented in this room1 step; one disconnect remains observational",
+    "durable_save": false,
+    "esp32_build": false,
+    "physical_test": false,
+    "verification": {
+      "host": "full current C++/HTTP/Node suite passed, including original modes, actual two-room timed combat and carry",
+      "native_browser": [
+        "844x390",
+        "667x320"
+      ],
+      "native_scope": "real API/physical-boundary bridge; exact caption at least22px without clipping above all tabs/Menu;24separate44px slots,8actual units,11card CSS overflow",
+      "native_compatibility": "test-only replaceChildren/explicit-edge CSS for oldQt; no production workaround",
+      "sanitizers": "ASan+UBSan actual18WAV reader/mixer, actions, narration/API and true timed two-room acceptance; LSan disabled under executor tracer",
+      "installer_cases": 20,
+      "source_proof": "416frozen Dungeon02 hashes; exact whitelist and payload comparison; no Git mutations"
+    }
+  },
+  "dungeon_04": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact delivered Dungeon03;449files",
+    "compatible_install_bases": [
+      "known committed Dungeon01",
+      "exact delivered Dungeon02",
+      "exact delivered Dungeon03"
+    ],
+    "scope": [
+      "complete room2food couriers/searches/rope puzzle",
+      "neutral first-hit talent bonus and level6Dawnweaver in earned Dungeon/Grind",
+      "two owned heroes, authoritative overlays/physical selection, safe delivery"
+    ],
+    "shared": [
+      "engine skill execution/feedback/armor-ward/ownership/cooldown clocks",
+      "character talent/skill-order bank",
+      "world overlay, media routes and audio cues"
+    ],
+    "scenario_specific": [
+      "room2population/goals/table food/rope fittings",
+      "room introduction and once-only interaction contexts"
+    ],
+    "provisional_test_values": {
+      "table_food": 3,
+      "basket_food": 2,
+      "first_two_room_food_max": 6,
+      "full_dungeon_food_goal": 10,
+      "sunlance_power": 14,
+      "heal_good_crit": [
+        8,
+        12
+      ],
+      "dazzle_good_crit_percent": [
+        20,
+        25
+      ],
+      "dazzle_turns": 2
+    },
+    "media": {
+      "dungeon03_original_media": 22,
+      "existing_caster_icons_reused": 3,
+      "manifest": "sd-assets/dungeon-04/manifest.json",
+      "room2_voice": "not supplied; large text windows only"
+    },
+    "preserved": [
+      "all original art/font bytes",
+      "CAN/recognition/calibration/NVS/pins/physical geometry/low-levelLED/audio drivers",
+      "prepared legacy/boss behavior",
+      "item/loot tables and killing-blowXP policy"
+    ],
+    "verification": [
+      "full host/API/Node suite",
+      "nativeQtChromium844x390/667x320 including two heroes/earned level6/rope",
+      "targetedASanUBSan",
+      "safe installer known3baselines/idempotency/rollback/concurrency guards"
+    ],
+    "not_performed": [
+      "ESP32build",
+      "flash",
+      "realphone/physicalboard acceptance",
+      "physicalSD/NVSwrite",
+      "Gitcommit/push",
+      "dependencyinstall"
+    ],
+    "runtime_state": "RAM; fresh NewTest resets earned run state",
+    "limitations": [
+      "full dungeon beyond room2 is not built",
+      "actual-board balancing and timing remain playtest work",
+      "one previously observed disconnect not diagnosed"
+    ]
+  },
+  "dungeon_05": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact delivered Dungeon04;464 files",
+    "scope": [
+      "remove room2basket/puzzle/twofood/active associated copy and LEDs",
+      "retain shared rope for later room",
+      "seven supplied Dawnweaver audio variants and revised recording scripts"
+    ],
+    "media_manifest": "sd-assets/dungeon-05/manifest.json",
+    "new_media_files": 7,
+    "first_two_room_food_max": 4,
+    "full_dungeon_food_goal": 10,
+    "room2_recordings": "not yet supplied; scripts only, audio coupling deferred",
+    "shared": "existing audio parser/streams/mixer/timing fallback, new bounded6s Dawn catalogue only",
+    "scenario_specific": "room2 interactions/receipt copy/puzzle removal",
+    "preserved": [
+      "room1narration/media",
+      "original input WAVs and all previous media bytes",
+      "skills/talents/progression/equipment/loot/AI quantities",
+      "physical geometry/CAN/calibration/recognition/NVS and low-level output"
+    ],
+    "not_performed": [
+      "ESP32 build",
+      "flash",
+      "physicalboard/phone/audio acceptance",
+      "physicalSD/NVS writes",
+      "Git mutations",
+      "dependency installation",
+      "agents"
+    ]
+  },
+  "volume_01": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact delivered Dungeon05;476files",
+    "scope": [
+      "direct shared Volume in quick setup before Start",
+      "existing modal visible outside hidden app and bounded in landscape",
+      "volume-only guest permission during quick setup without player join"
+    ],
+    "preserved": [
+      "existing active-game permissions and shared RAM volume semantics",
+      "all gameplay/talent/tutorial state",
+      "all SD media and audio hardware/mixer"
+    ],
+    "new_sd_media": 0,
+    "not_performed": [
+      "ESP32build/flash",
+      "physicalboard/phone/speaker test",
+      "Gitmutations",
+      "dependencies",
+      "SD/NVSwrites",
+      "agents"
+    ]
+  },
+  "state_stream_01": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact delivered Volume01;478files",
+    "scope": [
+      "shared API incremental serialization with optional structural flush callbacks",
+      "4096-byte reserve before headers; small503 on reserve failure",
+      "unknown-length HTTP response, bounded chunks and one final zero chunk"
+    ],
+    "evidence": "Actual /api/state ends mid-item on phone; malformed JSON causes existing offline presentation. Exact physical heap/transport cause not measured.",
+    "preserved": [
+      "all JSON data/schema/order",
+      "UI, gameplay, talents, tutorial and turn progression",
+      "audio/mixer/volume permissions and all media",
+      "hardware, calibration, recognition, CAN, SD/NVS and PlatformIO"
+    ],
+    "sdk_primary_sources": [
+      {
+        "repository": "platformio/platform-espressif32",
+        "ref": "v6.12.0",
+        "path": "platform.json",
+        "blob_sha": "585d74fb75cafc85a8adff683675dbcd7b8c2a16",
+        "framework": "~3.20017.0"
+      },
+      {
+        "repository": "espressif/arduino-esp32",
+        "ref": "2.0.17",
+        "path": "libraries/WebServer/src/WebServer.cpp",
+        "blob_sha": "d296ce716b0bacdce36f0b97ee71dabe9a49bbdf"
+      },
+      {
+        "repository": "espressif/arduino-esp32",
+        "ref": "2.0.17",
+        "path": "cores/esp32/WString.cpp",
+        "blob_sha": "6f0a4fc68a8930e1335508a0d2e0f658d1732c49"
+      }
+    ],
+    "new_sd_media": 0,
+    "not_performed": [
+      "ESP32build/flash",
+      "physicalboard/phone/transport acceptance",
+      "Gitmutations",
+      "dependencies",
+      "SD/NVSwrites",
+      "agents"
+    ]
+  },
+  "narration_skip_01": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact delivered481-file StateStream01, user confirmed working",
+    "scope": [
+      "SKIP for every active spoken narration in existing shared overlay",
+      "registered-player POST with boot/generation/revision/exact narration serial guards",
+      "cancel existing narrator voice and finish current cue; resume through normal board update",
+      "all text-only story notices in room2 and future rooms use the same SKIP button, preserving normal search choices"
+    ],
+    "runtime_files": [
+      "src/phone_service.cpp",
+      "phone-ui/world-layer.js",
+      "phone-ui/trial-panel.css"
+    ],
+    "preserved": [
+      "StateStream01 API output",
+      "HP/AP/rewards/music/Guardian lifecycle",
+      "all gameplay/skills/talents/healing/tutorial state",
+      "all original audio/media/hardware/calibration/PlatformIO"
+    ],
+    "new_sd_media": 0,
+    "not_performed": [
+      "ESP32build/flash",
+      "physicalboard/phone/speaker test",
+      "Gitmutations",
+      "dependencies",
+      "SD/NVSwrites",
+      "agents"
+    ]
+  },
+  "sandbox_01": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact484-file delivered NarrationSkip01; exact481-file StateStream01 accepted by guarded installer",
+    "scope": [
+      "only Dungeon Test/Sandbox visible setups",
+      "player-chosen physical foot auto-binding; no preassigned dummy patterns",
+      "1\u20134heroes / up to12total units / individually active canonical monsters",
+      "free reversible existing talent trees, actual item grants and per-hero ownership",
+      "same Dungeon combat/skill/AI/equipment/feedback execution; shared Guardian telegraph",
+      "paused editing/reposition, normal live AP/HP/cooldowns, real reset and fresh Dungeon isolation"
+    ],
+    "unchanged": [
+      "all media/assets",
+      "hardware/CAN/calibration/recognition/low-levelLED/audio mixer",
+      "PlatformIO",
+      "Dungeon room rules and Dawnweaver values",
+      "StateStream01 and NarrationSkip01 behavior"
+    ],
+    "new_sd_media": 0,
+    "not_performed": [
+      "ESP32build/flash",
+      "physicalboard/phone/WiFi/audio acceptance",
+      "Gitmutations",
+      "dependencies",
+      "SD/NVSwrites",
+      "agents"
+    ]
+  },
+  "sandbox_02": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact494-file delivered Sandbox01, all bytes checked",
+    "scope": [
+      "live owned hero level and isolated talent reset with real level budget",
+      "live actual weapon transactions with frozen in-flight weapon item/power",
+      "only four dungeon enemy types in visible catalogue",
+      "shared Burrower with physically removed untargetable foot and telegraphed emergence",
+      "shared Venomweaver spit, announced poison and temporary allied damage buff"
+    ],
+    "new_sd_media": 0,
+    "unchanged": [
+      "current Dungeon room populations and orchestration",
+      "Dawnweaver skill definitions and balances",
+      "original images/audio/fonts",
+      "PlatformIO, physical geometry, pattern codes, calibration, CAN, pins, output drivers and audio mixer"
+    ],
+    "not_performed": [
+      "ESP32build/flash",
+      "physicalboard/phone/WiFi/audio acceptance",
+      "Gitmutations",
+      "dependencies",
+      "SD/NVSwrites",
+      "agents"
+    ]
+  },
+  "dawn_timing_01": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact512-file delivered Sandbox02",
+    "scope": [
+      "shared bounded Sunlance hold/release with cast identity and original transport guards",
+      "MendingLight two soft existing cues then third-beat timing",
+      "DazzlingLight fixed/moving arc with true fully-green crit ring",
+      "real input/help/protocol/feedback updates in both Sandbox and Dungeon"
+    ],
+    "preserved": [
+      "all spell magnitudes, upgrades, cooldowns, AP and physical targeting",
+      "weapons and enemy AI/skills",
+      "original art/audio/fonts, hardware/recognition/calibration/CAN/geometry/drivers/PlatformIO"
+    ],
+    "new_sd_media": 0,
+    "not_performed": [
+      "native browser/real phone/bord/audio timing acceptance",
+      "ESP32build/flash",
+      "dependencies",
+      "Gitwrites",
+      "physicalSD/NVSwrites",
+      "agents"
+    ]
+  },
+  "dawn_media_02": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact516-file delivered DawnTiming01",
+    "scope": [
+      "shared three arrival taps and one Sunlance attack, per-ray cast identity",
+      "room-masked incoming paths including board-edge reuse and golden Zenith-style beam",
+      "two spatial Dazzle rings and actual strongest-reduction receipt",
+      "approved two new icons and supplied Ghost/Explosion full WAVs"
+    ],
+    "visual_reference": {
+      "repository": "Mugshot1981/might-and-ruin",
+      "commit": "bbfde4713f38811cacac7ccd6df9275e56e1a64e",
+      "file": "src/effecttest.cpp",
+      "renderer": "active sunReviewedFrame Zenith Beam, golden palette adaptation; no driver import"
+    },
+    "new_sd_media": 4,
+    "media_manifest": "sd-assets/dawn-media-02/manifest.json",
+    "preserved": [
+      "all spell magnitudes/upgrades/AP/CD/targeting and Mending Light",
+      "room contents, monster AI/abilities, items and talent layout",
+      "original images/audio/fonts, physical recognition/CAN/pins/calibration/NVS/geometry/drivers/PlatformIO"
+    ],
+    "not_performed": [
+      "native browser/real phone/bord/audio acceptance",
+      "ESP32build/flash",
+      "dependencies",
+      "Gitwrites",
+      "physicalSD/NVSwrites",
+      "agents"
+    ]
+  },
+  "dawn_audio_03": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact528-file delivered DawnMedia02",
+    "scope": [
+      "supplied Swoosh003 each Sunlance ray",
+      "user-approved450ms Water extract at all three existing heal beats, early-third guard",
+      "supplied Shimmers once at Dazzling start",
+      "recorded-only Dawn cues/impacts with no electronic critical accent or tone fallback"
+    ],
+    "new_sd_media": 3,
+    "media_manifest": "sd-assets/dawn-audio-03/manifest.json",
+    "preserved": [
+      "all gameplay, timing windows, input, light effects, icons and target recognition",
+      "original uploads and existing impact recordings/heal rotation",
+      "volumes/narrator priority, bounded streams, mixer, I2S output configuration",
+      "hardware/calibration/NVS/CAN/geometry/PlatformIO"
+    ],
+    "not_performed": [
+      "ESP32build/flash",
+      "physicalboard/phone/speaker/SD/NVS tests or writes",
+      "Git mutations",
+      "dependencies",
+      "agents"
+    ]
+  },
+  "disconnect_01": {
+    "date": "2026-12-16",
+    "repository": "Mugshot1981/might-and-ruin-rpg",
+    "branch": "main",
+    "checkpoint": "42c5ad2b31068d8730cecaad2ec9941d3d331658",
+    "leading_source": "exact534-file delivered DawnAudio03",
+    "evidence": "actual complete API state: HP84/104, canDrink=true, skillphasePreview; client rejects and emits offline; both anonymous/owned views reproduced",
+    "scope": [
+      "shared client potion-permission validation accepts None/Preview according to unchanged server rules",
+      "captured-state online polling and invalid permission regression",
+      "existing engine Preview/busy potion gates verified",
+      "DISCONNECT-01 diagnostic identity"
+    ],
+    "new_sd_media": 0,
+    "preserved": [
+      "all server gameplay and potion transactions",
+      "audio/mixer/volume/cues/SD media",
+      "skill timing, target/position certainty, actor ownership and other validation",
+      "hardware/calibration/CAN/NVS/PlatformIO/network polling"
+    ],
+    "not_performed": [
+      "ESP32build/flash",
+      "physicalboard/nativephone/WiFi acceptance",
+      "ESP performance/heap instrumentation",
+      "physicalSD/NVS writes",
+      "Git mutations",
+      "dependencies",
+      "agents"
+    ]
   }
 }

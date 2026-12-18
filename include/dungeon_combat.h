@@ -3,8 +3,8 @@
 #include "trial_skills.h"
 namespace rpg {
 struct DungeonMobState {
- bool called=false,windup=false;
- uint32_t turn=0,ready=0,arrivedRound=0;
+ bool called=false,windup=false,courier=false,courierFight=false;
+ uint32_t turn=0,ready=0,arrivedRound=0,buffReady=0;
  int8_t origin=-1,facing=-1;
  uint64_t area=0;
 };

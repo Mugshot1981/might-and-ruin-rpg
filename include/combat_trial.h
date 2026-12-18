@@ -5,6 +5,7 @@
 #include "piece_binding.h"
 #include "dungeon_run.h"
 #include "run_inventory.h"
+#include "sandbox.h"
 namespace rpg {
 enum class MinionStage : uint8_t {Inactive,Fighting,Remove,Place,Rest,Complete,Defeat};
 struct MinionSequence {
@@ -21,6 +22,8 @@ class CombatTrial {
  public:
   explicit CombatTrial(EncounterDefinition encounter=trialEncounter()):engine_(trialGeometry()),encounter_(encounter) {}
   CombatError startDungeon(GameSession& game,uint8_t controller,uint32_t generation,uint8_t heroes,const uint8_t* owners,uint32_t seed);
+  CombatError startSandbox(GameSession& game,uint8_t controller,uint32_t generation,const SandboxConfig& config,const uint8_t* owners,uint32_t seed);
+  const SandboxRun& sandbox() const {return sandbox_;}
   const DungeonRun& dungeon() const {return dungeon_;}
   DungeonRun& dungeon() {return dungeon_;}
   void update(const GameSession& game,const TileObservation board[TILE_COUNT],uint32_t now);
@@ -34,7 +37,7 @@ class CombatTrial {
   CombatError stop(const GameSession& game,uint8_t controller,uint32_t generation,uint32_t revision);
   CombatError nextWave(const GameSession& game,uint8_t controller,uint32_t generation,uint32_t revision);
   CombatError finishRun(const GameSession& game,uint8_t controller,uint32_t generation,uint32_t revision);
-  bool locked() const {return dungeon_.active()||engine_.view().phase!=CombatPhase::Setup;}
+  bool locked() const {return sandbox_.active||dungeon_.active()||engine_.view().phase!=CombatPhase::Setup;}
   uint8_t binding() const {return binding_;}
   uint8_t enemyCount() const;
   bool bossEncounter() const;
@@ -52,6 +55,8 @@ class CombatTrial {
   const GroundLoot& groundLoot() const {return dungeon_.active()?dungeon_.ground():ground_;}
  private:
   DungeonRun dungeon_;
+  SandboxRun sandbox_;
+  void updateSandbox(const GameSession& game,const TileObservation* board,uint32_t now);
   MinionSequence minions_;
   GroundLoot ground_;
   uint32_t lootRandom_=0;

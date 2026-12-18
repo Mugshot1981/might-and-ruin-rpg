@@ -7,6 +7,7 @@
 #include "equipment.h"
 #include "loot.h"
 #include "dungeon_combat.h"
+#include "hive_combat.h"
 namespace rpg {
 enum class CombatPhase : uint8_t {Setup,Playing,Won,Lost};
 enum class CombatError : uint8_t {Ok,Invalid,NotReady,NotOwner,NotActive,Stale,Blocked,NoAP,NoAttack,Locked,BindingBusy,PatternUsed,NotHost,TimingUncertain,TalentPoints,TalentKnown,TalentPrerequisite,TalentDuringCombat,EquipmentDuringCombat,EquipmentFull,EquipmentEmpty,FullHealth};
@@ -40,6 +41,8 @@ struct CombatState {
   uint8_t order[COMBAT_MAX_UNITS]={};
   CombatUnit units[COMBAT_MAX_UNITS];
   bool attacked=false,recovery=false;
+  bool sandbox=false,sandboxPaused=false;
+  uint16_t passiveDummies=0;
   CombatBlock block=CombatBlock::None;
   uint8_t blockedActor=0,target=0;
   CombatMotion pending;
@@ -54,7 +57,19 @@ class CombatEngine {
   CombatError start(const CombatUnit seeds[COMBAT_MAX_UNITS],uint8_t count,uint32_t seed,
                     const TileObservation board[TILE_COUNT],uint32_t now,CombatRuleset ruleset=CombatRuleset::Legacy,BrakkProfile profile=BrakkProfile(),ProgressionCurve curve=ProgressionCurve());
   CombatError startDungeonRoom(CombatGeometry map,const CombatUnit* seeds,uint8_t count,uint32_t seed,const TileObservation* board,uint32_t now,const DungeonPartyCarry* carry,bool fresh);
+  void configureSandbox(uint16_t passive);
+  bool canPauseSandbox() const;
+  bool sandboxEditable() const;
+  bool canSetSandboxLevel(uint8_t actor) const;
+  CombatError setSandboxLevel(uint8_t controller,uint8_t actor,uint8_t level,uint32_t revision);
+  CombatError pauseSandbox(bool paused,uint32_t revision);
+  CombatError setSandboxDummy(uint8_t actor,bool enabled,uint32_t revision);
+  CombatError resetSandbox(const TileObservation* board,uint32_t now,uint32_t seed,uint32_t revision);
+  CombatError removeSandboxTalent(uint8_t controller,uint8_t actor,uint8_t talent,uint32_t revision);
+  CombatError giveSandboxItem(uint8_t controller,uint8_t actor,uint8_t item,uint32_t revision);
   const DungeonCombatState& dungeonCombat() const {return dungeon_;}
+  const HiveCombatState& hive() const {return hive_;}
+  BurrowMotion burrowerMotion() const;
   DungeonPartyCarry captureDungeonParty() const;
   void beginDungeonCombat(uint8_t actor=0,bool opening=false);
   void pauseDungeon(bool paused,bool sensors=false);
@@ -63,12 +78,16 @@ class CombatEngine {
   CombatError spawnDungeonEnemy(const CombatUnit& enemy,const TileObservation* board,uint32_t now);
   CombatError requestWorkerStep(uint8_t actor,int tile,int facing);
   void completeEnemyActivation();
+  void setDungeonCourier(uint8_t actor,bool fighting=false);
+  CombatError escapeDungeonEnemy(uint8_t actor);
+  CombatError spendDungeonAction(uint8_t controller,uint8_t actor,uint32_t revision);
   void finishDungeon();
   CombatError claimDungeonItem(uint8_t actor,uint8_t item);
   const CharacterProgress& characterProgress(uint8_t character) const;
   void resetCharacterProgress(uint8_t character);
   const CharacterEquipment& characterEquipment(uint8_t character) const;
   bool canChangeEquipment(uint8_t actor) const;
+  bool canChangeWeapons(uint8_t actor) const;
   CombatError changeEquipment(uint8_t controller,uint8_t actor,uint8_t slot,bool fromBag,uint32_t revision);
   CombatError moveItem(uint8_t controller,uint8_t actor,uint8_t from,bool fromBag,uint8_t to,bool toBag,uint32_t revision);
   CombatError discardItem(uint8_t controller,uint8_t actor,uint8_t slot,uint8_t item,uint32_t revision);
@@ -87,7 +106,8 @@ class CombatEngine {
   CombatError previewSkill(uint8_t controller,uint8_t actor,Skill skill,uint32_t revision,uint8_t target=0);
   CombatError finishTrail(uint8_t controller,uint8_t actor,uint32_t revision);
   CombatError startSkill(uint8_t controller,uint8_t actor,Skill skill,uint32_t revision,uint32_t now);
-  CombatError hitSkill(uint8_t controller,uint8_t actor,uint32_t revision,uint32_t occurred,uint32_t received);
+  CombatError hitSkill(uint8_t controller,uint8_t actor,uint32_t revision,uint32_t occurred,uint32_t received,uint32_t cast=0);
+  CombatError chargeDawnSkill(uint8_t controller,uint8_t actor,uint32_t revision,uint32_t occurred,uint32_t received,uint32_t cast);
   CombatError showHealth(uint32_t revision);
   uint32_t now() const {return now_;}
   PieceSighting pieceSighting(uint8_t actor) const {return actor>=1&&actor<=COMBAT_MAX_UNITS&&state_.units[actor-1].id?locatePiece(board_,state_.units[actor-1].pattern):PieceSighting();}
@@ -103,6 +123,11 @@ class CombatEngine {
   CombatError previewRange(uint8_t controller,uint8_t actor,Skill skill,uint32_t revision);
   SkillRange rangeView() const;
   TalentMask talentsFor(uint8_t actor) const;
+  bool earnedTalents() const {return weaponRules(state_.ruleset)&&state_.brakk.progression;}
+  bool skillLearned(uint8_t actor,Skill skill) const;
+  const uint8_t* skillOrder(uint8_t actor) const;
+  uint64_t dawnArea(uint8_t actor,Skill skill,bool targetsOnly=false) const;
+  uint8_t dazzleReduction(uint8_t actor) const;
   uint8_t talentPoints(uint8_t actor) const;
   bool canLearnTalents(uint8_t actor) const;
   CombatError learnTalent(uint8_t controller,uint8_t actor,uint8_t talent,uint32_t revision);
@@ -111,14 +136,23 @@ class CombatEngine {
  private:
   CombatGeometry map_,baseMap_;
   DungeonCombatState dungeon_;
+  HiveCombatState hive_;
+  bool advanceVenomweaver();
+  bool advanceBurrower();
+  bool checkBurrowerFeet();
+  void cleanHive();
+  void hiveEntry(uint8_t actor);
+  void hiveEffect(HiveAbility ability,uint8_t actor,uint64_t area,uint8_t quality=3);
+  uint64_t venomPoolArea(int target,int source) const;
   void refreshDungeonBattle();
-  void advanceDungeonWorker();
+  bool advanceDungeonWorker();
   bool advanceDungeonGuardian();
   void nextGuardianPush();
   CombatState state_;
   CharacterProgress characters_[4];
   CharacterEquipment equipment_[4];
   bool testKitGiven_[4]={};
+  bool sandboxWeaponTransfer(uint8_t actor,uint8_t from,bool fromBag,uint8_t to,bool toBag) const;
   void supplyTestKit(uint8_t character);
   ProgressionCurve curve_;
   TileObservation board_[TILE_COUNT];
@@ -145,6 +179,10 @@ class CombatEngine {
   uint64_t breachLandings(uint8_t actor,bool requireFresh=true) const;
   bool observeBowTarget();
   void resolveBow(const SkillRun& run,int32_t elapsed);
+  CombatError beginDawnSkill(uint8_t actor,Skill skill);
+  void resolveDawnSkill(const SkillRun& run,int32_t elapsed);
+  uint32_t reduceOutgoing(uint8_t actor,uint32_t amount) const;
+  void grantFirstHit(uint8_t actor);
   bool observeBreach(const PieceSighting& actual);
   CombatError beginBrakkSkill(uint8_t actor,Skill skill);
   void resolveBrakkSkill(const SkillRun& run,int32_t elapsed);

@@ -4,7 +4,7 @@
 namespace rpg {
 CombatError CombatEngine::startDungeonRoom(CombatGeometry map,const CombatUnit* seeds,uint8_t count,uint32_t seed,const TileObservation* board,uint32_t now,const DungeonPartyCarry* carry,bool fresh){
  if(state_.phase!=CombatPhase::Setup)return CombatError::Locked;
- const auto old=map_;map_=map;dungeon_=DungeonCombatState();BrakkProfile profile;profile.progression=true;
+ const auto old=map_;map_=map;dungeon_=DungeonCombatState();BrakkProfile profile;profile.progression=true;const uint8_t order[]={1,10,11,12,13,14};for(int n=0;n<6;++n)profile.order[n]=order[n];
  if(carry&&carry->valid)for(int i=0;i<6;++i)profile.order[i]=carry->order[i];
  const auto result=start(seeds,count,seed,board,now,CombatRuleset::Dungeon,profile,brakkTrialCurve());
  if(result!=CombatError::Ok){map_=old;dungeon_=DungeonCombatState();return result;}
@@ -47,22 +47,22 @@ void CombatEngine::refreshDungeonBattle(){
  bool party=false,enemy=false;
  for(const auto& u:state_.units)if(u.id&&u.hp){if(u.team==CombatTeam::Party)party=true;else enemy=true;}
  if(!party){state_.phase=CombatPhase::Lost;state_.active=state_.ap=0;state_.pending=CombatMotion();state_.skills.run=SkillRun();state_.skills.motion=SkillMotion();dungeon_.pushes=0;bump();return;}
- if(!enemy&&!dungeon_.incoming&&!dungeon_.calls&&!dungeon_.exploring){dungeon_.exploring=true;bump();}
+ if(!state_.sandbox&&!enemy&&!dungeon_.incoming&&!dungeon_.calls&&!dungeon_.exploring){dungeon_.exploring=true;bump();}
 }
 CombatError CombatEngine::requestWorkerStep(uint8_t actor,int tile,int facing){
- if(state_.ruleset!=CombatRuleset::Dungeon||!dungeon_.exploring||actor!=state_.active||actor<1||actor>COMBAT_MAX_UNITS||dungeon_.paused||state_.block!=CombatBlock::None||state_.pending.active()||skillBusy())return CombatError::Blocked;
- const auto& u=state_.units[actor-1];if(u.ai!=CombatAi::Worker||tile<0||tile>=TILE_COUNT||facing<0||facing>5||!(map_.allowed&(uint64_t(1)<<tile)))return CombatError::Invalid;
+ if(state_.ruleset!=CombatRuleset::Dungeon||actor!=state_.active||actor<1||actor>COMBAT_MAX_UNITS||dungeon_.paused||state_.block!=CombatBlock::None||state_.pending.active()||skillBusy())return CombatError::Blocked;
+ const auto& u=state_.units[actor-1];if(u.ai!=CombatAi::Worker||(!dungeon_.exploring&&!dungeon_.mobs[actor-1].courier)||!state_.ap||tile<0||tile>=TILE_COUNT||facing<0||facing>5||!(map_.allowed&(uint64_t(1)<<tile)))return CombatError::Invalid;
  if(tile!=u.tile&&combatDirection(map_,u.tile,tile)<0)return CombatError::Invalid;
  if(!freeSkillTile(tile,actor)||!certainTile(tile))return CombatError::NotReady;
  state_.pending.actor=actor;state_.pending.kind=tile==u.tile?CombatAction::Turn:CombatAction::Move;state_.pending.to=tile;state_.pending.facing=facing;state_.pending.cost=1;setBlock(CombatBlock::Moving,actor);bump();return CombatError::Ok;
 }
 void CombatEngine::completeEnemyActivation(){if(state_.phase==CombatPhase::Playing&&state_.active&&state_.units[state_.active-1].team==CombatTeam::Enemy&&!skillBusy()){state_.ap=0;bump();nextTurn();}}
 CombatError CombatEngine::spawnDungeonEnemy(const CombatUnit& enemy,const TileObservation* board,uint32_t now){
- if(state_.ruleset!=CombatRuleset::Dungeon||state_.phase!=CombatPhase::Playing||!board||enemy.id<1||enemy.id>COMBAT_MAX_UNITS||state_.units[enemy.id-1].id||enemy.team!=CombatTeam::Enemy||enemy.ai!=CombatAi::Guardian||!enemy.stats.maxHp||!enemy.stats.damage||enemy.tile<0||enemy.tile>=TILE_COUNT||!(map_.allowed&(uint64_t(1)<<enemy.tile)))return CombatError::Invalid;
+ if(state_.ruleset!=CombatRuleset::Dungeon||state_.phase!=CombatPhase::Playing||!board||enemy.id<1||enemy.id>COMBAT_MAX_UNITS||state_.units[enemy.id-1].id||enemy.team!=CombatTeam::Enemy||(enemy.ai!=CombatAi::Guardian&&enemy.ai!=CombatAi::Worker&&enemy.ai!=CombatAi::Burrower&&enemy.ai!=CombatAi::Venomweaver)||!enemy.stats.maxHp||!enemy.stats.damage||enemy.tile<0||enemy.tile>=TILE_COUNT||!(map_.allowed&(uint64_t(1)<<enemy.tile)))return CombatError::Invalid;
  const auto seen=locatePiece(board,enemy.pattern);if(seen.presence!=PiecePresence::Present||seen.tile!=enemy.tile||seen.facing!=enemy.facing)return CombatError::NotReady;
  for(int t=0;t<TILE_COUNT;++t)if(!usableTile(board[t]))return CombatError::NotReady;
  for(int tile=0;tile<TILE_COUNT;++tile)if(knownPiece(board[tile])){bool found=board[tile].match.patternId==enemy.pattern;for(const auto& u:state_.units)found=found||(u.id&&u.hp&&u.pattern==board[tile].match.patternId);if(!found)return CombatError::NotReady;}
- for(const auto& u:state_.units)if(u.id){if(u.pattern==enemy.pattern)return CombatError::PatternUsed;if(u.hp){const auto p=locatePiece(board,u.pattern);if(p.presence!=PiecePresence::Present||p.tile!=u.tile||p.facing!=u.facing||u.tile==enemy.tile)return CombatError::NotReady;}}
+ for(const auto& u:state_.units)if(u.id){if(u.pattern==enemy.pattern)return CombatError::PatternUsed;if(combatPresent(u)){const auto p=locatePiece(board,u.pattern);if(p.presence!=PiecePresence::Present||p.tile!=u.tile||p.facing!=u.facing||u.tile==enemy.tile)return CombatError::NotReady;}}
  state_.units[enemy.id-1]=enemy;state_.units[enemy.id-1].hp=enemy.stats.maxHp;state_.order[state_.unitCount++]=enemy.id;dungeon_.mobs[enemy.id-1]=DungeonMobState();dungeon_.mobs[enemy.id-1].arrivedRound=state_.round;
  for(int t=0;t<TILE_COUNT;++t)board_[t]=board[t];
  now_=now;bump();return CombatError::Ok;
@@ -73,4 +73,20 @@ CombatError CombatEngine::claimDungeonItem(uint8_t actor,uint8_t item){
  if(equipment_[state_.units[actor-1].characterId-1].receive(item)!=EquipmentError::Ok)return CombatError::EquipmentFull;
  bump();return CombatError::Ok;
 }
+void CombatEngine::setDungeonCourier(uint8_t actor,bool fighting){
+ if(state_.ruleset!=CombatRuleset::Dungeon||actor<1||actor>COMBAT_MAX_UNITS||state_.units[actor-1].ai!=CombatAi::Worker)return;
+ dungeon_.mobs[actor-1].courier=true;dungeon_.mobs[actor-1].courierFight=fighting;
+}
+CombatError CombatEngine::escapeDungeonEnemy(uint8_t actor){
+ if(state_.ruleset!=CombatRuleset::Dungeon||actor!=state_.active||actor<1||actor>COMBAT_MAX_UNITS||skillBusy()||state_.block!=CombatBlock::None||state_.pending.active())return CombatError::Blocked;
+ auto& unit=state_.units[actor-1];const auto seen=pieceSighting(actor);
+ if(!unit.hp||unit.team!=CombatTeam::Enemy||!dungeon_.mobs[actor-1].courier||seen.presence!=PiecePresence::Present||seen.tile!=unit.tile||seen.facing!=unit.facing)return CombatError::NotReady;
+ unit.hp=0;unit.killedBy=0;unit.experienceAwarded=true;unit.removed=false;state_.ap=0;cleanTalents();refreshDungeonBattle();nextTurn();setBlock(CombatBlock::Remove,actor);bump();return CombatError::Ok;
+}
+CombatError CombatEngine::spendDungeonAction(uint8_t controller,uint8_t actor,uint32_t revision){
+ const auto error=authorize(controller,actor,revision);if(error!=CombatError::Ok)return error;
+ if(state_.ruleset!=CombatRuleset::Dungeon||!dungeon_.exploring||skillBusy()||state_.pending.active())return CombatError::Blocked;
+ --state_.ap;bump();afterAction();return CombatError::Ok;
+}
+
 }

@@ -5,7 +5,7 @@
 namespace rpg {
 constexpr uint8_t COMBAT_MAX_UNITS=PATTERN_COUNT;
 enum class CombatTeam : uint8_t {Party,Enemy};
-enum class CombatAi : uint8_t {None,Melee,SolarArcanist,Worker,Guardian};
+enum class CombatAi : uint8_t {None,Melee,SolarArcanist,Worker,Guardian,Burrower,Venomweaver};
 enum class Defense : uint8_t {Protected,Normal,Vulnerable};
 enum class CombatRuleset : uint8_t {Legacy,BrakkTrial,Dungeon};
 inline bool weaponRules(CombatRuleset value){return value==CombatRuleset::BrakkTrial||value==CombatRuleset::Dungeon;}
@@ -25,15 +25,17 @@ struct CombatUnit {
   CombatAi ai=CombatAi::None;
   CombatStats stats;
   uint32_t hp=0;
-  bool removed=false;
+  bool removed=false,submerged=false;
   int8_t tile=-1,facing=-1;
   int32_t roll=0;
 };
+inline bool combatPresent(const CombatUnit& unit){return unit.id&&unit.hp&&!unit.submerged;}
 struct CombatGeometry {
   const int *x=nullptr,*y=nullptr,*dx=nullptr,*dy=nullptr;
   const uint8_t (*neighbors)[6]=nullptr;
   const uint8_t* neighborCount=nullptr;
   uint64_t allowed=(uint64_t(1)<<TILE_COUNT)-1;
+  uint64_t effectFloor=0; // Cosmetic room floor, including furniture; zero uses allowed.
 };
 uint64_t combatLine(const CombatGeometry& map,int from,int to,uint8_t range=3);
 bool usableTile(const TileObservation& tile);

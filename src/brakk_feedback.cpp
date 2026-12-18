@@ -23,11 +23,60 @@ void paint(BoardOverlay& out,int tile,ExecutionColor c,int facing=-1){
   out.tiles[tile].facing=facing;
   if(facing>=0&&facing<6)pixel(out,tile,ledForDirection[facing],color(190,205,190));
 }
+float angleError(float a,float b);
 struct Point {float x,y;};
 Point centre(const CombatGeometry& g,int tile){return {float(g.x[tile])*.8660254f,float(g.y[tile])*.5f};}
 Point point(const CombatGeometry& g,int tile,int d){auto p=centre(g,tile);p.x+=g.dx[d]*.8660254f*.47f;p.y+=g.dy[d]*.5f*.47f;return p;}
 float radius(Point a,Point b){const float x=a.x-b.x,y=a.y-b.y;return std::sqrt(x*x+y*y);}
 float angleError(float a,float b){float d=std::fmod(std::fabs(a-b),2.0f*BRAKK_PI);return std::min(d,2.0f*BRAKK_PI-d);}
+// These cosmetic paths use the full room floor, including object hexes.
+// Position/target legality continues to use the unchanged walkable mask.
+void dawnTimingFeedback(const CombatEngine& engine,BoardOverlay& out,int32_t elapsed){
+ const auto& run=engine.view().skills.run;const auto timing=dawnTiming(run.skill);const int target=engine.view().units[run.target-1].tile,source=engine.view().units[run.actor-1].tile;
+ const auto& g=engine.geometry();const uint64_t floor=g.effectFloor?g.effectFloor:g.allowed;
+ if(elapsed<0){paint(out,source,color(90,60,10));return;}
+ if(elapsed>=timing.duration){paint(out,run.skill==Skill::Sunlance?source:target,color(80,5,0));return;}
+ const int error=dawnTimingError(run.skill,elapsed);const bool good=error<=180,critical=error<=90;
+ if(run.skill==Skill::Sunlance){
+  const auto ray=sunlanceRay(g,source,run.sunStep);
+  const float head=clamp(float(elapsed)/timing.peak)*std::max(1,int(ray.count)-1);
+  for(int n=0;n<ray.count;++n){const int tile=ray.tiles[n];const float light=bell(float(n),head,.85f);paint(out,tile,mix(color(160,95,10),color(255,235,150),light),-1);for(int led=0;led<6;++led)pixel(out,tile,led,mix(color(160,95,10),color(255,240,185),light),.04f+.96f*light);}
+  if(good)paint(out,source,executionColor(error));
+  else if(elapsed>timing.peak)paint(out,source,color(165,35,5));
+ }else if(run.skill==Skill::MendingLight){
+  const float beat=std::max(bell(float(elapsed),400,150),bell(float(elapsed),1000,150));paint(out,target,good?executionColor(error):color(uint8_t(35+160*beat),uint8_t(25+130*beat),uint8_t(8+75*beat)));
+ }else{
+  const auto origin=centre(g,target);const float phase=clamp(float(elapsed)/timing.peak)*BRAKK_PI;
+  for(int tile=0;tile<TILE_COUNT;++tile)if((floor&(uint64_t(1)<<tile))&&engine.certainTile(tile)){
+   const int ring=skillDistance(g,target,tile);if(ring>2)continue;
+   for(int d=0;d<6;++d){const auto p=point(g,tile,d);float a=std::atan2(p.x-origin.x,-(p.y-origin.y));if(a<0)a+=2*BRAKK_PI;
+    const bool fixed=a<BRAKK_PI;const float moving=angleError(a,phase+BRAKK_PI/2);const bool arc=moving<BRAKK_PI/2;
+    const auto hue=critical?executionColor(error):fixed?color(225,155,35):arc?color(255,225,125):color(8,12,4);
+    pixel(out,tile,ledForDirection[d],hue,critical?1:ring==0?.7f:fixed||arc?.9f:.15f);
+   }
+  }
+ }
+}
+// Golden adaptation of the active Zenith Beam renderer: broad body, white
+// core, travelling head, lateral ribbons and impact fragments. No old driver.
+void sunlanceImpact(const CombatEngine& engine,BoardOverlay& out,const SkillEffect& effect,uint32_t age){
+ int target=-1;for(int tile=0;tile<TILE_COUNT;++tile)if(effect.area&(uint64_t(1)<<tile))target=tile;
+ if(target<0)return;
+ const auto& g=engine.geometry();const auto a=centre(g,effect.origin),b=centre(g,target);
+ const float length=radius(a,b);if(length<.01f)return;const float dx=(b.x-a.x)/length,dy=(b.y-a.y)/length,ms=float(age),head=clamp(ms/320)*length;
+ const auto body=color(180,90,8),edge=color(255,185,40),peak=color(255,250,205);const float fade=1-soft((ms-650)/350);
+ const uint64_t floor=g.effectFloor?g.effectFloor:g.allowed;
+ for(int tile=0;tile<TILE_COUNT;++tile)if((floor&(uint64_t(1)<<tile))&&engine.certainTile(tile))for(int d=0;d<6;++d){
+  const auto p=point(g,tile,d);const float x=p.x-a.x,y=p.y-a.y,along=x*dx+y*dy,across=-x*dy+y*dx;
+  const float mask=soft((along+.55f)/.5f)*(1-soft((along-head)/.65f)),sustain=soft(ms/100)*fade;
+  const float core=bell(across,0,.60f)*mask*sustain,rim=bell(across,0,1.15f)*mask*sustain;
+  const float local=ms-along/(length+.001f)*320,ribbon=along>0&&along<length&&local>0?bell(std::fabs(across),.65f+local*.0012f,.48f)*(1-soft(local/700))*.55f:0;
+  const float hit=ms>=320?bell(radius(p,b),0,1.1f)*(1-soft((ms-320)/420)):0;
+  float fragments=0;for(int j=0;j<7;++j){const float dt=ms-320-j*19;if(dt<0)continue;const float angle=(j-3)*.34f,forward=std::cos(angle)*dt*.0022f,side=std::sin(angle)*dt*.0022f;const float bx=p.x-b.x,by=p.y-b.y;fragments+=bell(std::hypot(bx*dx+by*dy-forward,-bx*dy+by*dx-side),0,.4f)*(1-soft(dt/550))*.35f;}
+  const float gain=clamp(std::max(std::max(core,rim*.9f),std::max(ribbon,hit)+fragments))*fade;
+  if(gain>.01f)pixel(out,tile,ledForDirection[d],mix(mix(body,edge,clamp(rim+ribbon)),peak,clamp(core+hit)),gain);
+ }
+}
 // All pixels on a target retain its authoritative grade hue. Brightness traces
 // the sweep; cosmetic per-pixel colours never imply a different damage result.
 void timingTile(BoardOverlay& out,int tile,int error,float phase,const CombatGeometry& g,int origin){
@@ -81,6 +130,12 @@ void impact(const CombatEngine& engine,BoardOverlay& out,const SkillEffect& effe
     }
     return;
   }
+  if(effect.skill==Skill::Sunlance&&effect.quality){sunlanceImpact(engine,out,effect,age);return;}
+  if(dawnSkill(effect.skill)){
+    const float fade=1-soft(float(age-80)/700);const auto hue=!effect.quality?color(130,20,10):effect.skill==Skill::MendingLight?color(90,235,150):effect.skill==Skill::DazzlingLight?color(190,130,235):color(245,200,90);
+    for(int t=0;t<TILE_COUNT;++t)if((effect.area&(uint64_t(1)<<t))&&(engine.geometry().allowed&(uint64_t(1)<<t))&&engine.certainTile(t))for(int d=0;d<6;++d)pixel(out,t,ledForDirection[d],effect.quality==4?mix(hue,color(235,255,190),.6f):hue,fade);
+    return;
+  }
   if(effect.ranged){
     const float fade=1-soft(float(age-80)/700);const auto hue=effect.quality==4?color(60,255,90):effect.quality?color(245,195,90):color(170,5,0);
     for(int t=0;t<TILE_COUNT;++t)if((effect.area&(uint64_t(1)<<t))&&engine.certainTile(t))for(int d=0;d<6;++d)pixel(out,t,ledForDirection[d],hue,fade);
@@ -124,18 +179,27 @@ bool brakkSkillFeedback(const CombatEngine& engine,BoardOverlay& out){
     for(const auto& u:s.units)if(u.id&&(!s.blockedActor||u.id==s.blockedActor))paint(out,u.tile,color(150,0,90),u.facing);
     return true;
   }
-  for(const auto& u:s.units)if(u.id&&u.hp&&engine.certainTile(u.tile))paint(out,u.tile,u.id==s.active?color(95,75,35):u.team==CombatTeam::Enemy?color(60,12,10):color(6,25,40),u.facing);
+  for(const auto& u:s.units)if(combatPresent(u)&&engine.certainTile(u.tile))paint(out,u.tile,u.id==s.active?color(95,75,35):u.team==CombatTeam::Enemy?color(60,12,10):color(6,25,40),u.facing);
   const auto& talents=k.talents;
   for(uint8_t actor=0;actor<COMBAT_MAX_UNITS;++actor)if(talents.echoes[actor].area){
     for(int tile=0;tile<TILE_COUNT;++tile)if((talents.echoes[actor].area&(uint64_t(1)<<tile))&&engine.certainTile(tile)){
-      bool occupied=false;for(const auto& unit:s.units)if(unit.id&&unit.hp&&unit.tile==tile)occupied=true;
+      bool occupied=false;for(const auto& unit:s.units)if(combatPresent(unit)&&unit.tile==tile)occupied=true;
       if(!occupied){pixel(out,tile,(now/260)%6,color(30,105,170),.55f);pixel(out,tile,(now/260+3)%6,color(80,130,175),.3f);}
     }
   }
-  for(const auto& unit:s.units)if(unit.id&&unit.hp&&engine.certainTile(unit.tile)){
+  for(const auto& unit:s.units)if(combatPresent(unit)&&engine.certainTile(unit.tile)){
     const int face=ledForDirection[unit.facing];
     if(talents.fractures[unit.id-1].owner)for(int d=0;d<6;++d)if(d!=face&&(d+int(now/180))%3==0)pixel(out,unit.tile,d,color(245,125,35),.6f);
     if(talents.guards[unit.id-1])for(int d=0;d<6;++d)if(d!=face&&(d+int(now/200))%3==0)pixel(out,unit.tile,d,color(70,170,235),.7f);
+  }
+  for(const auto& unit:s.units)if(combatPresent(unit)&&engine.dazzleReduction(unit.id)&&engine.certainTile(unit.tile))for(int led=0;led<6;++led)if(led!=ledForDirection[unit.facing]&&(led+int(now/220))%3==0)pixel(out,unit.tile,led,color(190,120,225),.6f);
+  if(dawnSkill(k.run.skill)&&(k.run.phase==SkillPhase::Aim||k.run.phase==SkillPhase::Timing||k.run.phase==SkillPhase::Preview)){
+    const auto& run=k.run;
+    if(run.phase!=SkillPhase::Timing){const auto area=engine.dawnArea(run.actor,run.skill),targets=engine.dawnArea(run.actor,run.skill,true);for(int tile=0;tile<TILE_COUNT;++tile)if(area&(uint64_t(1)<<tile))paint(out,tile,(targets&(uint64_t(1)<<tile))?(run.skill==Skill::MendingLight?color(65,210,135):color(100,210,225)):color(15,45,65));}
+    else{const int32_t elapsed=static_cast<int32_t>(now-run.starts);if(elapsed<0&&run.skill!=Skill::Sunlance){const auto& actor=s.units[run.actor-1];const int stage=run.steps-1-int(uint32_t(-elapsed-1)/120);for(int tile=0;tile<TILE_COUNT;++tile)if((run.route&(uint64_t(1)<<tile))&&(g.allowed&(uint64_t(1)<<tile))&&engine.certainTile(tile))paint(out,tile,skillDistance(g,actor.tile,tile)==stage?color(245,225,155):color(20,35,45));}
+      else dawnTimingFeedback(engine,out,elapsed);
+    }
+    return true;
   }
   if(k.run.ranged&&(k.run.phase==SkillPhase::Aim||k.run.phase==SkillPhase::Timing)){
     const auto& run=k.run;const auto& actor=s.units[run.actor-1];
@@ -161,7 +225,7 @@ bool brakkSkillFeedback(const CombatEngine& engine,BoardOverlay& out){
     const auto& u=s.units[s.pending.actor-1];paint(out,u.tile,color(155,35,15),u.facing);
     paint(out,s.pending.to,color(120,190,230),s.pending.facing);return true;
   }
-  if(k.motion.talent==static_cast<uint8_t>(Talent::Upheaval)){
+  if(k.motion.guardian||k.motion.talent==static_cast<uint8_t>(Talent::Upheaval)){
     const auto motion=k.motion;
     if(k.effect.skill==Skill::Faultline&&uint32_t(now-k.effect.started)<420){impact(engine,out,k.effect,uint32_t(now-k.effect.started));return true;}
     paint(out,motion.from,color(45,70,130),s.units[motion.actor-1].facing);

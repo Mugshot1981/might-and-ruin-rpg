@@ -1,0 +1,14 @@
+#include "hive_http.h"
+namespace rpg {
+namespace {void tiles(String& json,uint64_t area){json+='[';bool first=true;for(int t=0;t<TILE_COUNT;++t)if(area&(uint64_t(1)<<t)){if(!first)json+=',';first=false;json+=String(t+1);}json+=']';}}
+void appendHive(String& json,const CombatEngine& engine,JsonFlush flush){
+ const auto& s=engine.view();const auto& h=engine.hive();json+=",\"hive\":{\"warnings\":[";bool first=true;
+ for(const auto& u:s.units)if(u.id&&u.hp&&u.ai==CombatAi::Venomweaver&&engine.dungeonCombat().mobs[u.id-1].windup){if(!first)json+=',';first=false;json+="{\"actor\":";json+=String(u.id);json+=",\"kind\":\"toxic-pool\",\"tiles\":";tiles(json,engine.dungeonCombat().mobs[u.id-1].area);json+='}';if(flush)flush(json);}
+ for(const auto& u:s.units)if(u.id&&u.hp&&u.ai==CombatAi::Burrower){const auto& r=h.burrowers[u.id-1];if(r.stage!=BurrowStage::Warning&&r.stage!=BurrowStage::Place)continue;if(!first)json+=',';first=false;json+="{\"actor\":";json+=String(u.id);json+=",\"kind\":\"tunnel-strike\",\"tiles\":";tiles(json,(uint64_t(1)<<r.exit)|(uint64_t(1)<<r.victim));json+='}';if(flush)flush(json);}
+ json+="],\"hazards\":[";first=true;for(const auto& pool:h.pools)if(pool.owner){if(!first)json+=',';first=false;json+="{\"owner\":";json+=String(pool.owner);json+=",\"tiles\":";tiles(json,pool.area);json+=",\"untilRound\":";json+=String(pool.untilRound);json+='}';if(flush)flush(json);}
+ json+="],\"buffs\":[";first=true;for(uint8_t n=0;n<COMBAT_MAX_UNITS;++n)if(h.buffs[n].turns){if(!first)json+=',';first=false;json+="{\"actor\":";json+=String(n+1);json+=",\"source\":";json+=String(h.buffs[n].source);json+=",\"turns\":";json+=String(h.buffs[n].turns);json+='}';}
+ json+="],\"burrowers\":[";first=true;for(const auto& u:s.units)if(u.id&&u.hp&&u.ai==CombatAi::Burrower){const auto& r=h.burrowers[u.id-1];if(r.stage==BurrowStage::Surface)continue;if(!first)json+=',';first=false;json+="{\"actor\":";json+=String(u.id);json+=",\"stage\":";phoneQuoted(json,r.stage==BurrowStage::Lift?"lift":r.stage==BurrowStage::Warning?"warning":r.stage==BurrowStage::Place?"place":"underground");json+=",\"trail\":";tiles(json,r.trail);json+='}';if(flush)flush(json);}
+ const auto m=engine.burrowerMotion();json+="],\"motion\":";if(m.actor){json+="{\"actor\":";json+=String(m.actor);json+=",\"kind\":";phoneQuoted(json,m.kind==BurrowMotionKind::Lift?"lift":m.kind==BurrowMotionKind::Place?"place":"remove");json+=",\"tile\":";json+=String(m.tile+1);json+=",\"facing\":";if(m.facing>=0)json+=String(m.facing);else json+="null";json+='}';}else json+="null";
+ json+=",\"effect\":";if(h.effect!=HiveAbility::None&&h.effectSequence==s.skills.effect.sequence){json+="{\"sequence\":";json+=String(h.effectSequence);json+=",\"actor\":";json+=String(h.effectActor);json+=",\"name\":";phoneQuoted(json,hiveAbilityName(h.effect));json+='}';}else json+="null";json+='}';
+}
+}

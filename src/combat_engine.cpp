@@ -48,9 +48,9 @@ CombatError CombatEngine::start(const CombatUnit* seeds,uint8_t count,uint32_t s
     if(u.id>COMBAT_MAX_UNITS || next.units[u.id-1].id || !u.pattern || u.pattern>PATTERN_COUNT ||
        (patterns&(uint16_t(1)<<u.pattern)) || !indexValid(u.tile) || u.facing<0 || u.facing>=6 ||
        !(map_.allowed&(uint64_t(1)<<u.tile)) || (places&(uint64_t(1)<<u.tile)) ||
-       !u.stats.maxHp || !u.stats.damage)return CombatError::Invalid;
+       !u.stats.maxHp || !u.stats.damage || u.submerged)return CombatError::Invalid;
     if((u.team==CombatTeam::Party && (!u.controller || u.controller>4)) ||
-       (u.team==CombatTeam::Enemy && (u.controller || (u.ai!=CombatAi::Melee && u.ai!=CombatAi::SolarArcanist && !(ruleset==CombatRuleset::Dungeon&&(u.ai==CombatAi::Worker||u.ai==CombatAi::Guardian))))) ||
+       (u.team==CombatTeam::Enemy && (u.controller || (u.ai!=CombatAi::Melee && u.ai!=CombatAi::SolarArcanist && !(ruleset==CombatRuleset::Dungeon&&(u.ai==CombatAi::Worker||u.ai==CombatAi::Guardian||u.ai==CombatAi::Burrower||u.ai==CombatAi::Venomweaver))))) ||
        (u.team!=CombatTeam::Party && u.team!=CombatTeam::Enemy))return CombatError::Invalid;
     if(!(ruleset==CombatRuleset::Dungeon&&u.team==CombatTeam::Party&&u.removed&&!u.hp)&&!exact(locatePiece(board,u.pattern),u))return CombatError::NotReady;
     next.units[u.id-1]=u;next.units[u.id-1].hp=ruleset==CombatRuleset::Dungeon&&u.team==CombatTeam::Party&&u.removed&&!u.hp?0:u.stats.maxHp;next.units[u.id-1].removed=!next.units[u.id-1].hp;
@@ -76,7 +76,7 @@ CombatError CombatEngine::start(const CombatUnit* seeds,uint8_t count,uint32_t s
     }
     for(const auto& u:next.units)if(u.id&&u.team==CombatTeam::Party)supplyTestKit(u.characterId);
   }
-  state_=next;curve_=curve;now_=now;random_=seed ? seed : 0x9e3779b9;
+  state_=next;hive_=HiveCombatState();curve_=curve;now_=now;random_=seed ? seed : 0x9e3779b9;
   for(uint8_t i=0;i<COMBAT_MAX_UNITS;++i)if(state_.units[i].id)
     state_.units[i].roll=state_.units[i].stats.initiative+1+randomBelow(6);
   // A fresh tie lot within the primary die result; no actor-ID advantage.
@@ -100,7 +100,7 @@ CombatError CombatEngine::start(const CombatUnit* seeds,uint8_t count,uint32_t s
   state_.last.kind=CombatAction::Start;bump();beginTurn();return CombatError::Ok;
 }
 void CombatEngine::stop() {
-  map_=baseMap_;dungeon_=DungeonCombatState();
+  map_=baseMap_;dungeon_=DungeonCombatState();hive_=HiveCombatState();
   const uint32_t previous=state_.revision;state_=CombatState();state_.revision=previous;bump();
   state_.last.kind=CombatAction::Stop;
   for(uint8_t i=0;i<COMBAT_MAX_UNITS;++i)for(uint8_t j=0;j<COMBAT_MAX_UNITS;++j)threat_[i][j]=0;
@@ -109,9 +109,10 @@ void CombatEngine::beginTurn() {
   state_.skills.range=SkillRange();
   state_.active=state_.order[state_.index];state_.ap=2;state_.attacked=false;
   state_.target=state_.units[state_.active-1].target;
-  state_.pending=CombatMotion();if(state_.ruleset==CombatRuleset::Dungeon)++dungeon_.mobs[state_.active-1].turn;beginSkillTurn();aiSince_=now_;bump();
+  state_.pending=CombatMotion();if(state_.ruleset==CombatRuleset::Dungeon)++dungeon_.mobs[state_.active-1].turn;beginSkillTurn();cleanHive();hiveEntry(state_.active);aiSince_=now_;bump();
+  if(state_.phase!=CombatPhase::Playing||!state_.active)return;
   // Practice advances the normal turn clock/AP/cooldowns but gives the target no AI action.
-  if(weaponRules(state_.ruleset)&&state_.brakk.practice&&state_.units[state_.active-1].team==CombatTeam::Enemy){state_.ap=0;nextTurn();}
+  if(state_.units[state_.active-1].team==CombatTeam::Enemy&&((state_.sandbox&&(state_.passiveDummies&(uint16_t(1)<<(state_.active-1))))||(weaponRules(state_.ruleset)&&state_.brakk.practice))){state_.ap=0;nextTurn();}
 }
 void CombatEngine::nextTurn() {
   if(state_.phase!=CombatPhase::Playing)return;
@@ -137,7 +138,7 @@ CombatError CombatEngine::authorize(uint8_t controller,uint8_t actor,uint32_t re
 uint32_t CombatEngine::attackDamage(uint8_t actor,uint8_t target) const {
   if(state_.phase!=CombatPhase::Playing || !actor || actor>COMBAT_MAX_UNITS || !target || target>COMBAT_MAX_UNITS)return 0;
   const auto& a=state_.units[actor-1];const auto& t=state_.units[target-1];
-  if(!a.id || !t.id || !a.hp || !t.hp || a.team==t.team || !facesTile(map_,a.tile,a.facing,t.tile) ||
+  if(!combatPresent(a) || !combatPresent(t) || a.team==t.team || !facesTile(map_,a.tile,a.facing,t.tile) ||
      !exact(locatePiece(board_,a.pattern),a) || !exact(locatePiece(board_,t.pattern),t))return 0;
   if(weaponRules(state_.ruleset))
     return rpgDamage(a.stats.damage,1000,t.stats.armor,facingDefense(map_,t.tile,t.facing,a.tile)==Defense::Vulnerable,false,directFracture(actor,target),directGuard(target));
@@ -145,8 +146,8 @@ uint32_t CombatEngine::attackDamage(uint8_t actor,uint8_t target) const {
 }
 void CombatEngine::damage(uint8_t actor,uint8_t target) {
   auto& a=state_.units[actor-1];auto& t=state_.units[target-1];
-  const uint32_t hit=std::min(t.hp,attackDamage(actor,target));if(!hit)return;
-  t.hp-=hit;if(!t.hp)t.killedBy=actor;--state_.ap;state_.attacked=true;
+  const uint32_t hit=std::min(t.hp,reduceOutgoing(actor,attackDamage(actor,target)));if(!hit)return;
+  t.hp-=hit;if(!t.hp)t.killedBy=actor;if(t.team==CombatTeam::Enemy)grantFirstHit(actor);--state_.ap;state_.attacked=true;
   consumeDirectTalents(actor,target);
   if(!++state_.damageSequence)++state_.damageSequence;
   auto& feedback=state_.damageEvents[(state_.damageSequence-1)%DAMAGE_EVENT_CAPACITY];
@@ -196,6 +197,7 @@ void CombatEngine::rest(){
   bump();
 }
 void CombatEngine::settleKills(){
+  cleanHive();
   for(auto& defeated:state_.units){
     if(!defeated.id||defeated.hp||defeated.team!=CombatTeam::Enemy||!defeated.experience||defeated.experienceAwarded)continue;
     defeated.experienceAwarded=true;
@@ -271,7 +273,7 @@ bool CombatEngine::checkBoard() {
     if(rawPattern(board_,u.pattern)) {u.removed=false;setBlock(CombatBlock::Remove,u.id);return false;}
     if(!u.removed) {
       if(!usableTile(board_[u.tile])) {setBlock(CombatBlock::Sensors,u.id);return false;}
-      u.removed=true;bump();
+      u.removed=true;bump();if(u.id==state_.active){nextTurn();return false;}
     }
   }
   for(uint8_t t=0;t<TILE_COUNT;++t)if(knownPiece(board_[t])) {
@@ -279,15 +281,16 @@ bool CombatEngine::checkBoard() {
     if(!found) {state_.recovery=true;setBlock(CombatBlock::Restore);return false;}
   }
   if(state_.recovery) {
-    for(uint8_t i=0;i<COMBAT_MAX_UNITS;++i)if(state_.units[i].id && state_.units[i].hp && !exact(sightings[i],state_.units[i])) {
+    for(uint8_t i=0;i<COMBAT_MAX_UNITS;++i)if(combatPresent(state_.units[i]) && !exact(sightings[i],state_.units[i])) {
       setBlock(CombatBlock::Restore,state_.units[i].id);return false;
     }
     state_.recovery=false;bump();
   }
+  if(!checkBurrowerFeet())return false;
   if(state_.skills.motion.actor)return checkSkillMotion();
-  if(state_.skills.run.phase==SkillPhase::Aim&&state_.skills.run.ranged)return observeBowTarget();
+  if(state_.skills.run.phase==SkillPhase::Aim&&(state_.skills.run.ranged||dawnSkill(state_.skills.run.skill)))return observeBowTarget();
   for(uint8_t i=0;i<COMBAT_MAX_UNITS;++i) {
-    const auto& u=state_.units[i];if(!u.id || !u.hp || u.id==state_.active)continue;
+    const auto& u=state_.units[i];if(!combatPresent(u) || u.id==state_.active)continue;
     if(exact(sightings[i],u))continue;
     if(sightings[i].presence==PiecePresence::Present ||
        (usableTile(board_[u.tile]) && board_[u.tile].match.kind==MatchKind::Empty)) {
@@ -296,6 +299,7 @@ bool CombatEngine::checkBoard() {
     return false;
   }
   auto& active=state_.units[state_.active-1];const auto& actual=sightings[state_.active-1];
+  if(active.submerged){setBlock(CombatBlock::None);return true;}
   if(state_.pending.active()) {
     const auto motion=state_.pending;
     if(actual.presence==PiecePresence::Present && actual.tile==motion.to && actual.facing==motion.facing) {
@@ -374,6 +378,7 @@ void CombatEngine::observe(const TileObservation* board,uint32_t now) {
     if(state_.skills.run.phase==SkillPhase::Timing){state_.skills.run.phase=SkillPhase::Preview;state_.skills.timingFault=1;bump();}
     return;
   }
+  hiveEntry(state_.active);if(state_.phase!=CombatPhase::Playing||state_.block!=CombatBlock::None)return;
   pollSkills();
   afterAction();
   if(state_.phase==CombatPhase::Playing && state_.units[state_.active-1].team==CombatTeam::Enemy &&
@@ -424,8 +429,10 @@ uint8_t CombatEngine::chooseEnemyTarget() const {
 }
 void CombatEngine::advanceAI() {
   auto& actor=state_.units[state_.active-1];
-  if(actor.ai==CombatAi::Worker){advanceDungeonWorker();return;}
+  if(actor.ai==CombatAi::Worker&&advanceDungeonWorker())return;
   if(actor.ai==CombatAi::Guardian&&advanceDungeonGuardian())return;
+  if(actor.ai==CombatAi::Venomweaver&&advanceVenomweaver())return;
+  if(actor.ai==CombatAi::Burrower&&advanceBurrower())return;
   if(actor.ai==CombatAi::SolarArcanist){advanceSolarAI();return;}
   if(weaponRules(state_.ruleset)&&state_.skills.intent.step!=BossStep::None){
     const auto intent=state_.skills.intent;

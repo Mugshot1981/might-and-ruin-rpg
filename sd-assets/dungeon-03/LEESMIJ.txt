@@ -1,0 +1,28 @@
+Might & Ruin — Dungeon03 SD-media
+
+18 WAV-bestanden naar /rpg/audio/ en 4 WebP-bestanden naar /rpg/images/.
+De ZIP heeft die mappen al onder rpg/. Voeg de inhoud samen met de bestaande
+rpg-map op de SD; behoud alle andere bestanden. Via SD Files: upload de losse
+bestanden naar hun betreffende map, buiten een actieve proef.
+
+De audiobestanden zijn PCM signed16 / mono / 22050 Hz. Vier vertelleropnamen
+en Assault6 hebben -3dB digitale marge gekregen bij de conversie. De oorspronkelijke
+opnamen blijven ongewijzigd. De13insectkreten zijn dezelfde eerder voorbereide
+exports. manifest.json bevat bron-/exporthashes en exacte frameaantallen.
+
+room1-intro.wav       start van Cart Gate na de fysieke opbouw
+room1-detected.wav    groep ontdekt; daarna start de gevechtsmuziek
+room1-guardian.wav    eerste daadwerkelijke Guardian-oproep door een Worker
+room1-cart.wav        succesvolle OOC-claim van boog en voedselzak
+battle-assault-06.wav gevechtsmuziek; loopt tijdens combat
+insect_chirp_01..13.wav willekeurige kreet vóór het gewone insect-aanvalsgeluid
+
+Worker en Guardian gebruiken de aangeleverde beelden. Burrower en Acidweaver
+zijn alvast geëxporteerd; deze patch voegt die units nog niet aan kamers toe.
+Beelden zijn uitsluitend mechanisch verkleind, zonder nieuwe generatie.
+
+Installeer ook de Dungeon03-bronpatch, doe zelf Build/Upload en ververs de
+telefoon volledig. Start daarna een New Test zodat de audiocatalogus opnieuw
+wordt geladen. Firmware en SD-media zijn aparte installatiestappen.
+
+Geen echte SD/NVS-write, flash of fysieke luidsprekertest door de assistent.

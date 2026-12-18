@@ -8,9 +8,10 @@
 #include <vector>
 
 enum HTTPMethod {HTTP_GET,HTTP_POST};
+static constexpr size_t CONTENT_LENGTH_UNKNOWN=static_cast<size_t>(-1);
 class WebServer {
  public:
-  struct Response {int status=0;std::string type,body;std::map<std::string,std::string> headers;};
+  struct Response {int status=0;std::string type,body;std::map<std::string,std::string> headers;std::vector<size_t> chunks;unsigned terminators=0;};
   explicit WebServer(int) {instance()=this;}
   static WebServer*& instance() {static WebServer* value=nullptr;return value;}
   void on(const char* path,HTTPMethod method,std::function<void()> handler) {routes_[{method,path}]=handler;}
@@ -27,7 +28,17 @@ class WebServer {
     const auto found=headers_.find(key);return found==headers_.end()?String():String(found->second);
   }
   void sendHeader(const char* name,const char* value) {response_.headers[name]=value;}
-  void send(int status,const char* type,const String& body) {response_.status=status;response_.type=type;response_.body=body.c_str();}
+  void setContentLength(size_t length){chunked_=length==CONTENT_LENGTH_UNKNOWN;}
+  void send(int status,const char* type,const String& body) {
+    response_.status=status;response_.type=type;response_.body.clear();
+    if(chunked_)response_.headers["Transfer-Encoding"]="chunked";
+    // Arduino WebServer 2.0.17 sends only the headers for an empty initial body.
+    if(body.length())sendContent(body);
+  }
+  void sendContent(const String& body){
+    response_.body.append(body.c_str(),body.length());
+    if(chunked_){response_.chunks.push_back(body.length());if(!body.length()){++response_.terminators;chunked_=false;}}
+  }
   void send_P(int status,const char* type,const char* body) {send(status,type,String(body));}
   void send_P(int status,const char* type,const char* body,size_t length) {
     response_.status=status;response_.type=type;response_.body.assign(body,length);
@@ -45,7 +56,7 @@ class WebServer {
              const std::map<std::string,std::string>& headers) {
     method_=method;path_=path;args_=args;headers_.clear();
     for(const auto& item:headers)headers_[lower(item.first)]=item.second;
-    response_=Response();queued_=true;
+    response_=Response();chunked_=false;queued_=true;
   }
   void handleClient() {
     if(!queued_)return;
@@ -63,5 +74,5 @@ class WebServer {
   std::function<void()> missing_;
   std::map<std::string,std::string> args_,headers_;
   std::vector<std::string> collected_;
-  HTTPMethod method_=HTTP_GET;std::string path_;bool queued_=false;Response response_;
+  HTTPMethod method_=HTTP_GET;std::string path_;bool queued_=false,chunked_=false;Response response_;
 };

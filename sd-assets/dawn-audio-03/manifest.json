@@ -1,0 +1,50 @@
+{
+  "format": "PCM signed16 little endian, mono,22050Hz",
+  "files": [
+    {
+      "purpose": "Sunlance charge",
+      "name": "sunlance-charge-01.wav",
+      "sd_path": "/rpg/audio/sunlance-charge-01.wav",
+      "source_name": "zapsplat_nature_fire_flames_torch_swoosh_003_89776.wav",
+      "source_sha256": "a7bf4bdfe8a5b6579c7338d13590833a91d591376ccdb41e46d22ff387c97793",
+      "sha256": "9a925a52ba804ea00c64b2629c7f1fd08cf2fe2987a5a688ebb31aaf08f20fd4",
+      "bytes": 76688,
+      "frames": 38322,
+      "seconds": 1.7379591836734694,
+      "source_start_seconds": 0.0,
+      "source_end_seconds": 1.7379591836734694,
+      "peak_dbfs": -3.924794815557355,
+      "editing": "Full duration retained; format conversion/downmix/resample only."
+    },
+    {
+      "purpose": "Mending heartbeat",
+      "name": "mending-heartbeat-01.wav",
+      "sd_path": "/rpg/audio/mending-heartbeat-01.wav",
+      "source_name": "WATRMvmt_Cinematic Water Whoosh 01_Slava Pogorelsky_CWWT.wav",
+      "source_sha256": "b233b158949ca5c1646e092b218caf7a086fcb6837d30502dfd7107669df3d5e",
+      "sha256": "fc74c499c9e3832472daba15a4fd20fcb19cbfdb412bd34221be90d084052905",
+      "bytes": 19888,
+      "frames": 9922,
+      "seconds": 0.44997732426303855,
+      "source_start_seconds": 1.359092970521542,
+      "source_end_seconds": 1.8090702947845805,
+      "peak_dbfs": -0.29548892431139406,
+      "editing": "User-approved450ms extract around the loud water attack;5ms fade-in/40ms fade-out. Original unchanged; no tempo change or normalization."
+    },
+    {
+      "purpose": "Dazzling start",
+      "name": "dazzling-start-01.wav",
+      "sd_path": "/rpg/audio/dazzling-start-01.wav",
+      "source_name": "Shimmers EC10_87_3.wav",
+      "source_sha256": "ef6f650d0d98c9ae6aecaa71b97ea72e98552f92b9293d70b75dd697c5c18de1",
+      "sha256": "3e0504d105250b7ff195221abb8d791ba96ca0749c33234e844e35305d5bbca7",
+      "bytes": 138284,
+      "frames": 69120,
+      "seconds": 3.1346938775510202,
+      "source_start_seconds": 0.0,
+      "source_end_seconds": 3.1346938775510202,
+      "peak_dbfs": -6.274503296866776,
+      "editing": "Full duration retained; format conversion/downmix/resample only."
+    }
+  ]
+}

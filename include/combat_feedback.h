@@ -3,6 +3,8 @@
 #include "combat_engine.h"
 #include "piece_binding.h"
 namespace rpg {
+void guardianTelegraphFeedback(const CombatEngine& engine,BoardOverlay& overlay,uint32_t now);
+void hiveFeedback(const CombatEngine& engine,BoardOverlay& overlay,uint32_t now);
 class CombatTrial;
 struct EnemyMotionCue {
   uint8_t actor=0;

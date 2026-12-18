@@ -53,7 +53,7 @@ bool trialSkillFeedback(const CombatEngine& engine,BoardOverlay& out){
     for(int i=0;i<6;++i)dot(out,spark.tile,i,0,0,0);
     dot(out,spark.tile,(now/220)%6,30,150,65);dot(out,spark.tile,(now/220+3)%6,15,65,30);
   }
-  for(const auto& u:s.units)if(u.id&&u.hp){
+  for(const auto& u:s.units)if(combatPresent(u)){
     if(!out.tiles[u.tile].active)mark(out,u.tile,u.id==s.active?80:u.team==CombatTeam::Enemy?55:5,u.id==s.active?65:10,u.team==CombatTeam::Party?35:5,u.facing);
     else out.tiles[u.tile].facing=u.facing;
   }

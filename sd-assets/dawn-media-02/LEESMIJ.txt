@@ -1,0 +1,11 @@
+Dawn Media02 — uitsluitend vier nieuwe runtimebestanden
+
+Upload buiten een actief spel via SD Files naar de overeenkomstige map:
+images/sunlance-01.webp       → /rpg/images/
+images/dazzling-light-01.webp → /rpg/images/
+audio/sunlance-impact-01.wav → /rpg/audio/
+audio/dazzling-light-01.wav  → /rpg/audio/
+
+Laat bestaande SD-bestanden staan. Installeer de bijbehorende bronpatch,
+doe zelf Build/Upload en ververs de telefoon volledig. Start daarna het spel.
+Zie docs/DAWN_MEDIA_02.md. De installer schrijft niet naar de echte SD-kaart.

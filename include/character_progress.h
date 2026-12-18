@@ -18,6 +18,8 @@ struct CharacterProgress {
   uint32_t xp=0,sequence=0,lastGain=0;
   uint8_t level=1,points=0;
   TalentMask talents=0;
+  bool firstHitGranted=false,firstChoicePending=false;
+  uint8_t order[6]={1,10,11,12,13,14};
   uint32_t talentSequence=0;
   TalentPurchase learn(uint8_t id){
     const auto reason=talentPurchase(talents,points,id);if(reason!=TalentPurchase::Ok)return reason;

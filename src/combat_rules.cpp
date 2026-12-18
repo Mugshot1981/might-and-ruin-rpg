@@ -51,7 +51,7 @@ void combatRoutes(const CombatGeometry& g,const TileObservation* board,const Com
   if(predecessors)for(uint8_t i=0;i<TILE_COUNT;++i)predecessors[i]=-1;
   if(!board || !units || !g.neighbors || !g.neighborCount || actor<1 || actor>COMBAT_MAX_UNITS) return;
   const CombatUnit& mover=units[actor-1];
-  if(!mover.id || !mover.hp || !valid(mover.tile) || (requireFresh && !usableTile(board[mover.tile]))) return;
+  if(!combatPresent(mover) || !valid(mover.tile) || (requireFresh && !usableTile(board[mover.tile]))) return;
   uint8_t distance[TILE_COUNT],queue[TILE_COUNT];
   for(auto& d:distance)d=255;
   uint8_t head=0,tail=0;queue[tail++]=mover.tile;distance[mover.tile]=0;
@@ -63,7 +63,7 @@ void combatRoutes(const CombatGeometry& g,const TileObservation* board,const Com
       if(!valid(to) || !(g.allowed&(uint64_t(1)<<to)) || distance[to]!=255 || (requireFresh && !usableTile(board[to]))) continue;
       const CombatUnit* occupant=nullptr;
       for(uint8_t u=0;u<COMBAT_MAX_UNITS;++u)
-        if(units[u].id && units[u].hp && units[u].tile==to) occupant=&units[u];
+        if(combatPresent(units[u]) && units[u].tile==to) occupant=&units[u];
       if(occupant && (blockAllies || occupant->team!=mover.team || (requireFresh && (board[to].match.kind!=MatchKind::Known ||
                       board[to].match.patternId!=occupant->pattern)))) continue;
       if(requireFresh && !occupant && board[to].match.kind!=MatchKind::Empty && board[to].match.patternId!=mover.pattern) continue;

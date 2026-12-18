@@ -12,7 +12,7 @@ CombatError CombatTrial::startDungeon(GameSession& game,uint8_t controller,uint3
 
 void CombatTrial::configureEncounter(EncounterDefinition encounter){
   // Avoid constructing a second full engine on the ESP32 HTTP-task stack.
-  dungeon_.reset();engine_.stop();minions_=MinionSequence();ground_.clear();encounter_=encounter;generation_=0;heroes_=binding_=0;
+  dungeon_.reset();sandbox_.clear();engine_.stop();minions_=MinionSequence();ground_.clear();encounter_=encounter;generation_=0;heroes_=binding_=0;
   for(auto& pattern:patterns_)pattern=0;
   for(auto& sight:sightings_)sight=PieceSighting();
 }
@@ -22,6 +22,7 @@ bool CombatTrial::bossEncounter() const {
   return false;
 }
 uint8_t CombatTrial::enemyCount() const {
+  if(sandbox_.active)return sandbox_.count;
   if(dungeon_.active())return dungeon_.enemyCount();
   if(heroes_<1 || heroes_>4 || !encounter_.mobs || !encounter_.count ||
      encounter_.count>COMBAT_MAX_UNITS-heroes_)return 0;
@@ -34,10 +35,10 @@ int CombatTrial::enemyIndex(uint8_t enemy) const {
   return enemy>heroes_ && enemy<=heroes_+enemyCount() ? int(enemy)-heroes_-1 : -1;
 }
 uint8_t CombatTrial::enemyPattern(uint8_t enemy) const {
-  const int index=enemyIndex(enemy);return index<0 ? 0 : dungeon_.active()?dungeon_.enemyPattern(index):patterns_[index];
+  const int index=enemyIndex(enemy);return index<0 ? 0 : sandbox_.active?sandbox_.patterns[index]:dungeon_.active()?dungeon_.enemyPattern(index):patterns_[index];
 }
 const MobDefinition* CombatTrial::enemyProfile(uint8_t enemy) const {
-  const int index=enemyIndex(enemy);return index<0 ? nullptr : dungeon_.active()?dungeon_.enemyProfile(index):encounter_.mobs[index];
+  const int index=enemyIndex(enemy);return index<0 ? nullptr : sandbox_.active?&sandbox_.profiles[index]:dungeon_.active()?dungeon_.enemyProfile(index):encounter_.mobs[index];
 }
 PieceSighting CombatTrial::enemySighting(uint8_t enemy) const {
   const int index=enemyIndex(enemy);return index<0 ? PieceSighting() : sightings_[index];
@@ -54,6 +55,7 @@ CombatError CombatTrial::authorize(const GameSession& game,uint8_t controller,ui
   return CombatError::Ok;
 }
 void CombatTrial::update(const GameSession& game,const TileObservation* board,uint32_t now) {
+  if(sandbox_.active){updateSandbox(game,board,now);return;}
   if(dungeon_.active()){
     if(generation_!=game.generation()){dungeon_.reset();engine_.stop();return;}
     heroes_=game.heroCount();dungeon_.update(engine_,game,board,now);
@@ -133,7 +135,7 @@ CombatError CombatTrial::start(const GameSession& game,uint8_t controller,uint32
 }
 CombatError CombatTrial::stop(const GameSession& game,uint8_t controller,uint32_t generation,uint32_t revision) {
   const auto error=authorize(game,controller,generation,revision);if(error!=CombatError::Ok)return error;
-  dungeon_.reset();binding_=0;minions_=MinionSequence();ground_.clear();engine_.stop();return CombatError::Ok;
+  dungeon_.reset();sandbox_.clear();binding_=0;minions_=MinionSequence();ground_.clear();engine_.stop();return CombatError::Ok;
 }
 CombatError CombatTrial::nextWave(const GameSession& game,uint8_t controller,uint32_t generation,uint32_t revision){
   const auto error=authorize(game,controller,generation,revision);if(error!=CombatError::Ok)return error;

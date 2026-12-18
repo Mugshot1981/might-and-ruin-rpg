@@ -22,6 +22,6 @@ int main(){
  assert(f.trial.dungeon().canLeave(engine));assert(f.trial.dungeon().nextRoom(engine,2,1,state.revision)==CombatError::NotOwner);
  assert(f.trial.dungeon().nextRoom(engine,1,1,state.revision)==CombatError::Ok);assert(f.trial.dungeon().stage()==DungeonStage::Clear&&f.trial.dungeon().roomIndex()==1);
  f.tick();assert(f.trial.dungeon().stage()==DungeonStage::Clear);for(auto& t:f.board)t.match=PatternMatch();f.tick();f.placeAll();
- assert(engine.view().units[0].hp==39&&engine.characterEquipment(1).quantity(0)==3&&engine.view().skills.turns[0]==before.turns[0]);assert(f.trial.enemyCount()==2);
+ assert(engine.view().units[0].hp==39&&engine.characterEquipment(1).quantity(0)==3&&engine.view().skills.turns[0]==before.turns[0]);assert(f.trial.enemyCount()==1);
  std::cout<<"Dungeon run: all1–4hero actual setups/scaled enemies, fresh potions, exit/owner guards, required clearing and true second-room HP/inventory/cooldown continuity passed\n";
 }

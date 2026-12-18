@@ -1,0 +1,216 @@
+{
+  "package": "Dungeon03",
+  "pcm": "mono22050Hz signed16LE",
+  "source_version": "Dungeon02 on RPG main42c5ad2",
+  "files": [
+    {
+      "source": "room1_cart.mp3",
+      "source_sha256": "e2b01400d63d36960c384838b469889589c86fcf7d7dc195ea973939cecafa80",
+      "file": "sd-assets/dungeon-03/audio/room1-cart.wav",
+      "sd_path": "/rpg/audio/room1-cart.wav",
+      "gain_db": -3,
+      "frames": 394560,
+      "duration_ms": 17894,
+      "bytes": 789164,
+      "sha256": "30a39f66d3eaaf97165eadf44e5b631cdb4488d83d5aa07678f31206258d8088",
+      "source_library_file_id": "libfile_8782c461f92c8191a419f6159640a5f5"
+    },
+    {
+      "source": "room1_detected.mp3",
+      "source_sha256": "e365c4dce9a0a486b7c66a25302ca0627e9c9f1c17f219a117942ea029e57f92",
+      "file": "sd-assets/dungeon-03/audio/room1-detected.wav",
+      "sd_path": "/rpg/audio/room1-detected.wav",
+      "gain_db": -3,
+      "frames": 316800,
+      "duration_ms": 14368,
+      "bytes": 633644,
+      "sha256": "87034ba670d9134542a86421ca36c52469b2734b132d74ed5d969c6e6e4bdb34",
+      "source_library_file_id": "libfile_ab61ec9466e48191bb7826b9e50c32c8"
+    },
+    {
+      "source": "room1_guardian.mp3",
+      "source_sha256": "12a6a5516ad93373f30d8b28c01271adc0cb6fc418dd703cf4ae923895ef41ec",
+      "file": "sd-assets/dungeon-03/audio/room1-guardian.wav",
+      "sd_path": "/rpg/audio/room1-guardian.wav",
+      "gain_db": -3,
+      "frames": 274176,
+      "duration_ms": 12435,
+      "bytes": 548396,
+      "sha256": "6c3096089383c8119c463c0f9c6dc19ff8045c1dc5ea11cce31852e982db336e",
+      "source_library_file_id": "libfile_86719290b05c8191af4249021f148e46"
+    },
+    {
+      "source": "room1_intro.mp3",
+      "source_sha256": "c96f2f8d524d1daff6b258b0f7d5f8ceb91e0db36a6d215d169a3e8e49a4f4cf",
+      "file": "sd-assets/dungeon-03/audio/room1-intro.wav",
+      "sd_path": "/rpg/audio/room1-intro.wav",
+      "gain_db": -3,
+      "frames": 624384,
+      "duration_ms": 28317,
+      "bytes": 1248812,
+      "sha256": "beef47759a1a9cbeef72e338350896e972f9c0e704453080b4dc381e9a584291",
+      "source_library_file_id": "libfile_3c6af1b459288191994a494eecee8017"
+    },
+    {
+      "source": "music_DeepTheme_Audio_Assault_6.wav",
+      "source_sha256": "53fc4df1a6aebe103d800d104d254419575492ec4c3f9e1b8d24db49bf40fde6",
+      "file": "sd-assets/dungeon-03/audio/battle-assault-06.wav",
+      "sd_path": "/rpg/audio/battle-assault-06.wav",
+      "gain_db": -3,
+      "frames": 573300,
+      "duration_ms": 26000,
+      "bytes": 1146644,
+      "sha256": "26e979f5a331f6a3468108665430ee4050785388b8daabd7947655860b28a157",
+      "source_library_file_id": "libfile_24fa9713d1b48191a9b39605b3bc4778"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_01.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_01.wav",
+      "sd_path": "/rpg/audio/insect_chirp_01.wav",
+      "frames": 7655,
+      "bytes": 15354,
+      "sha256": "827907b39c89c4e30f7b523fed5f569871fa14bbba5fcc425a0eca1df90646f2"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_02.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_02.wav",
+      "sd_path": "/rpg/audio/insect_chirp_02.wav",
+      "frames": 6615,
+      "bytes": 13274,
+      "sha256": "a1beaefbaefcbc6d5c2289718f9ad78b5a26f9cc0c1d45d0df7b653c32f3a0b8"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_03.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_03.wav",
+      "sd_path": "/rpg/audio/insect_chirp_03.wav",
+      "frames": 16866,
+      "bytes": 33776,
+      "sha256": "9b6129accb0e757a6e488a715d4065bd76ec90da4ef69dafd6d496a30db295f6"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_04.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_04.wav",
+      "sd_path": "/rpg/audio/insect_chirp_04.wav",
+      "frames": 9974,
+      "bytes": 19992,
+      "sha256": "e46fa4f12a5f7a5a9228ba79a671ee637f40cdb7226ad81ad901c2ad707e9245"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_05.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_05.wav",
+      "sd_path": "/rpg/audio/insect_chirp_05.wav",
+      "frames": 8298,
+      "bytes": 16640,
+      "sha256": "e70ee7523a626562cf9f3f711e43a1f614431a1d2db4db15ab588e72d513e621"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_06.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_06.wav",
+      "sd_path": "/rpg/audio/insect_chirp_06.wav",
+      "frames": 9558,
+      "bytes": 19160,
+      "sha256": "e0d1d83bb202ec2fab77a1bf5e20b20d9afb936e1fc001598a8eac65bdf6b480"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_07.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_07.wav",
+      "sd_path": "/rpg/audio/insect_chirp_07.wav",
+      "frames": 5311,
+      "bytes": 10666,
+      "sha256": "24c6f9837a1bb8eda7f2787a181a7366726c5d0ff6196a1d11863041a226e8d8"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_08.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_08.wav",
+      "sd_path": "/rpg/audio/insect_chirp_08.wav",
+      "frames": 10396,
+      "bytes": 20836,
+      "sha256": "5d97099eb992a2eba3690777d4de857226bbd2a3264041b66910d701a7749ce3"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_09.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_09.wav",
+      "sd_path": "/rpg/audio/insect_chirp_09.wav",
+      "frames": 2865,
+      "bytes": 5774,
+      "sha256": "405037ff9d0bfa3b53833995c369723590bf04e97c4e354024c9f62451af3f87"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_10.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_10.wav",
+      "sd_path": "/rpg/audio/insect_chirp_10.wav",
+      "frames": 5821,
+      "bytes": 11686,
+      "sha256": "26964ae5cb7cd16ce74b7cf44914c3300ec8322ce6f3a6882220b9a95be4e49c"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_11.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_11.wav",
+      "sd_path": "/rpg/audio/insect_chirp_11.wav",
+      "frames": 3705,
+      "bytes": 7454,
+      "sha256": "b3f58285c0aebec2f4f97c6fe1a845c4e966c7e1000adf4a963d31d5cedb8a39"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_12.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_12.wav",
+      "sd_path": "/rpg/audio/insect_chirp_12.wav",
+      "frames": 4941,
+      "bytes": 9926,
+      "sha256": "b05a8b32516464638138bb1e58cc3ce999353515fc02085937bfd041da4fd893"
+    },
+    {
+      "source": "work/insect_audio_01/rpg/audio/insect_chirp_13.wav",
+      "file": "sd-assets/dungeon-03/audio/insect_chirp_13.wav",
+      "sd_path": "/rpg/audio/insect_chirp_13.wav",
+      "frames": 3352,
+      "bytes": 6748,
+      "sha256": "e129e9ebcf8862021ca9bb93ce24474f1f9c0dfa35222a663a68d714a3aebb1d"
+    },
+    {
+      "source": "Insectoïde wachter met schild en speer.webp",
+      "source_sha256": "f9b8dd442df7521301b2a179b33f621a18bf9a1ef98b1341ad53a903ce370099",
+      "file": "sd-assets/dungeon-03/images/guardian-01.webp",
+      "sd_path": "/rpg/images/guardian-01.webp",
+      "bytes": 22180,
+      "sha256": "b2c8c0dab51387fed238c6049fdee6e76135e52bd0611c058264502ae3a63bae",
+      "export": "mechanical contain256 RGBA WebP90; no redraw/crop",
+      "active": true,
+      "source_library_file_id": "libfile_9601d8349d048191a858aba2d331c03f"
+    },
+    {
+      "source": "Duistere insectoïde arbeider met graanzak.webp",
+      "source_sha256": "7383e93e485b91b847cd8819897d3f9d897e48197db1bb29306ce91f6920f30f",
+      "file": "sd-assets/dungeon-03/images/worker-01.webp",
+      "sd_path": "/rpg/images/worker-01.webp",
+      "bytes": 23954,
+      "sha256": "1cfcf9faaa4fc6223e96c88c21e11d5974a245f5e9d985dbceaf1b69580cd6a5",
+      "export": "mechanical contain256 RGBA WebP90; no redraw/crop",
+      "active": true,
+      "source_library_file_id": "libfile_bec0aaa75af8819182ef468fc967aa73"
+    },
+    {
+      "source": "Graver uit het duistere hol.webp",
+      "source_sha256": "4c384406dc3ac2d2ae6f8d95b46a7e876318accf11fa5e6f48f6444d2f889bc0",
+      "file": "sd-assets/dungeon-03/images/burrower-01.webp",
+      "sd_path": "/rpg/images/burrower-01.webp",
+      "bytes": 23366,
+      "sha256": "53b93144125473012288f65ab9379801e2ce376688012689bfc33c10101f65a5",
+      "export": "mechanical contain256 RGBA WebP90; no redraw/crop",
+      "active": false,
+      "source_library_file_id": "libfile_60f53b31adb881919f6a36ca2dd40936"
+    },
+    {
+      "source": "Acidweaver spuwt zuur in de duisternis.webp",
+      "source_sha256": "f3e9ecf658538fa72c5a578f53dfd7536ca4f0d3c0063cefaa109c61a7b3dfc5",
+      "file": "sd-assets/dungeon-03/images/acidweaver-01.webp",
+      "sd_path": "/rpg/images/acidweaver-01.webp",
+      "bytes": 21390,
+      "sha256": "281910eaecf3b3cced4b0b08253ad920d33e52b2cc74ae336293cd2b0a1afc8d",
+      "export": "mechanical contain256 RGBA WebP90; no redraw/crop",
+      "active": false,
+      "source_library_file_id": "libfile_da31226b106c8191bb9b74e6e476977b"
+    }
+  ],
+  "speech_text_source": "User explicitly confirmed these four recordings exactly match the last approved scripts; no automatic transcription was guessed."
+}

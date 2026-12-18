@@ -31,17 +31,17 @@ uint64_t CombatEngine::bowArea(uint8_t actor) const {
 uint64_t CombatEngine::bowTargets(uint8_t actor) const {
   if(!rangedAttack(actor)||actor<1||actor>COMBAT_MAX_UNITS)return 0;
   const auto& u=state_.units[actor-1];const auto area=bowArea(actor);uint64_t targets=0;
-  for(const auto& enemy:state_.units)if(enemy.id&&enemy.hp&&enemy.team!=u.team&&(area&(uint64_t(1)<<enemy.tile))&&bowLine(map_,board_,u.tile,enemy.tile))targets|=uint64_t(1)<<enemy.tile;
+  for(const auto& enemy:state_.units)if(combatPresent(enemy)&&enemy.team!=u.team&&(area&(uint64_t(1)<<enemy.tile))&&bowLine(map_,board_,u.tile,enemy.tile))targets|=uint64_t(1)<<enemy.tile;
   return targets;
 }
 bool CombatEngine::observeBowTarget(){
   auto& run=state_.skills.run;const auto& actor=state_.units[run.actor-1];
   for(int t=0;t<TILE_COUNT;++t)if(!usableTile(board_[t])){setBlock(CombatBlock::Sensors);return false;}
-  uint8_t missing=0;const auto area=bowTargets(actor.id);
-  for(const auto& u:state_.units)if(u.id&&u.hp){
+  const bool dawn=dawnSkill(run.skill);uint8_t missing=0;const auto area=dawn?dawnArea(actor.id,run.skill,true):bowTargets(actor.id);
+  for(const auto& u:state_.units)if(combatPresent(u)){
     const auto seen=pieceSighting(u.id);
     if(seen.presence==PiecePresence::Present&&seen.tile==u.tile&&seen.facing==u.facing)continue;
-    const bool lifted=u.team!=actor.team&&seen.presence==PiecePresence::Missing&&board_[u.tile].match.kind==MatchKind::Empty&&(area&(uint64_t(1)<<u.tile));
+    const bool lifted=(dawn||u.team!=actor.team)&&seen.presence==PiecePresence::Missing&&board_[u.tile].match.kind==MatchKind::Empty&&(area&(uint64_t(1)<<u.tile));
     if(!lifted||missing||(run.target&&run.target!=u.id)){
       run=SkillRun();state_.recovery=true;setBlock(CombatBlock::Restore,u.id);return false;
     }
@@ -49,9 +49,9 @@ bool CombatEngine::observeBowTarget(){
   }
   if(missing){if(run.target!=missing){run.target=missing;bump();}setBlock(CombatBlock::Moving,missing);return false;}
   if(run.target){
-    const auto& target=state_.units[run.target-1];const auto path=bowLine(map_,board_,actor.tile,target.tile);
+    const auto& target=state_.units[run.target-1];const auto path=dawn?(target.tile==actor.tile?uint64_t(1)<<target.tile:combatLine(map_,actor.tile,target.tile,run.skill==Skill::MendingLight&&(talentsFor(actor.id)&talentBit(Talent::GentleReach))?4:3)):bowLine(map_,board_,actor.tile,target.tile);
     if(!path||!(area&(uint64_t(1)<<target.tile))){run=SkillRun();setBlock(CombatBlock::None);bump();return true;}
-    run.phase=SkillPhase::Timing;run.area=uint64_t(1)<<target.tile;run.route=path;run.steps=skillDistance(map_,actor.tile,target.tile);run.starts=now_+run.steps*BOW_TRACE_STEP_MS;bump();
+    run.phase=SkillPhase::Timing;run.area=uint64_t(1)<<target.tile;run.route=path;run.steps=skillDistance(map_,actor.tile,target.tile);run.starts=now_+run.steps*(dawn?120:BOW_TRACE_STEP_MS);bump();
   }
   setBlock(CombatBlock::None);return true;
 }
@@ -59,7 +59,7 @@ void CombatEngine::resolveBow(const SkillRun& run,int32_t elapsed){
   const bool missed=elapsed>=int32_t(BOW_TIMING_MS);const int error=bowTimingError(elapsed);const auto& actor=state_.units[run.actor-1];
   const auto mask=talentsFor(actor.id);const bool weight=(mask&talentBit(Talent::FullWeight))&&state_.skills.fullWeightReady;
   if(!missed){const auto& target=state_.units[run.target-1];const int toward=skillDirection(map_,target.tile,actor.tile),delta=(toward-target.facing+6)%6;const bool rear=delta!=0&&delta!=1&&delta!=5;
-    skillDamage(actor.id,target.id,rpgDamage(actor.stats.damage,executionPermille(error),target.stats.armor,rear,weight,directFracture(actor.id,target.id),directGuard(target.id)),executionQuality(error)==4,true);
+    skillDamage(actor.id,target.id,rpgDamage(run.weaponDamage,executionPermille(error),target.stats.armor,rear,weight,directFracture(actor.id,target.id),directGuard(target.id)),executionQuality(error)==4,true);
   }
   state_.skills.fullWeightReady=false;state_.skills.timingError=error;if(missed)state_.skills.timingFault=3;
   finishSkill(Skill::Sword,actor.id,run.area,missed?0:executionQuality(error));state_.skills.effect.ranged=true;finishSkillState();

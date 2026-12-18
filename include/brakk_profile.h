@@ -16,15 +16,16 @@ struct BrakkProfile {
   bool valid() const {
     if(level<1||level>(progression?65:6)||(raiderHp!=40&&raiderHp!=100&&raiderHp!=200))return false;
     if(progression&&(upgraded||practice||raiderHp!=40))return false;
-    if(!validTalentMask(talentMask())||talentCount(talentMask())>level-1)return false;
+    if(!validTalentMask(talentMask())||talentCount(talentMask())>level-1+(progression?1:0))return false;
     uint8_t filled=0;
     for(uint8_t i=0;i<6;++i){
       if(!order[i])continue;
-      if(order[i]!=1&&order[i]!=10&&order[i]!=11)return false;
+      if(!progression&&order[i]>11)return false;
+      if(order[i]!=1&&order[i]!=10&&order[i]!=11&&order[i]!=12&&order[i]!=13&&order[i]!=14)return false;
       for(uint8_t j=0;j<i;++j)if(order[i]==order[j])return false;
       ++filled;
     }
-    return filled==3;
+    return progression?(filled==3||filled==6):filled==3;
   }
   TalentMask talentMask() const {return progression||customTalents?selectedTalents:preparedTalents(level);}
   uint8_t unspent() const {return level-1-talentCount(talentMask());}

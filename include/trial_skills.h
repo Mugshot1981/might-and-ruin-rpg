@@ -1,9 +1,16 @@
 #pragma once
 #include "combat_rules.h"
 namespace rpg {
-enum class Skill : uint8_t {None,Sword,Breath,Push,Leap,Sparks,Bolt,Lightstep,Nova,Sunray,Faultline,Breach};
+enum class Skill : uint8_t {None,Sword,Breath,Push,Leap,Sparks,Bolt,Lightstep,Nova,Sunray,Faultline,Breach,Sunlance,MendingLight,DazzlingLight};
 enum class SkillPhase : uint8_t {None,Preview,Timing,Leap,Breach,Aim};
-constexpr uint8_t SKILL_COUNT=12;
+constexpr uint8_t SKILL_COUNT=15;
+inline bool dawnSkill(Skill skill){return skill==Skill::Sunlance||skill==Skill::MendingLight||skill==Skill::DazzlingLight;}
+int dawnTimingError(int32_t elapsed);
+struct DawnTiming {uint16_t duration,peak,critical,normal;};
+DawnTiming dawnTiming(Skill skill);
+int dawnTimingError(Skill skill,int32_t elapsed);
+struct SunlanceRay {int8_t tiles[4]={-1,-1,-1,-1};uint8_t count=0;};
+SunlanceRay sunlanceRay(const CombatGeometry& map,int origin,uint8_t ray);
 struct SkillDefinition {
   const char* name;const char* description;uint8_t interval,range;bool offensive;
 };
@@ -31,7 +38,12 @@ struct SkillRun {
   SkillPhase phase=SkillPhase::None;Skill skill=Skill::None;
   uint8_t actor=0,target=0;uint64_t area=0;uint32_t starts=0;int8_t facing=-1;
   uint8_t steps=0;int8_t origin=-1;uint64_t route=0;bool ranged=false;
+  uint8_t weaponItem=0;uint32_t weaponDamage=0;
+  bool charging=false;uint32_t chargeStarts=0;
+  uint8_t sunStep=0,sunCritical=0;uint16_t sunPower=0;
 };
+inline uint32_t dawnDuration(const SkillRun& run){return dawnTiming(run.skill).duration;}
+inline uint32_t dawnStart(const SkillRun& run){return run.starts;}
 enum class BossStep:uint8_t {None,Move,Turn,Cast,Charge,Fire};
 struct BossIntent {
   BossStep step=BossStep::None;Skill skill=Skill::None;uint8_t actor=0,target=0;
@@ -43,6 +55,7 @@ struct SkillEffect {
   uint32_t sequence=0,started=0;Skill skill=Skill::None;
   uint8_t actor=0,quality=0;uint64_t area=0;
   int8_t origin=-1;bool ranged=false;
+  uint8_t target=0,reduction=0;
 };
 struct SkillRange {
   uint8_t actor=0,controller=0;Skill skill=Skill::None;uint32_t until=0;
@@ -50,7 +63,9 @@ struct SkillRange {
 };
 struct FractureStatus {uint8_t owner=0;uint32_t until=0;};
 struct AftershockStatus {uint64_t area=0;uint32_t due=0,power=0;int8_t origin=-1;};
+struct DazzleStatus {uint8_t target=0,reduction=0,turns=0;};
 struct TalentRuntime {
+  DazzleStatus dazzles[COMBAT_MAX_UNITS];
   FractureStatus fractures[COMBAT_MAX_UNITS];
   AftershockStatus echoes[COMBAT_MAX_UNITS];
   bool guards[COMBAT_MAX_UNITS]={};

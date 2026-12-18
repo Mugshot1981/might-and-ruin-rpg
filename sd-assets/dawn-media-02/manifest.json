@@ -1,0 +1,67 @@
+{
+  "version": "dawn-media-02",
+  "images": [
+    {
+      "file": "phone-ui/assets/sunlance-01.webp",
+      "bytes": 4582,
+      "sha256": "553ab7fcef77da12771e801547d36017d6eed1c7deabfdd9694bd8d1228c5ff3",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/sunlance-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/dawn-media-02/sunlance-02.png",
+      "source_sha256": "f404289280340d6c6800a337de795b77cac5eb5363bfd76a4898990d3b90c0d0",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Approved generated icon; mechanical Lanczos128px WebP quality90/method6. No repainting, frame or text."
+    },
+    {
+      "file": "phone-ui/assets/dazzling-light-01.webp",
+      "bytes": 6488,
+      "sha256": "70925943a7eddfe7cf797c32e26d1b4a26a3d10b106ae7a430cc9de6a67ee535",
+      "mime": "image/webp",
+      "encoding": "identity",
+      "storage": "sd",
+      "sd_path": "/rpg/images/dazzling-light-01.webp",
+      "width": 128,
+      "height": 128,
+      "source_file": "assets/art-reference/dawn-media-02/dazzling-light-02.png",
+      "source_sha256": "51bbe15100ed70cad918484c6972eaf072f1221084113fadf2dedc9ffb2fbcd0",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "export": "Approved generated icon; mechanical Lanczos128px WebP quality90/method6. No repainting, frame or text."
+    }
+  ],
+  "audio": [
+    {
+      "skill": "Dazzling Light",
+      "filename": "dazzling-light-01.wav",
+      "sd_path": "/rpg/audio/dazzling-light-01.wav",
+      "source_name": "Ghost-Fantasy-Apparition-Whoosh_FANT053.wav",
+      "source_sha256": "dfb0b4da42053d985b95e698bdd1c79e8ee42a322220683c842a97f82ce2d8dd",
+      "sha256": "3a87a58a7468ebecd4327dd887b93c2db04e7c67e503e126a254eb02d23368e5",
+      "bytes": 172076,
+      "frames": 86016,
+      "seconds": 3.900952,
+      "peak_dbfs": -5.17
+    },
+    {
+      "skill": "Sunlance",
+      "filename": "sunlance-impact-01.wav",
+      "sd_path": "/rpg/audio/sunlance-impact-01.wav",
+      "source_name": "zapsplat_explosion_big_fireball_002_89752.wav",
+      "source_sha256": "459fe60273b59177b9d3697ddc7702af98e4a88a6d0e787416af8d74fea03ce4",
+      "sha256": "2096fb1c6c3197da75837c17dd135f4a417f62c1bfcbb7b9cce6ff8ab8aaebbc",
+      "bytes": 293218,
+      "frames": 146587,
+      "seconds": 6.647937,
+      "peak_dbfs": -3.28
+    }
+  ]
+}

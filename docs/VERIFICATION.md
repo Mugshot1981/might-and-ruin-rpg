@@ -113,3 +113,153 @@ Uitgangspunt: alle 83 bekende bestanden van lokaal geïnstalleerde combatproef 0
 - De originele Duskborn-master, Brakk-PNG en historische HTML zijn bytegelijk gebleven. CAN, fysieke geometrie, sensorpad, tegelcorrecties, kalibratielezer, led-/audiodrivers en partitietabel zijn ongewijzigd.
 
 Geen PlatformIO-build, firmware-upload of fysieke bord-/echte telefoontest voor bordinterface 01 is hier uitgevoerd. De eerste laadtijd van de originele grote avatar en de uiteindelijke firmwaregrootte moeten nog op de Mac/ESP worden gecontroleerd. Bron, browserresultaat en geflashte firmware zijn afzonderlijke versies.
+
+
+## Dungeon04
+
+The full host/API/Node suite passed, including sorting population, AP/puzzle/food conservation,
+actual carrier kill and pickup, earned five-wave level-6 Dawnweaver, strongest-mark expiry,
+real ordinary/Bash reduction, Ward/upgrades/range 4, uncertainty and independent unequal-level
+hero bar checks. Prepared/boss/other modes retain their regression checks.
+Native QtChromium at 844×390 and 667×320 passed real API cart/door flow, eight 44px targets,
+24 inventory cells, exact narrated text, two owned heroes, earned caster build and rope solution.
+Targeted ASan/UBSan checks passed for actual sorting and Dawnweaver HTTP flows; leak detection
+was disabled because LeakSanitizer is unsupported under the host tracer. All 24 transactional
+installer cases passed: exact known Dungeon01/02/03 sources, mixed known partial versions,
+external verified backups, preflight refusal, rollback/concurrent edits, media and idempotency.
+These are software checks. No ESP32 build, flash, physical-phone/board test, SD/NVS write or
+Git mutation is claimed. Original source versions and media bytes remain verified unchanged.
+
+
+## Dungeon05
+
+The full host/API/Node suite passed after basket/puzzle removal and the seven actual Dawn WAVs were added. The final identification string and test-only intro pause helper were subsequently checked by the actual two-room HTTP/sanitizer flow and native Chromium at844×390 and667×320. Native tests cover revised large intro/rope text without scrolling, ordinary traversal of former puzzle sites, two owned heroes and the retained earned caster build.
+
+Targeted ASan/UBSan checks passed for the actual Sorting HTTP flow and seven-file audio stream/mixer test, with leak detection disabled because the host tracer does not support LeakSanitizer. These are software checks, not ESP32/realphone/physicalboard or audible-speaker acceptance. The delta SDZIP contains only7newWAVs; original uploads and all earlier media remain byte-identical. Transactional installer checks cover the four exact known source baselines, partial installation, external backups, idempotency, concurrent edits and rollback.
+
+
+## Volume01
+
+Guest setup HTTP and Node UI checks pass: the real volume endpoint changes shared levels before joining, retains all boot/marker/range/revision guards, does not create players/heroes or spend game actions and still refuses an unjoined browser once playing. Full host/API/Node regressions pass. Native Chromium checks the final responsive modal on844×390 and667×320, actual API music0/effects5, unchanged setup selections, retained values at Start and reopening during placement. Safe-installer checks and source hashes remain separate from any real ESP32/phone/speaker acceptance. No firmwarebuild/flash, physicalSD/NVSwrite, Gitmutation or dependencyinstall.
+
+
+## StateStream01 — bounded shared API
+
+`CXX=<existing host cache wrapper> python3 tools/check_host.py` passed in full
+on the StateStream01 source, with existing combat/AI/SD/audio/volume/inventory/
+talent/legacy/prepared/boss checks and the new state-stream HTTP and UI suites.
+No dependencies were installed and no ESP32 build or physical test was run.
+
+The regression first failed against the unchanged builder: a simulated maximum
+String length4096 left only4096of8723 setup bytes. The fixed route passes20
+actual setup/1–4hero intro/ready/individual-inspection/eight-unit cases at that
+limit with no failed growth; largest document30230bytes, largest append buffer
+1922bytes. Chunk closure occurs once and a failed initial4096-byte reserve gives
+small503JSON before successful headers. Existing phone JavaScript parses and
+validates all20 documents on repeated polls without offline presentation.
+22 fixed-clock snapshots match the unmodified Volume01 runtime byte for byte,
+including the real numbered Guardian placement. This does not measure ESP32
+heap fragmentation, Wi-Fi behavior or audio underruns under physical load.
+
+27/27 installer safety cases passed: exact Dungeon01–05/Volume01 and known mixed
+partial sources, complete preflight refusal, RPG/main/checkpoint guards, external
+verified backups, atomic rollback, preservation of concurrent user edits,
+missing/changed art refusal, frozen original source/media and idempotent rerun.
+Runtime changes are restricted to six shared API header/source files; all UI,
+audio/mixer, SD media, game-rule and hardware bytes match delivered Volume01.
+See STATE_STREAM_01.md for the single physical acceptance sequence.
+
+
+## NarrationSkip01
+
+The new HTTP flow uses all four real room1 cues and then carries that same run
+into room2. Room2 introduction, food-table receipt and rope receipt all acknowledge
+without extra AP, HP, inventory or reward changes. The actual UI uses one SKIP
+button for every spoken cue and text-only story notice, independent of room or
+cue numbers. Ordinary search questions keep their YES/NO controls. The new
+checks cover owner/request identity, exact serial or story context, no replay,
+pending/double-click/offline/error states and no optimistic speech dismissal.
+
+Native Chromium at844x390 and667x320 passed actual pointer hit testing of a
+visible44px SKIP target inside the viewport. Room1 speech cancels through the
+actual host API over Combat/Inventory/Talents/Menu, and room2 introduction
+acknowledges through its existing guarded context without HP/AP/food changes
+or a disconnect. Native844px prints of both rooms were reviewed visually.
+
+The complete host command includes both new skip suites and the existing
+StateStream01 memory/JSON regression, actual narration WAV/mixer cancellation,
+combat, audio/volume, talent, equipment and retained-mode checks. Browser and
+hardware/audio boundaries are simulated. No physical phone/speaker, ESP32
+build/flash, SD/NVS writes, Git mutations or dependencies. See
+NARRATION_SKIP_01.md for the single physical acceptance check.
+
+## Sandbox01 — gedeelde testomgeving, 16 december 2026
+
+Bron: exact 484 bestanden van geleverde NarrationSkip01, boven RPG-main
+`42c5ad2b31068d8730cecaad2ec9941d3d331658`. De installer accepteert ook de exact
+bekende 481-bestandenbron StateStream01 en neemt de altijd-SKIP-uitbreiding mee.
+Zie `docs/SANDBOX_01.md` voor de vastgestelde scope en één fysieke controle.
+
+- De volledige bestaande hostopdracht slaagt met de echte C++11-modules en echte
+  HTTP-registratie, plus JavaScript-syntaxis en gedragstests op API-snapshots.
+  Oude tests voor vervallen setup-keuzes zijn aangepast aan Dungeon/Sandbox;
+  hun gevechts-, cooldown-, owner-, timing-, inventory- en dungeoncontroles blijven.
+- Nieuwe kerncontroles: één tot vier heroes, volledige capaciteit van twaalf,
+  alle zes geregistreerde monsters, zelfgekozen voeten (ook ongebruikte hero-voeten),
+  wachten bij meerdere onbekende voeten, alle bestaande talenten zonder level/XP,
+  terugnemen met afhankelijke upgrades, echte items/stapels/volle tas, pauze/resume,
+  echte actieve Worker en Guardian, reset met behoud van uitrusting, ook ongewapend,
+  en een schone nieuwe Dungeon zonder Sandbox-banken.
+- Directe vergelijkingen voeren dezelfde Weapon Strike, Faultline+upgrades,
+  Sunlance+upgrades, Mending Light+upgrades en Dazzling Light+upgrades uit in de
+  echte Dungeon-engine en Sandbox-engine. HP/schade/heal, Ward, AP, timingkwaliteit,
+  cooldowns en Guardian-oplading/Bash/gedwongen bestemming zijn gelijk.
+- Twaalf echte units met één respectievelijk vier heroes leveren volledige JSON
+  van 35.679/35.642 bytes, met maximaal 1.651 bytes tijdelijke Stringgroei binnen
+  een opgelegde grens van 4.096 bytes. Alle chunks sluiten éénmaal correct af;
+  dezelfde snapshots worden door de echte telefoonvalidator geaccepteerd.
+- Native Qt Chromium met echte HTML/CSS/JavaScript en echte host-HTTP-brug op
+  844×390 en 667×320: twee setupkeuzes, eigen voeten 12/4, twee heroes op één
+  telefoon, werkelijk persoonlijke itemtoevoeging, gratis Sunlance leren en casten,
+  AP-verbruik, pauze, Guardian activeren, reset en 14 gear-/10 tasvakken.
+  Alle 24 inventoryvakken blijven minimaal 44px en binnen het viewport.
+  De oudere testbrowser gebruikt uitsluitend testserver-shims voor `inset` en
+  `replaceChildren`; productiecode en rendergeometrie komen uit dezelfde bron.
+  Native PDF-renderingen zijn visueel gecontroleerd; dit is geen echte telefoon.
+- AddressSanitizer en UndefinedBehaviorSanitizer slagen voor de nieuwe volledige
+  Sandbox-kern en Dungeon-pariteitscases, inclusief volle unitbezetting.
+  Lekdetectie staat uit vanwege de bestaande executorbeperking; dit meet geen ESP32-RAM.
+- Het losse Python-bestand heeft 27 controles: beide exacte uitgangsversies,
+  gedeeltelijke bekende toepassing/herhaling, complete preflight, onbekende
+  runtimecode/gewijzigde hardware/media/weigering, externe geverifieerde backups,
+  schrijf- en backupfouten, rollback/conflicten, kapot payload en echte standalone
+  CLI met uitsluitend read-only Git-opdrachten. De geïnstalleerde bron wordt
+  bytegelijk met de geteste levering vergeleken.
+
+Geen dependencies geïnstalleerd, geen agents, Git-mutaties, ESP32-build/upload,
+fysieke SD/NVS-wijziging of fysieke bord-/Wi-Fi-/audioacceptatie uitgevoerd.
+Dungeonregels, Dawnweaverwaarden, room1/room2-vertellingen, alle media en
+herkennings-/hardware-/CAN-/kalibratie-/low-levelled-/mixerbestanden blijven behouden.
+De gemelde eerste-hit-tutorial en de OOC-healbeperking zijn geen onderdeel van deze patch.
+
+
+## Sandbox02 — gedeelde levels/wapens/Hive-monsters,16december2026
+
+Bron: exact494bestanden Sandbox01 boven RPG main42c5ad2. Geen bron-/firmware-/SD-overeenstemming met het fysieke bord aangenomen.
+
+- De volledige bijgewerkte hostopdracht slaagt: echte C++11-modules en HTTP-routes, JS-syntaxis en UI-gedrag op werkelijke API-snapshots. De oorspronkelijke Dungeon-, Ward/Armor-, Dawnweaver-, volume-, alle-SKIP-, loot-, ownership- en gerepareerde state-streamcontroles blijven actief.
+- Nieuwe tests bewijzen live levels1–65, persoonlijk levelbudget/reset, behoud huidigeHP/AP/cooldowns/andere hero, ongeldige eigenaar/range/revision en een schone nieuwe Dungeon. Een afzonderlijke RED→GREEN-test toont dat talentterugname andere heroes’ actieve effecten bewaart.
+- Een echte boogaanval behoudt24kritieke schade tegen25Armor nadat live een sterker wapen wordt gedragen. Ook melee behoudt zijn oorspronkelijke power. Echte UI/API-tests openen Inventory tijdens het timingvenster, wisselen handitems en geven wapens live; kleding blijft geblokkeerd. Geen AP/cooldownreset.
+- Venomweaver-tests vergelijken dezelfde Dungeon/Sandbox-uitvoering, echte12magische spit, Ward+ImpactGuard, vaste3hexwaarschuwing/plas, eenmaal perheroactivatie/geen overlapstapel/geen real-time schade, daadwerkelijk+20% bondgenootdamage, sensorwacht en poison-down/laatstehero-defeat. Een ASAN/UBSAN-RED vond toegang tot actor0 bij poison-defeat; de guard is hersteld en de relevante suites slagen.
+- Burrower-tests gebruiken dezelfde engine in beide contexts:20gewone power, zekere verwijdering, vrije verlaten hex, ongrijpbaarheid voor echte Faultline/Aftershock, boog/Sunlance-doeluitsluiting, vast waarschuwingstijdstip, echte ontwijking, geblokkeerde opduikhex, kamergrenzen,26power, dezelfde voet/facing, ondergrondse pauze/resume en bovengrondse reset. ASAN+UBSAN slagen, lekdetectie uit vanwege executorbeperking.
+- Echte HTTP-snapshots en DOM-tests tonen LIFT UNIT12/PLACE UNIT12 voor de door de speler geplaatste voet, Underground-status, juiste monstertypes en tunnel-/gifwaarschuwingen. De ledtest eist cyan+white opduikfeedback en daadwerkelijk waarschuwing op iedere gifhex. Een mutant zonder echte serverdispatch wordt door de semantische ledtest afgekeurd.
+- Native browsercontrole is in deze executor niet gelukt: de Chromium-launcher heeft geen browserbinary, Slicer heeft geen bruikbare display en de beschikbare offscreenQt-plugin is incompatibel. Er zijn geen dependencies geïnstalleerd of productie-shims toegevoegd. De UI gebruikt bestaande componenten; telefoon/landscape-layout is een fysieke acceptatiegrens, geen bewezen native-browserresultaat.
+
+Het installatiescript wordt apart getest op exacte bron, complete preflight, onbekende/gewijzigde bestanden, backups, rollback, idempotentie, tussentoestanden en standaloneCLI; zie het installatierapport van deze levering. Geen ESP32build/flash, echte telefoon/bord/Wi-Fi/audio, fysiekeSD/NVS-write, Gitmutatie of agent uitgevoerd. Eén eerste fysieke controle staat in SANDBOX_02.md.
+
+
+## Dawn Timing01
+
+Exact512-file Sandbox02 op RPGmain42c5ad2. Nieuwe kerncontrole dawn_timing dekt afwijkende crit-/normale vensters, echt laden/loslaten, eigenaarschap/castidentiteit/duplicaten, geen-invoer/vasthouden tot deadline, onzekere timing, klokoverloop+750mstransport, castercrit, derde hartslag en geometrisch sluitende ring. De bestaande Dawnweaver-upgrade-/Ward-/heal-/debuff-/Dungeon/Sandbox-pariteitstests zijn aangepast aan de nieuwe echte bediening; hun effectwaarden blijven gecontroleerd. De echte HTTP-grind gebruikt nu charge/release en heartbeat-timing, controleert tweemaal een korte cue zonder pollreplay en levert snapshots voor de DOM-test. Die bewijst hold/release, geen click-cast, drukantwoord onderweg, afgebroken input en gevalideerde toestanden.
+
+Geen nieuwe media of driverwijzigingen. Native browser/telefoon/bord/geluidstiming en ESP32build/flash blijven afzonderlijk nodig. De veilige standaloneinstaller gebruikt dezelfde preflight/backups/rollback/herhalingscontroles als Sandbox02. Zie DAWN_TIMING_01.md voor één fysieke controle.

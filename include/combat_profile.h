@@ -20,6 +20,9 @@ struct EncounterDefinition {
 CombatGeometry trialGeometry();
 CombatStats trialHeroStats();
 CombatStats mobStats(const MobDefinition& mob,uint8_t heroes);
+uint8_t monsterCount();
+const MobDefinition* monsterDefinition(uint8_t id);
+bool dungeonMonster(const MobDefinition& mob);
 const MobDefinition& goblinWarriorProfile();
 EncounterDefinition trialEncounter();
 EncounterDefinition solarBossEncounter();

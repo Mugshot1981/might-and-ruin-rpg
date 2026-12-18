@@ -1,8 +1,12 @@
-> Huidige lokale uitbreiding: **Dungeon01**, boven de werkende Weapons01. Zie [docs/DUNGEON_01.md](docs/DUNGEON_01.md) voor de twee kamers en de fysieke controle. Geen ESP32-build/flash uitgevoerd.
+> Huidige uitbreiding: **Dawn Timing01**, boven exact Sandbox02 op RPG main `42c5ad2b31068d8730cecaad2ec9941d3d331658`. Drie afzonderlijke spelllichtspellen, gedeeld door Sandbox en Dungeon. Zie [docs/DAWN_TIMING_01.md](docs/DAWN_TIMING_01.md).
 
 # Might & Ruin RPG
 
-Current increment: **Brakk Loot01**, on the exact locally installed Inventory02
+Current startup: `RPG | UI=DAWN-TIMING-01 | HEROES=1-4`. Kies **Dungeon Test** of **Sandbox**. Bestaande SD-media blijven voldoende. Bron-/hostcontrole: `python3 tools/check_host.py`.
+
+## Historical Brakk Loot01
+
+Historical increment: **Brakk Loot01**, on the exact locally installed Inventory02
 patch chain. Raider deaths leave1gold and have20% chance of one extra item
 (1%Rare per Raider).18approved loot items, shared rarity colors and gear Ward.
 Earned starter values:20Weapon Damage/10Armor/0Ward. Breach appears in the bar
@@ -83,3 +87,78 @@ normal feedback. Short tap still uses the skill. Range inspection spends no AP
 or cooldown and yields to placement, real skills and AI.
 See [docs/BRAKK_RANGE_01.md](docs/BRAKK_RANGE_01.md) for the single board test.
 Expected startup: `RPG | UI=BRAKK-RANGE-01 | HEROES=1-4`.
+
+
+## Dungeon04 — huidige speeltest
+
+Zie [DUNGEON_04.md](docs/DUNGEON_04.md) voor de installatie en volledige nieuwe werking.
+Opstartregel: `RPG | UI=DUNGEON-04 | HEROES=1-4`.
+Sorting Alcove bevat de voedselrace, twee zoekbare tafels en een solo-oplosbare touwpuzzel.
+Dungeon en Grind starten met alleen de wapenaanval; de eerste treffer geeft één talentpunt
+zonder levelwinst. Warrior en Dawnweaver kunnen worden gecombineerd; iedere hero houdt
+eigen uitrusting, talenten, cooldowns en skillvolgorde, ook op één telefoon.
+De twee testkamers bieden maximaal 6 van de 10 voedselonderdelen voor de volledige dungeon. Een level-6-Dawnweaver
+kan via de bestaande Grind-golven worden getest. Nieuwe kamer-2-tekst is nog niet ingesproken.
+De patch doet geen automatische build/upload, SD/NVS-write of Git-commit/push.
+
+
+## Dungeon05 — huidige correctie
+
+Zie [DUNGEON_05.md](docs/DUNGEON_05.md). De mand en touwpuzzel vervallen; de twee testkamers bevatten maximaal 4 voedselonderdelen. Het gevonden touw blijft voor later. De zeven aangeleverde Dawnweaver-effecten spelen per spreuk als varianten via SD. Nieuwe kamer-2-opnameteksten staan in [DUNGEON_05_NARRATION.md](docs/DUNGEON_05_NARRATION.md); de WAVs moeten nog worden aangeleverd. Opstart: `RPG | UI=DUNGEON-05 | HEROES=1-4`.
+
+
+## Volume01
+
+De startpagina van Dungeon Test heeft een directe Volume-knop. Muziek en effecten kunnen vóór Start worden gedempt, zonder automatisch een speler aan te melden. Installeer volgens [VOLUME_01.md](docs/VOLUME_01.md); geen nieuwe SD-bestanden nodig.
+
+## StateStream01
+
+De gedeelde `/api/state`-uitvoer wordt in kleine HTTP-chunks opgebouwd en verstuurd,
+zodat de volledige JSON niet tegelijk in één grote String hoeft te passen.
+Alle spelgegevens, UI en SD-media blijven gelijk. Zie
+[STATE_STREAM_01.md](docs/STATE_STREAM_01.md) voor de vastgestelde afgebroken
+API-uitvoer, bronversies, softwarecontroles en de ene fysieke hertest.
+
+## NarrationSkip01
+
+Iedere dungeonvertelling heeft een SKIP-knop in de bestaande overlay: gesproken
+narratie én verhaaltekst, in kamer1, kamer2 en volgende kamers.
+Die stopt stem en tekst en laat het spel met dezelfde HP/AP verdergaan.
+Zie [NARRATION_SKIP_01.md](docs/NARRATION_SKIP_01.md). Geen nieuwe SD-bestanden nodig.
+
+
+## Sandbox01 — historische eerste versie
+
+De startpagina biedt uitsluitend **Dungeon Test** en **Sandbox**. Kies in Sandbox
+één tot vier heroes en de gewenste monsters; plaats zelf vrije voeten waar je wilt.
+De herkenning koppelt iedere voet aan de aangeboden mob. Begin gepauzeerd met vrije
+talenten en echte dungeonitems, en hervat om dezelfde gevechtsregels te testen.
+Monsters kunnen afzonderlijk passief blijven of hun bestaande AI gebruiken.
+Zie [SANDBOX_01.md](docs/SANDBOX_01.md). Opstart:
+`RPG | UI=SANDBOX-01 | HEROES=1-4`. Geen nieuwe SD-media nodig.
+
+## Dawn Media02 — huidige spellfeedback
+
+Sunlance gebruikt drie gouden laadstralen met drie aankomsttikken, ook aan de
+bordrand, gevolgd door één brede gouden straal. Dazzling Light heeft twee brede
+ringen en een popup met de echte schadevermindering. Beide gebruiken hun eigen
+goedgekeurde iconen en de nieuwe Explosion/Ghost-opnamen. Gedeeld door Sandbox
+en Dungeon; Mending Light en bestaande spellwaarden blijven gelijk.
+Zie [DAWN_MEDIA_02.md](docs/DAWN_MEDIA_02.md) voor de veilige patch en de vier
+handmatig te uploaden SD-bestanden. Opstart `RPG | UI=DAWN-MEDIA-02 | HEROES=1-4`.
+
+## Dawn Audio03 — huidige voorbereiding
+
+De Dawn-spreuken gebruiken de aangeleverde opnamen in plaats van elektronische
+piepjes: Swoosh003 bij iedere Sunlance-laadstraal, drie korte Water-pulsen voor
+Mending Light en Shimmers bij de Dazzling-start. Timing, iconen en uitvoerings-
+opnamen blijven gelijk. Zie [DAWN_AUDIO_03.md](docs/DAWN_AUDIO_03.md).
+Slechts drie nieuwe SD-WAVs nodig; opstart `RPG | UI=DAWN-AUDIO-03 | HEROES=1-4`.
+
+## Disconnect01 — huidige UI-correctie
+
+De gedeelde telefooncontrole accepteert een geldige skillpreview met toegestane
+potionactie, zodat de gemelde spelstaat niet ten onrechte "Board disconnected"
+veroorzaakt. Serverregels, audio en SD-bestanden blijven gelijk. Zie
+[DISCONNECT_01.md](docs/DISCONNECT_01.md). Geen nieuwe SD-upload nodig;
+opstart `RPG | UI=DISCONNECT-01 | HEROES=1-4`.

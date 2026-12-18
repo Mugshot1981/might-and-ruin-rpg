@@ -15,7 +15,8 @@ bool CombatEngine::canLearnTalents(uint8_t actor) const {
  if(!weaponRules(state_.ruleset)||state_.phase==CombatPhase::Setup||actor<1||actor>COMBAT_MAX_UNITS)return false;
  const auto& hero=state_.units[actor-1];if(!hero.id||hero.team!=CombatTeam::Party)return false;
  if(skillBusy()||state_.pending.active()||state_.recovery||state_.block!=CombatBlock::None)return false;
- return state_.phase!=CombatPhase::Playing||(state_.ruleset==CombatRuleset::Dungeon&&dungeon_.exploring)||(state_.brakk.practice&&state_.active==actor);
+ if(state_.sandbox)return canSetSandboxLevel(actor);
+ return (earnedTalents()&&characterProgress(hero.characterId).firstChoicePending)||state_.phase!=CombatPhase::Playing||(state_.ruleset==CombatRuleset::Dungeon&&dungeon_.exploring)||(state_.brakk.practice&&state_.active==actor);
 }
 CombatError CombatEngine::learnTalent(uint8_t controller,uint8_t actor,uint8_t talent,uint32_t revision){
  if(revision!=state_.revision)return CombatError::Stale;
@@ -24,6 +25,9 @@ CombatError CombatEngine::learnTalent(uint8_t controller,uint8_t actor,uint8_t t
  if(!hero.id||hero.team!=CombatTeam::Party)return CombatError::Invalid;
  if(!controller||hero.controller!=controller)return CombatError::NotOwner;
  if(!canLearnTalents(actor))return state_.phase==CombatPhase::Playing&&!state_.brakk.practice?CombatError::TalentDuringCombat:CombatError::Blocked;
+ if(!earnedTalents()&&talent>6)return CombatError::Invalid;
+ const auto required=talentRequirements(talent,earnedTalents());
+ if((talentsFor(actor)&required)!=required)return CombatError::TalentPrerequisite;
  const auto reason=talentPurchase(talentsFor(actor),talentPoints(actor),talent);
  if(reason==TalentPurchase::AlreadyLearned)return CombatError::TalentKnown;
  if(reason==TalentPurchase::Prerequisite)return CombatError::TalentPrerequisite;
@@ -32,7 +36,7 @@ CombatError CombatEngine::learnTalent(uint8_t controller,uint8_t actor,uint8_t t
  const auto learned=talentsFor(actor)|talentBit(talent);
  if(state_.brakk.progression){
   if(hero.characterId<1||hero.characterId>4)return CombatError::Invalid;
-  const auto bought=characters_[hero.characterId-1].learn(talent);if(bought!=TalentPurchase::Ok)return CombatError::Invalid;
+  const auto bought=characters_[hero.characterId-1].learn(talent);characters_[hero.characterId-1].firstChoicePending=false;if(bought!=TalentPurchase::Ok)return CombatError::Invalid;
  }
  state_.brakk.selectedTalents=learned;state_.brakk.customTalents=true;bump();return CombatError::Ok;
 }
@@ -58,7 +62,9 @@ void CombatEngine::beginTalentTurn(){
  if(echo.area&&static_cast<int32_t>(state_.skills.turns[actor-1]-echo.due)>=0){t.shockActor=actor;t.shockStarts=now_+900;}
 }
 void CombatEngine::endTalentTurn(uint8_t actor){
+ if(actor&&actor<=COMBAT_MAX_UNITS&&hive_.buffs[actor-1].turns&&!--hive_.buffs[actor-1].turns)hive_.buffs[actor-1]=HiveBuff();
  if(!weaponRules(state_.ruleset)||!actor||actor>COMBAT_MAX_UNITS)return;
+ for(auto& mark:state_.skills.talents.dazzles)if(mark.target==actor&&mark.turns&&!--mark.turns)mark=DazzleStatus();
  for(auto& mark:state_.skills.talents.fractures)if(mark.owner==actor&&static_cast<int32_t>(state_.skills.turns[actor-1]-mark.until)>=0)mark=FractureStatus();
 }
 void CombatEngine::cleanTalents(){
@@ -66,6 +72,7 @@ void CombatEngine::cleanTalents(){
  auto& t=state_.skills.talents;
  for(uint8_t index=0;index<COMBAT_MAX_UNITS;++index){
   if(!state_.units[index].id||!state_.units[index].hp){t.fractures[index]=FractureStatus();t.echoes[index]=AftershockStatus();t.guards[index]=false;t.pushes&=~(uint16_t(1)<<index);}
+  auto& dazzle=t.dazzles[index];if(dazzle.target&&(!state_.units[index].hp||!state_.units[dazzle.target-1].hp))dazzle=DazzleStatus();
   auto& mark=t.fractures[index];if(mark.owner&&(mark.owner>COMBAT_MAX_UNITS||!state_.units[mark.owner-1].hp))mark=FractureStatus();
  }
  if(t.pushCaster&&(!state_.units[t.pushCaster-1].hp||!t.pushes)){t.pushes=0;t.pushCaster=0;t.pushDirection=-1;}

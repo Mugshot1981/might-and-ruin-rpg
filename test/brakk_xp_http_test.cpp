@@ -13,7 +13,7 @@ int main(int argc,char** argv){
     assert(number(enemy(),"hp")==0);refresh();
     assert(number(growth(),"xp")==uint32_t(killed==3?24:0));
     assert(number(growth(),"level")==uint32_t(killed==3?2:1));
-    assert(number(growth(),"points")==uint32_t(killed==3));
+    assert(number(growth(),"points")==uint32_t(1+(killed==3)));
     assert(number(sequence(),"defeated")==uint32_t(killed));
     const auto hp=number(hero(),"hp"),xp=number(growth(),"xp");
     for(int n=0;n<8;++n){testClock()+=1000;refresh();assert(number(growth(),"xp")==xp);}
@@ -37,7 +37,7 @@ int main(int argc,char** argv){
   assert(object(combat(),"brakk").find("\"breach\":false")!=std::string::npos);
   auto restart=action("restart");
   assert(call(HTTP_POST,"/api/brakk/restart",restart,keys[0]).status==200);refresh();save(".restart");
-  assert(number(growth(),"xp")==24&&number(growth(),"points")==1&&number(growth(),"level")==2);
+  assert(number(growth(),"xp")==24&&number(growth(),"points")==2&&number(growth(),"level")==2);
   assert(number(hero(),"hp")==84&&number(enemy(),"hp")==40&&number(sequence(),"defeated")==0);
   assert(call(HTTP_POST,"/api/brakk/restart",restart,keys[0]).status==409);
   // A real defeat must not rewind the character.
@@ -46,7 +46,7 @@ int main(int argc,char** argv){
       assert(call(HTTP_POST,"/api/combat/action",action("end-turn"),keys[0]).status==200);refresh();
     }else followAI();
   }
-  assert(field(combat(),"phase")=="lost");assert(number(growth(),"xp")==24&&number(growth(),"points")==1);save(".lost");
+  assert(field(combat(),"phase")=="lost");assert(number(growth(),"xp")==24&&number(growth(),"points")==2);save(".lost");
   // Prepared builds and passive Practice must neither overwrite nor farm earned character growth.
   assert(call(HTTP_POST,"/api/combat/action",action("stop"),keys[0]).status==200);refresh();
   Args practice={{"boot",boot},{"generation",std::to_string(number(state,"generation"))},{"level","3"},{"weapon","1"},{"practice","1"},{"raiderHp","40"}};
@@ -57,7 +57,7 @@ int main(int argc,char** argv){
   assert(call(HTTP_POST,"/api/combat/action",action("stop"),keys[0]).status==200);refresh();
   auto resume=Args{{"boot",boot},{"generation",std::to_string(number(state,"generation"))},{"progression","1"}};
   assert(call(HTTP_POST,"/api/brakk/start",resume,keys[0]).status==200);refresh();
-  assert(number(growth(),"xp")==24&&number(growth(),"points")==1&&number(growth(),"level")==2);
+  assert(number(growth(),"xp")==24&&number(growth(),"points")==2&&number(growth(),"level")==2);
   assert(number(hero(),"damage")==20&&object(combat(),"brakk").find("\"breach\":false")!=std::string::npos);
   ownTurn();
   auto fresh=action("new-test");

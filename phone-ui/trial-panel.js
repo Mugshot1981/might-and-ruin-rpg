@@ -2,16 +2,16 @@
 (function(){
  "use strict";
  const $=id=>document.getElementById(id),root=$("skillbar-editor-backdrop"),grid=$("skillbar-edit-grid"),done=$("skillbar-edit-done"),cancel=$("skillbar-edit-cancel"),status=$("skillbar-edit-status"),ghost=$("skillbar-drag-ghost");
- const defaults=[1,11,10,0,0,0],names={1:"Fighting Stick",11:"Breach",10:"Faultline"},art={1:"fighting-stick",11:"breach",10:"faultline"};
+ const defaults=[1,11,10,0,0,0],names={1:"Fighting Stick",11:"Breach",10:"Faultline",12:"Sunlance",13:"Mending Light",14:"Dazzling Light"},art={1:"fighting-stick",11:"breach",10:"faultline",12:"sunlance",13:"healing-sparks",14:"dazzling-light"};
  let config=null,draft=defaults.slice(),selected=-1,pointer=null,saving=false,suppressClick=false,latest=null,connected=false;
- function valid(order){return Array.isArray(order)&&order.length===6&&order.every(id=>id===0||[1,10,11].includes(id))&&order.filter(Boolean).length===3&&new Set(order.filter(Boolean)).size===3;}
+ function valid(order){return Array.isArray(order)&&order.length===6&&order.every(id=>id===0||[1,10,11,12,13,14].includes(id))&&[3,6].includes(order.filter(Boolean).length)&&new Set(order.filter(Boolean)).size===order.filter(Boolean).length;}
  function remembered(character){try{const order=JSON.parse(localStorage.getItem("mr-rpg-skillbar-v1:"+character));return valid(order)?order.slice():null;}catch(_){return null;}}
  function remember(character,order){try{localStorage.setItem("mr-rpg-skillbar-v1:"+character,JSON.stringify(order));return true;}catch(_){return false;}}
  function canEdit(state,online){
-  if(!online||!state||state.sd?.busy)return false;
-  const c=state.combat,k=c.skills,h=state.session.heroes.find(h=>h.id===c.active);
+  if(!online||!state||state.sd?.busy||state.combat.dungeon?.busy)return false;
+  const c=state.combat,k=c.skills,h=state.session.heroes.find(h=>h.id===(window.rpgUi?.inspectedHero?.()||c.active));
   return c.scenario==="brakk-trial-01"&&c.phase!=="setup"&&!!state.session.me&&
-   (c.phase!=="playing"||h?.controller===state.session.me)&&c.block==="none"&&!c.pending&&
+   (c.phase!=="playing"||h?.id===c.active&&h?.controller===state.session.me||state.sandbox?.canEdit&&h?.controller===state.session.me)&&c.block==="none"&&!c.pending&&
    k.phase==="none"&&!k.intent&&!k.motion&&!c.talents?.busy;
  }
  function current(){
@@ -42,7 +42,7 @@
  });
  function slotAt(x,y){return slots.findIndex(({button})=>{const r=button.getBoundingClientRect();return x>=r.left&&x<r.left+r.width&&y>=r.top&&y<r.top+r.height;});}
  function swap(from,to){[draft[from],draft[to]]=[draft[to],draft[from]];selected=-1;status.textContent="";}
- function visibleId(index){return draft[index]===11&&!(config?.mode==="setup"?config.breach:latest?.combat.brakk?.breach)?0:draft[index];}
+ function visibleId(index){return config?.mode!=="setup"&&latest?.combat.skills?.definitions.find(d=>d.id===draft[index])?.learned===false?0:draft[index]===11&&!(config?.mode==="setup"?config.breach:latest?.combat.brakk?.breach)?0:draft[index];}
  function skillName(id){return config?.mode!=="setup"&&latest?.combat.skills?.definitions.find(d=>d.id===id)?.name||names[id]||"Empty";}
  function skillIcon(id){return config?.mode!=="setup"&&latest?.combat.skills?.definitions.find(d=>d.id===id)?.icon||art[id]+"-01.webp";}
  function paint(){
@@ -75,7 +75,7 @@
 (function(){
  "use strict";
  const root=document.getElementById("trial-panel"),buttons=new Map();
- const art={1:"sword-strike",2:"breath",3:"push",4:"flame-leap",5:"healing-sparks",10:"faultline",11:"breach"};
+ const art={1:"sword-strike",2:"breath",3:"push",4:"flame-leap",5:"healing-sparks",10:"faultline",11:"breach",12:"sunlance",13:"healing-sparks",14:"dazzling-light"};
  let definitionStamp="",messageContext="";
  const isBrakk=()=>state?.combat.scenario==="brakk-trial-01";
  let state=null,online=false,blocked=false,pending=false,infoOpen=false,message="",externalMessage="",stamp="";
@@ -119,9 +119,8 @@
  lootPouch.src="/rpg/images/loot-pouch-02.webp";lootPouch.alt=lootItemIcon.alt="";lootPouch.draggable=lootItemIcon.draggable=false;lootItemLine.hidden=true;lootGoldLine.append(lootPouch,lootText);lootItemLine.append(lootItemIcon,lootItemText);lootNotice.append(lootGoldLine,lootItemLine);
  arenaControls.append(nextWave,finishRun);intro.append(arenaSummary,arenaControls);root.append(lootNotice);
  nextWave.addEventListener("click",()=>{if(!nextWave.disabled)send("next-wave");});finishRun.addEventListener("click",()=>{if(!finishRun.disabled)send("finish-run");});
- const dungeonControls=node("div",undefined,"arena-controls"),investigate=node("button","Investigate the cart?","secondary"),leaveRoom=node("button","Enter Sorteernis","primary"),roomSummary=node("p",undefined,"arena-summary");
- investigate.type=leaveRoom.type="button";investigate.id="dungeon-investigate";leaveRoom.id="dungeon-next";roomSummary.id="dungeon-summary";dungeonControls.append(investigate,leaveRoom);intro.append(roomSummary,dungeonControls);
- investigate.addEventListener("click",()=>{if(!investigate.disabled)send("cart-investigate");});leaveRoom.addEventListener("click",()=>{if(!leaveRoom.disabled)send("dungeon-next");});
+ const lootFoodLine=node("div",undefined,"loot-item-line");lootFoodLine.id="loot-food-line";lootFoodLine.hidden=true;lootNotice.append(lootFoodLine);
+ let lootFoodSequence=0;
  let lootContext="",lootSequence=0,lootItemSequence=0,lootGold=0,lootTimer=null;
  let growthContext="",growthSequence=0,growthLevel=1,growthTimer=null;
  const enemyPanel=node("section",undefined,"brakk-enemy-panel"),enemySummary=node("div",undefined,"brakk-enemy-summary"),enemyImage=node("img"),enemyFallback=node("span",undefined,"brakk-enemy-fallback"),enemyDetail=node("div",undefined,"brakk-enemy-detail");
@@ -130,7 +129,9 @@
  enemyNameLabel.id="brakk-enemy-name";enemyHp.id="brakk-enemy-hp";enemyBar.setAttribute("role","progressbar");enemyBar.setAttribute("aria-label","Enemy HP");enemyBar.setAttribute("aria-valuemin","0");enemyBar.append(enemyFill);
  const enemyBadge=node("span","Enemy","brakk-enemy-badge");enemyTitle.append(enemyNameLabel,enemyBadge);enemyDetail.append(enemyTitle,enemyHp,enemyBar);enemySummary.append(enemyImage,enemyFallback,enemyDetail);enemyPanel.append(enemySummary);
  const fractureIcon=node("img",undefined,"talent-status-icon");fractureIcon.id="brakk-fracture-icon";fractureIcon.src="/assets/fracture-01.webp";fractureIcon.alt="Fractured";fractureIcon.title="Fractured: the next friendly direct hit deals 20% more raw damage.";fractureIcon.hidden=true;enemySummary.append(fractureIcon);
- for(const image of [guardIcon,fractureIcon])image.addEventListener("error",()=>{image.dataset.missing="1";image.hidden=true;});
+ const frenzyIcon=node("img",undefined,"talent-status-icon");frenzyIcon.id="hive-frenzy-icon";frenzyIcon.src="/assets/full-weight-01.webp";frenzyIcon.hidden=true;enemySummary.append(frenzyIcon);
+ const dazzleIcon=node("img",undefined,"talent-status-icon");dazzleIcon.id="dazzle-status-icon";dazzleIcon.src="/assets/dazzling-light-01.webp";dazzleIcon.hidden=true;enemySummary.append(dazzleIcon);
+ for(const image of [guardIcon,fractureIcon,frenzyIcon])image.addEventListener("error",()=>{image.dataset.missing="1";image.hidden=true;});
  const controls=node("div",undefined,"brakk-controls");controls.append(node("p","Hold a skill for details.","brakk-hint"));stage.append(intro,enemyPanel,controls);
  const profileView=node("section",undefined,"brakk-profile-view");profileView.id="brakk-profile-view";profileView.hidden=true;stage.append(profileView);
  const physicalBanner=node("section",undefined,"physical-enemy-banner"),physicalPortrait=node("img"),physicalFallback=node("span",undefined,"small-token"),physicalText=node("div",undefined,"physical-enemy-text"),physicalTitle=node("strong"),physicalCopy=node("span");
@@ -139,7 +140,7 @@
  physicalText.append(physicalTitle,physicalCopy);physicalBanner.append(physicalIcon,physicalPortrait,physicalFallback,physicalText);root.append(physicalBanner);
  function physicalTask(){
    const c=state.combat,k=c.skills,isEnemy=id=>c.units.some(u=>u.id===id&&u.kind==="enemy");
-   if(c.phase!=="playing")return null;
+   if(c.phase!=="playing"||c.hive?.motion)return null;
    if(c.dungeon?.expected?.arrival)return {...c.dungeon.expected,kind:"move"};
    if(k.motion?.forced)return {...k.motion,kind:"move"};
    if(c.enemyMotion)return c.enemyMotion;
@@ -151,7 +152,7 @@
  function paintPhysicalInstruction(){
    const task=physicalTask(),c=state.combat,dock=isBrakk()&&tab==="inventory"&&!!c.equipment;
    const host=dock?equipmentView.instructionHost:root;if(physicalBanner.parentElement!==host)host.append(physicalBanner);
-   physicalBanner.hidden=!isBrakk()||!task;root.classList.toggle("has-enemy-instruction",!physicalBanner.hidden&&!dock);equipmentView.setInstruction(dock&&!physicalBanner.hidden);
+   physicalBanner.hidden=!!c.dungeon||!isBrakk()||!task;root.classList.toggle("has-enemy-instruction",!physicalBanner.hidden&&!dock);equipmentView.setInstruction(dock&&!physicalBanner.hidden);
    if(physicalBanner.hidden)return;const correction=["restore","sensors","remove"].includes(c.block),actor=correction&&c.blockedActor?c.blockedActor:task.actor;
    const enemy=c.enemies.find(e=>e.id===actor),label=task.arrival?task.name:enemy?.name||unitName(actor);
    if(task.arrival){physicalPortrait.hidden=true;physicalFallback.hidden=false;physicalFallback.textContent="G";}else setPortrait(physicalPortrait,physicalFallback,actor,label);physicalPortrait.alt=label;
@@ -160,20 +161,21 @@
    physicalCopy.textContent=!online?"Board disconnected. Wait for the connection.":c.block==="sensors"||["uncertain","duplicate"].includes(enemy?.presence)?"Wait for steady piece readings.":c.block==="restore"?"Restore the indicated piece and facing. Follow the board lights.":c.block==="remove"?"Remove the defeated piece first.":"";physicalCopy.hidden=!physicalCopy.textContent;
  }
  const tabs=["combat","inventory","talents"].map(key=>[key,document.getElementById("character-"+key)]);let tab="combat",profileStamp="";
- const talentTree=window.rpgTalents.create({learn:(actor,talent)=>window.rpgCombat.action("talent-learn",{actor,talent})});
+ const talentTree=window.rpgTalents.create({learn:(actor,talent)=>window.rpgCombat.action("talent-learn",{actor,talent}),unlearn:(actor,talent)=>window.rpgSandbox.action("talent-remove",{actor,talent})});
  const equipmentView=window.rpgEquipment.create({action:(name,values)=>window.rpgCombat.action(name,values)});
  for(const [key,button] of tabs)button.addEventListener("click",()=>{if(!button.disabled&&isBrakk()){tab=key;hideHover();infoOpen=false;info.hidden=true;paint();}});
  function paintProfile(){
    const c=state.combat,p=c.brakk,h=inspected(),u=c.units.find(u=>u.id===h?.id),k=c.skills;
+   if(c.dungeon)blocked=blocked||!!c.dungeon.interaction;
    const executing=activeTiming()||!!k.intent||!!k.motion||!!c.pending||!!c.talents?.busy||c.block!=="none";
    const enemyBusy=c.units.some(u=>u.id===c.active&&u.kind==="enemy")||c.units.some(u=>u.id===k.motion?.actor&&u.kind==="enemy");
-   const inventoryAllowed=(enemyBusy||!!c.dungeon?.busy)&&!activeTiming()&&!["breach","leap"].includes(k.phase)&&!c.talents?.echo;
+   const inventoryAllowed=!!state.sandbox?.active||(enemyBusy||!!c.dungeon?.busy)&&!activeTiming()&&!["breach","leap"].includes(k.phase)&&!c.talents?.echo;
    if(executing&&(tab==="combat"||!inventoryAllowed))tab="combat";
    for(const [key,button] of tabs){button.disabled=key!=="combat"&&executing&&!inventoryAllowed;button.setAttribute("aria-current",key===tab?"page":"false");}
    profileView.hidden=tab==="combat";intro.hidden=enemyPanel.hidden=grid.hidden=controls.hidden=tab!=="combat";
    const showTree=tab==="talents"&&!!c.talents;
    const showEquipment=tab==="inventory"&&!!c.equipment;
-   const wrongHero=!!c.dungeon&&c.dungeon.viewActor!==h?.id;
+   const wrongHero=(!!c.dungeon||!!state.sandbox?.active)&&c.talents?.actor!==h?.id;
    if(!showEquipment)equipmentView.cancel();
    shell.classList.toggle("showing-talents",showTree);shell.classList.toggle("showing-equipment",showEquipment);heroCard.hidden=showTree||showEquipment;profileView.classList.toggle("has-talent-tree",showTree);profileView.classList.toggle("has-equipment",showEquipment);
    if(wrongHero&&(showEquipment||showTree)){equipmentView.cancel();profileView.replaceChildren(node("p","Loading "+window.rpgUi.heroName(h?.id)+"…","brakk-profile-note"));return;}
@@ -234,27 +236,27 @@
  }
  function paintBrakk(){
    const c=state.combat,k=c.skills,h=inspected(),u=c.units.find(u=>u.id===h?.id),mine=state.session.heroes.filter(h=>h.controller===state.session.me);
-   const g=c.progression,contextKey=state.session.boot+"/"+state.session.generation+(c.dungeon?"/"+c.dungeon.room+"/"+c.dungeon.viewActor:"");
+   const g=c.progression,contextKey=state.session.boot+"/"+state.session.generation+(c.dungeon?"/"+c.dungeon.room+"/"+c.dungeon.viewActor:state.sandbox?.active?"/sandbox/"+c.talents.actor:"");
    const run=c.minions,bag=c.inventory,resting=run?.stage==="rest",ended=["complete","defeat"].includes(run?.stage);
-   const d=c.dungeon;dungeonControls.hidden=roomSummary.hidden=!d;
-   if(d){roomSummary.textContent=d.name+" · room "+d.room+" / 2 · "+(bag?.gold||0)+" gold looted";investigate.hidden=!d.canInvestigate;investigate.disabled=!online||blocked||pending||!d.canInvestigate||h?.id!==c.active;leaveRoom.textContent=d.room===1?"Enter Sorteernis":"Finish dungeon test";leaveRoom.disabled=!online||blocked||pending||!d.canLeave||h?.controller!==state.session.me;}
+   const d=c.dungeon;
    arenaControls.hidden=!resting;nextWave.disabled=!online||blocked||pending||!run?.certain||!run?.heroPlaced||run?.corpsePending;
    finishRun.disabled=!online||blocked||pending;arenaSummary.hidden=!run;
    arenaSummary.textContent=run?ended?`RUN ${run.stage==="defeat"?"ENDED · DEFEAT":"COMPLETE"} · ${run.kills} enemies defeated · ${bag?.gold||0} gold looted`:`Wave ${run.wave} · ${run.defeated} / 3 defeated · ${bag?.gold||0} gold looted`:"";
    if(bag){
-    if(lootContext!==contextKey){lootContext=contextKey;lootSequence=bag.sequence;lootItemSequence=bag.itemSequence||0;lootGold=bag.gold;lootNotice.hidden=true;}
-    else if(lootSequence!==bag.sequence||lootItemSequence!==(bag.itemSequence||0)){
+    if(lootContext!==contextKey){lootContext=contextKey;lootSequence=bag.sequence;lootItemSequence=bag.itemSequence||0;lootGold=bag.gold;lootFoodSequence=d?.foodSequence||0;lootNotice.hidden=true;}
+    else if(lootSequence!==bag.sequence||lootItemSequence!==(bag.itemSequence||0)||lootFoodSequence!==(d?.foodSequence||0)){
+      const foodGain=lootFoodSequence!==(d?.foodSequence||0)?d?.lastFood||0:0;lootFoodLine.hidden=!foodGain;lootFoodLine.textContent=foodGain?foodGain+" food secured":"";lootFoodSequence=d?.foodSequence||0;
       const goldGain=bag.gold-lootGold,itemGain=lootItemSequence!==(bag.itemSequence||0)&&bag.lastCount;
       lootGoldLine.hidden=goldGain<=0;lootText.textContent=`${goldGain} gold looted`;
       const item=c.equipment?.items.find(i=>i.id===bag.lastItem);lootItemLine.hidden=!itemGain||!item;
       if(itemGain&&item){lootItemIcon.src="/rpg/images/"+item.icon;lootItemLine.dataset.quality=item.rarity||"common";lootItemText.textContent=item.name+(bag.lastCount>1?` + ${bag.lastCount-1} more`:"")+" looted";}
       else lootItemText.textContent="";
-      lootSequence=bag.sequence;lootItemSequence=bag.itemSequence||0;lootGold=bag.gold;lootNotice.hidden=lootGoldLine.hidden&&lootItemLine.hidden;
+      lootSequence=bag.sequence;lootItemSequence=bag.itemSequence||0;lootGold=bag.gold;lootNotice.hidden=lootGoldLine.hidden&&lootItemLine.hidden&&lootFoodLine.hidden;
       clearTimeout(lootTimer);if(!lootNotice.hidden)lootTimer=setTimeout(()=>{lootNotice.hidden=true;},3000);
     }
    }
 
-   xp.hidden=!c.brakk.progression;
+   xp.hidden=!c.brakk.progression||!!state.sandbox?.active;
    document.getElementById("character-talents").setAttribute("data-points",g?.points||0);
    if(c.brakk.progression&&g){
      xpLabel.textContent=g.nextLevelXp===null?`${g.xp} XP · Level ${g.level}`:`${g.xp} / ${g.nextLevelXp} XP`;
@@ -265,11 +267,12 @@
      xpBar.setAttribute("aria-label",to===null?"Maximum test level reached":"Experience to level "+(g.level+1));
      if(growthContext!==contextKey){growthContext=contextKey;growthSequence=g.sequence;growthLevel=g.level;growthNotice.hidden=true;clearTimeout(growthTimer);}
      else if(g.sequence!==growthSequence){
-       growthNotice.textContent=g.level>growthLevel?`LEVEL UP · LEVEL ${g.level} · +1 TALENT POINT`:`+${g.lastGain} XP`;
+       growthNotice.textContent=state.sandbox?.active?`LEVEL ${g.level} · ${g.points} TALENT POINTS`:g.level>growthLevel?`LEVEL UP · LEVEL ${g.level} · +1 TALENT POINT`:`+${g.lastGain} XP`;
        growthNotice.classList.toggle("level-up",g.level>growthLevel);growthNotice.hidden=false;growthSequence=g.sequence;growthLevel=g.level;
        clearTimeout(growthTimer);growthTimer=setTimeout(()=>{growthNotice.hidden=true;},3500);
      }
    }else{growthContext="";growthNotice.hidden=true;clearTimeout(growthTimer);}
+   if(c.talents?.firstChoice){growthNotice.textContent=g.level>1?"LEVEL "+g.level+" · CHOOSE YOUR FIRST TALENT":"FIRST HIT · CHOOSE YOUR FIRST TALENT";growthNotice.hidden=false;clearTimeout(growthTimer);growthNotice.classList.toggle("level-up",true);}
    heroEyebrow.textContent="Your hero · Level "+c.brakk.level;
    heroCard.classList.toggle("stale",!online);heroName.textContent=h?window.rpgUi.heroName(h.id):"Your hero";
    if(h)setPortrait(heroImage,heroFallback,h.id,heroName.textContent);
@@ -289,7 +292,7 @@
    if(k.intent&&k.intent.sequence!==lastEnemyIntent){selectedEnemy=k.intent.actor;lastEnemyIntent=k.intent.sequence;}
    lastEnemyActive=active?.id||0;
    const enemy=c.enemies.find(e=>e.id===selectedEnemy)||c.enemies.find(e=>e.hp)||c.enemies[0];enemyPanel.hidden=!enemy;
-   const statuses=c.talents?.statuses||[];
+   const statuses=c.talents?.statuses||[],frenzy=c.hive?.buffs.find(b=>b.actor===enemy?.id);frenzyIcon.hidden=!frenzy||!!frenzyIcon.dataset.missing;frenzyIcon.alt=frenzyIcon.title=frenzy?"Hive Frenzy: 20% more damage for "+frenzy.turns+" turns.":"";
    guardIcon.hidden=!statuses.find(s=>s.actor===h?.id)?.guard||!!guardIcon.dataset.missing;
    fractureIcon.hidden=!statuses.find(s=>s.actor===enemy?.id)?.fracturedBy||!!fractureIcon.dataset.missing;
    if(enemy){selectedEnemy=enemy.id;const e=c.units.find(u=>u.id===enemy.id)||enemy;enemyNameLabel.textContent=enemy.name;enemyHp.textContent=`${e.hp} / ${e.maxHp}`;
@@ -297,7 +300,8 @@
      enemyBar.setAttribute("aria-valuenow",e.hp);enemyBar.setAttribute("aria-valuemax",e.maxHp);enemyPanel.dataset.actor=String(enemy.id);
    }
    status.textContent=!online?"Disconnected":c.phase==="won"?"Victory":c.phase==="lost"?"Defeat":active?.id===h?.id?(c.brakk.practice?"Practice · Your turn":"Your turn"):active?unitName(active.id)+"'s turn":"Waiting";
-   enemyBadge.textContent=c.brakk.practice?"Passive":"Enemy";
+   enemyBadge.textContent=c.units.find(u=>u.id===enemy?.id)?.submerged?"UNDERGROUND":c.brakk.practice?"Passive":"Enemy";const carried=d?.couriers?.find(v=>v.actor===enemy?.id)?.food;if(carried)enemyBadge.textContent="FOOD "+carried;
+   const dazzled=statuses.find(v=>v.actor===enemy?.id)?.dazzled||0;dazzleIcon.hidden=!dazzled;dazzleIcon.alt=dazzleIcon.title="Dazzled: "+dazzled+"% less attack and skill damage.";
    if(c.minions){
      const m=c.minions;
      if(online&&(m.stage==="remove"||m.stage==="place"))status.textContent=`Next minion · ${m.defeated} / ${m.total} defeated`;
@@ -305,6 +309,7 @@
      if(online&&m.stage==="complete")status.textContent="Run complete";
      enemyBadge.textContent=m.stage==="fighting"?`Minion ${m.defeated+1} / ${m.total}`:`${m.defeated} / ${m.total} defeated`;
    }
+   status.hidden=!!d;
    if(online&&d)status.textContent=d.stage==="complete"?"Dungeon test complete":d.stage==="defeat"?"Defeat":d.expected?.arrival?"Reinforcements":d.exploring?"Exploring":status.textContent;
    if(online&&c.talents?.echo)status.textContent="Aftershock";
    else if(online&&k.motion?.talent===3)status.textContent="Upheaval";
@@ -317,6 +322,7 @@
  function showImpact(){
   if(impactBusy||!queue.length)return;impactBusy=true;
   const hit=queue.shift(),heal=!!hit.healing;
+  if(hit.dazzle){impact.className="trial-impact";impact.replaceChildren(node("strong","DAZZLING LIGHT","impact-title"),node("span",hit.amount+"%","impact-number"),node("span","LESS DAMAGE","impact-source"),node("span",unitName(hit.target),"impact-target"));impact.hidden=false;impactTimer=setTimeout(()=>{impact.hidden=true;impactBusy=false;showImpact();},1600);return;}
   impact.className="trial-impact "+(hit.miss?"miss":heal?"healing":"damage")+(hit.critical?" critical":"");
   impact.replaceChildren(node("strong",hit.miss?"SHOT":hit.critical?"CRITICAL!":heal?"HEALED":"HIT","impact-title"),node("span",hit.miss?"MISS":(heal?"+":"−")+hit.amount,"impact-number"),node("span",hit.miss?"":unitName(hit.target),"impact-target"));impact.hidden=false;
   if(hit.talent){const talent=state.combat.talents?.nodes.find(n=>n.id===hit.talent);if(talent)impact.append(node("span",talent.name,"impact-source"));}
@@ -326,7 +332,7 @@
   const key=state.session.boot+"/"+state.session.generation+(state.combat.dungeon?"/"+state.combat.dungeon.room:"");
   if(key!==eventKey){eventKey=key;seen=state.combat.damageSequence||0;seenEffect=state.combat.skills.effectSequence||0;queue=[];clearTimeout(impactTimer);impactBusy=false;impact.hidden=true;return;}
   for(const hit of state.combat.damageEvents||[])if(hit.id>seen)queue.push(hit);
-  const k=state.combat.skills;if(k.effectSequence!==seenEffect){if(k.shotMiss)queue.push({miss:true});seenEffect=k.effectSequence;}
+  const k=state.combat.skills;if(k.effectSequence!==seenEffect){if(k.shotMiss)queue.push({miss:true});if(k.effectSkill===14&&k.markTarget&&k.markReduction)queue.push({dazzle:true,target:k.markTarget,amount:k.markReduction});seenEffect=k.effectSequence;}
   seen=Math.max(seen,state.combat.damageSequence||0);showImpact();
  }
  function renderUnits(){
@@ -347,9 +353,10 @@
   }
  }
  function inspected(){return state&&state.session.heroes.find(h=>h.id===window.rpgUi.inspectedHero());}
- function ownTurn(){const h=inspected(),c=state&&state.combat,u=c&&c.units.find(u=>u.id===c.active);return !!(online&&!blocked&&!window.rpgSkillBar.isOpen()&&!pending&&h&&u&&c.phase==="playing"&&!c.dungeon?.busy&&(!c.dungeon||c.dungeon.viewActor===h.id)&&c.ap&&c.block==="none"&&h.id===u.id&&h.controller===state.session.me);}
+ function ownTurn(){const h=inspected(),c=state&&state.combat,u=c&&c.units.find(u=>u.id===c.active);return !!(online&&!blocked&&!window.rpgSkillBar.isOpen()&&!pending&&h&&u&&c.phase==="playing"&&!c.dungeon?.busy&&!state.sandbox?.canEdit&&(!c.dungeon||c.dungeon.viewActor===h.id)&&c.ap&&c.block==="none"&&h.id===u.id&&h.controller===state.session.me);}
  function activeTiming(){return !!(state&&["aim","timing","breach"].includes(state.combat.skills.phase));}
  function shotElapsed(){return ((Math.round(time()+runOffset)>>>0)-state.combat.skills.starts)|0;}
+ function dawnElapsed(){const k=state.combat.skills;return ((Math.round(time()+runOffset)>>>0)-k.starts)|0;}
  function timingClockValid(){return state&&clock.boot===state.session.boot&&time()-clock.at<30000&&clock.uncertainty<=35;}
  async function syncClock(){
   if(syncing)return syncing;
@@ -392,17 +399,18 @@
   guideSkill=!hover&&isBrakk()?def.id:0;
   infoOpen=!hover;info.classList.toggle("hover-help",hover);info.setAttribute("role",hover?"tooltip":"dialog");info.setAttribute("aria-modal",String(!hover));infoTitle.textContent=def.name;infoCopy.textContent=def.description;
   infoRange.hidden=!isBrakk();
-  infoRange.textContent=isBrakk()?`Range: ${def.range} ${def.range===1?"hex":"hexes"} · ${def.ranged?"forward fan with a clear line of sight":def.id===11?"reachable area; routes may turn":"straight line in your facing"}. Board preview on your idle turn: white-blue = reach; red = enemy targets. No AP or cooldown spent.`:"";
-  const timed=isBrakk()&&(def.id===1||def.id===10);
+  infoRange.textContent=isBrakk()?`Range: ${def.range} ${def.range===1?"hex":"hexes"} · ${def.ranged?"forward fan with a clear line of sight":def.id===11?"reachable area; routes may turn":def.id===12?"forward fan with clear sight":[13,14].includes(def.id)?"clear sight":"straight line in your facing"}. Board preview on your idle turn: white-blue = reach; red = enemy targets. No AP or cooldown spent.`:"";
+  const timed=isBrakk()&&[1,10,12,13,14].includes(def.id);
   infoTiming.hidden=infoLegend.hidden=!timed;infoCopy.hidden=timed&&hover;
   infoTiming.textContent=!timed?"":def.ranged?
    "Lift a highlighted enemy and replace it on the same hex, facing the same way. Follow the light back to your hero. Tap SHOOT as your hero's ring turns bright green. One pass; if you do not press, the shot misses and costs 1 AP.":def.id===1?
    "When you use Weapon Strike, watch the moving light sweep around Brakk, outside his own hex. Tap STRIKE as the green core crosses the enemy. The whole enemy ring turns bright green for a critical hit.":
    "When you use Faultline, watch the pressure pulse travel outward along the three marked hexes, then repeat. Tap SLAM as the green core reaches the enemy you want to hit hardest. The whole ring turns bright green for a critical hit. Each enemy uses its own hex colour; allies are safe.";
-  if(timed&&!def.ranged)infoTiming.textContent+=" You have three full cycles after the preview. If you do not tap in time, the attack uses its lowest power.";
+  if([12,13,14].includes(def.id))infoTiming.textContent=def.id===12?"Lift and replace a highlighted enemy. Three golden rays arrive at your caster, one at a time. Tap once as each ray arrives. Three perfect taps give a critical beam; missing a ray misses the shot.":def.id===13?"Lift and replace a wounded hero. Watch and listen to two soft heartbeats, then tap MEND on the third. Bright green gives critical healing.":"Lift and replace an enemy. Watch the two wide rings around it. Tap CLOSE when the golden arcs join and both rings flash bright green. The popup shows the actual damage reduction.";
+  if(timed&&!def.ranged&&![12,13,14].includes(def.id))infoTiming.textContent+=" You have three full cycles after the preview. If you do not tap in time, the attack uses its lowest power.";
   infoLegend.replaceChildren();if(timed)for(const [kind,text] of [["red","RED · LOW"],["orange","ORANGE · MEDIUM"],["green","GREEN · STRONG"],["critical","BRIGHT GREEN · CRIT"]])infoLegend.append(node("span",text,"timing-key "+kind));
   const unit=state.combat.units.find(u=>u.id===inspected()?.id);
-   infoStats.textContent=`${def.ap} AP · ${def.range?`Range ${def.range} · `:""}${def.interval===1?"Available each turn":`Cooldown ${def.interval} own turns`}. ${def.offensive?"One offensive action per turn. ":""}`+(isBrakk()?(def.id===11?"Tap the Breach icon, then lift your hero and place him on a white-blue endpoint. Choose facing physically; return to the original hex and facing to cancel.":`Tap to begin, then tap ${def.ranged?"SHOOT":def.id===10?"SLAM":"STRIKE"} at impact. Weapon ${unit?.damage||20} · Armor ${unit?.armor||0} · Ward ${unit?.ward||0}.`):"Tap to preview, tap again to start. Timing skills then need a hit tap.");info.hidden=false;updateRange();
+   infoStats.textContent=`${def.ap} AP · ${def.range?`Range ${def.range} · `:""}${def.interval===1?"Available each turn":`Cooldown ${def.interval} own turns`}. ${def.offensive?"One offensive action per turn. ":""}`+(isBrakk()?(def.id===11?"Tap the Breach icon, then lift your hero and place him on a white-blue endpoint. Choose facing physically; return to the original hex and facing to cancel.":`Tap to begin, then tap ${def.ranged?"SHOOT":def.id===10?"SLAM":def.id===12?"TAP":def.id===13?"MEND":def.id===14?"CLOSE":"STRIKE"} at impact. Weapon ${unit?.damage||20} · Armor ${unit?.armor||0} · Ward ${unit?.ward||0}.`):"Tap to preview, tap again to start. Timing skills then need a hit tap.");if([12,13,14].includes(def.id))infoStats.textContent=`${def.ap} AP · Range ${def.range} · ${def.interval===1?"Ready next turn":`Cooldown ${def.interval} own turns`}. `+(def.id===12?`Magic power ${def.power}; critical ${def.criticalPower}. Ward reduces damage.`:def.id===13?`Heal ${def.power} HP; critical ${def.criticalPower}. Combat only; cannot revive.`:`${def.power}% less enemy damage; critical ${def.criticalPower}%. Lasts ${def.duration} enemy turns. One target per caster.`);info.hidden=false;updateRange();
  }
  async function send(action,extra){
   if(pending||!online||blocked)return;
@@ -416,20 +424,20 @@
   const c=state.combat,k=c.skills,h=inspected(),unit=k.units.find(u=>u.actor===h.id);
   if(!unit||(isBrakk()&&unit.availability?.[def.id-1])||unit.cooldowns[def.id-1]||k.motion||k.phase==="leap"||k.phase==="breach")return false;
   if(k.phase==="aim")return k.actor===h.id&&k.selected===def.id;
-  if(k.phase==="timing")return k.actor===h.id&&k.selected===def.id&&(!k.ranged||shotElapsed()>=0&&shotElapsed()<2400);
+  if(k.phase==="timing")return k.actor===h.id&&k.selected===def.id&&([12,13,14].includes(def.id)?dawnElapsed()>=0&&dawnElapsed()<(k.duration||2400):!k.ranged||shotElapsed()>=0&&shotElapsed()<2400);
   return !def.offensive||!c.attacked;
  }
- function skillReason(reason){return ({"no-weapon":"Equip a weapon in Inventory between fights.","no-bow-target":"Face an enemy within three hexes with a clear line of sight.","level-2":"Breach is learned at level 2.","not-playing":"Start or restart the test first.","not-your-turn":"Wait for your hero's turn.","uncertain-reading":"Wait for certain piece readings.","restore-pieces":"Restore the indicated piece and facing.","remove-defeated":"Remove the defeated piece indicated on the board.","place-hero":"Place Brakk on a highlighted endpoint and choose facing.","no-ap":"No AP remaining. End your turn.","finish-skill":"Finish the active skill first.","cooldown":"This skill is cooling down. Advance your turns.","attack-used":"Your offensive action is already used this turn.","uncertain-path":"Wait for steady readings along the skill path.","no-landing":"No legal Breach landing: choose a free hex reachable by a clear route of at most three steps.","face-enemy":"Face the adjacent enemy for Weapon Strike.","no-target":"Weapon Strike needs an adjacent enemy directly ahead.","no-line-target":"Faultline needs an enemy on the three-hex line ahead.","unavailable":"This skill is unavailable for this unit."})[reason]||"";}
+ function skillReason(reason){return ({"combat-only":"Use Mending Light during combat.","no-spell-target":"Choose a visible target in range; Mending Light needs a wounded living ally.","no-weapon":"Equip a weapon in Inventory between fights.","no-bow-target":"Face an enemy within three hexes with a clear line of sight.","level-2":"Breach is learned at level 2.","not-playing":"Start or restart the test first.","not-your-turn":"Wait for your hero's turn.","uncertain-reading":"Wait for certain piece readings.","restore-pieces":"Restore the indicated piece and facing.","remove-defeated":"Remove the defeated piece indicated on the board.","place-hero":"Place Brakk on a highlighted endpoint and choose facing.","no-ap":"No AP remaining. End your turn.","finish-skill":"Finish the active skill first.","cooldown":"This skill is cooling down. Advance your turns.","attack-used":"Your offensive action is already used this turn.","uncertain-path":"Wait for steady readings along the skill path.","no-landing":"No legal Breach landing: choose a free hex reachable by a clear route of at most three steps.","face-enemy":"Face the adjacent enemy for Weapon Strike.","no-target":"Weapon Strike needs an adjacent enemy directly ahead.","no-line-target":"Faultline needs an enemy on the three-hex line ahead.","unavailable":"This skill is unavailable for this unit."})[reason]||"";}
  async function tap(def,pressed){
   if(!allowed(def)){
    const h=inspected(),u=state?.combat.skills.units.find(u=>u.actor===h?.id),reason=u?.availability?.[def.id-1];
-   message=reason==="not-learned"?"Breach has not been learned. Spend a talent point on it in Talents.":reason==="finish-effect"?"Wait for Aftershock or complete the indicated Upheaval placement.":skillReason(reason)||(!online?"Board disconnected.":infoOpen?"Close the skill guide first.":"Wait for your active hero and complete any placement instruction.");paint();return;
+   message=reason==="not-learned"?def.name+" has not been learned. Spend a talent point on it in Talents.":reason==="finish-effect"?"Wait for Aftershock or complete the indicated Upheaval placement.":skillReason(reason)||(!online?"Board disconnected.":infoOpen?"Close the skill guide first.":"Wait for your active hero and complete any placement instruction.");paint();return;
   }
   const c=state.combat,k=c.skills,h=inspected();
   if(k.phase==="timing"){
    if(!timingClockValid()){message="Connection unstable. Wait for a steady connection before timing a skill.";paint();return;}
    const occurred=Math.round((pressed===null?time():pressed)+runOffset)>>>0;
-   await send("skill-hit",{actor:h.id,occurred});return;
+   await send("skill-hit",{actor:h.id,occurred,...(k.selected===12?{run:k.starts}:{})});return;
   }
   if(isBrakk()){
    hideHover();
@@ -454,7 +462,7 @@
   const signature=JSON.stringify([isBrakk(),order,definitions.map(d=>[d.id,d.name,d.icon,d.range,d.ranged,d.interval,d.learned])]);
   if(signature===definitionStamp)return;definitionStamp=signature;buttons.clear();grid.replaceChildren();
   for(const def of arranged){
-   if(!def){const empty=node("span",undefined,"brakk-skill-empty");empty.setAttribute("aria-hidden","true");grid.append(empty);continue;}
+   if(!def)continue;
    const b=node("button",undefined,"trial-skill");b.type="button";b.id="trial-skill-"+def.id;b.dataset.skill=String(def.id);b.setAttribute("aria-label",def.name);
    const frame=node("span",undefined,"trial-art"),base=node("img",undefined,"trial-icon-base"),color=node("img",undefined,"trial-icon-color");
    base.src=color.src="/assets/"+(def.icon||art[def.id]+"-01.webp");base.alt=color.alt="";base.draggable=color.draggable=false;
@@ -462,9 +470,10 @@
    const label=node("span",def.name,"trial-label");frame.append(base,color);b.append(frame,label);grid.append(b);
    let timer=null,held=false,pressed=null;
    b.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse"&&!infoOpen)description(def,true);});
-   b.addEventListener("pointerdown",event=>{hideHover();held=false;const received=time(),stamp=event.timeStamp;pressed=Number.isFinite(stamp)&&Math.abs(stamp-received)<5000?stamp:received;clearTimeout(timer);if(!activeTiming())timer=setTimeout(()=>{held=true;description(def);},500);});
-   b.addEventListener("pointerup",()=>clearTimeout(timer));b.addEventListener("pointerleave",()=>{clearTimeout(timer);hideHover();});
+   b.addEventListener("pointerdown",event=>{hideHover();held=false;const received=time(),stamp=event.timeStamp;pressed=Number.isFinite(stamp)&&Math.abs(stamp-received)<5000?stamp:received;clearTimeout(timer);if(def.id===12&&state?.combat.skills.phase==="timing"&&state.combat.skills.selected===12){held=true;return tap(def,pressed);}if(!activeTiming())timer=setTimeout(()=>{held=true;description(def);},500);});
+   b.addEventListener("pointerup",()=>{clearTimeout(timer);});b.addEventListener("pointerleave",()=>{clearTimeout(timer);hideHover();});
    b.addEventListener("pointercancel",()=>{clearTimeout(timer);pressed=null;held=true;});
+   b.addEventListener("keydown",event=>{if([" ","Enter"].includes(event.key)&&def.id===12&&state?.combat.skills.phase==="timing"){event.preventDefault();if(!event.repeat){held=true;return tap(def,time());}}});
    b.addEventListener("contextmenu",event=>event.preventDefault());
    b.addEventListener("click",()=>{clearTimeout(timer);if(held){held=false;return;}const value=pressed;pressed=null;return tap(def,value);});
    buttons.set(def.id,{button:b,frame,def,label});
@@ -504,7 +513,9 @@
    return `${enemyName()} ${i.step===4?"charges":i.step===5?"fires":"uses"} ${i.name}${target}.`;
   }
   if(k.motion)return `Move ${unitName(k.motion.actor)}`;
+  if(k.phase==="aim"&&[12,13,14].includes(k.selected))return k.target?"Replace the selected piece.":k.selected===13?"Lift and replace a highlighted wounded hero, including yourself.":"Lift and replace a highlighted enemy.";
   if(k.phase==="aim")return k.target?"Replace the target on its original hex, facing the same way.":"Lift a target. Replace it on the same hex to aim. Tap the bow again to cancel.";
+  if(k.phase==="timing"&&[12,13,14].includes(k.selected))return k.selected===12?"Tap as each of the three golden rays reaches your caster. Three perfect taps give a critical hit.":k.selected===13?"Listen to two heartbeats. Tap MEND on the third.":"Tap CLOSE when both wide rings join and flash bright green.";
   if(k.phase==="timing")return k.ranged?shotElapsed()<0?"Follow the light back to your hero.":"Tap SHOOT as your ring turns bright green. One pass; no press means a miss.":isBrakk()?`Watch the board. Tap ${k.selected===10?"SLAM":"STRIKE"} when the green core reaches your target. Three cycles, then lowest power.`:"Watch the board. Tap the selected skill at the right moment.";
   if(k.phase==="breach")return "Breach: place Brakk on a white-blue endpoint and choose facing. Return to the original hex and facing to cancel.";
   if(k.phase==="leap")return k.steps?"Choose your second adjacent step, or tap Finish Trail.":"Trace your fire trail: move to one highlighted adjacent hex.";
@@ -513,11 +524,12 @@
   if(k.timingFault===1)return "Timing interrupted by a piece reading. Start again when the board is steady.";
   if(k.timingFault===2)return "Timing connection was unstable. Start the selected skill again.";
   if(k.shotMiss&&c.attacked)return "Shot missed. Move, turn or end your turn.";
+  if(k.timingFault===3&&[12,13,14].includes(k.effectSkill||k.selected))return "No tap: the spell had no effect. AP and cooldown were used.";
   if(k.timingFault===3&&isBrakk())return "Three cycles elapsed. Lowest-power hit applied. Move, turn or end your turn.";
   if(k.phase==="preview"&&isBrakk())return "Timing interrupted. Tap the skill to begin again when readings and connection are steady.";
   if(k.phase==="preview")return k.selected===5&&!k.target?"Choose a highlighted hero to heal.":"Preview shown on the board. Tap the selected skill again to start.";
   if(message||externalMessage)return message||externalMessage;
-  if(c.dungeon?.exploring&&k.phase==="none"&&!c.pending&&c.block==="none"){if(c.dungeon.canLeave)return c.dungeon.room===1?"The group is at the exit. Enter Sorteernis when ready.":"The group is at the exit. Finish this test when ready.";if(c.dungeon.canInvestigate)return "The cart is within reach.";return "Explore the room. When ready, gather your heroes at the green exit lights.";}
+  if(c.dungeon?.exploring&&k.phase==="none"&&!c.pending&&c.block==="none")return "";
   if(ownTurn()&&c.brakk?.fullWeightReady)return "Full Weight active: +20% raw damage on this turn's physical attack.";
   if(lastIntent&&time()-intentAt<2000)return lastIntent;
   if(c.units.find(u=>u.id===c.active)?.kind==="enemy")return unitName(c.active)+"'s turn. Follow the board lights.";
@@ -541,7 +553,7 @@
    const left=unit?unit.cooldowns[def.id-1]:0,ratio=Math.max(0,Math.min(1,1-left/def.interval));
    frame.style.setProperty("--reveal",ratio*360+"deg");
    const running=k.phase==="timing"&&k.actor===h?.id&&k.selected===def.id;
-   label.textContent=isBrakk()?(def.id===11?def.learned||c.talents?"":"LEVEL 2":running?def.ranged?"SHOOT":def.id===10?"SLAM":"STRIKE":""):def.name;
+   label.textContent=isBrakk()?(def.id===11?def.learned||c.talents?"":"LEVEL 2":running?def.ranged?"SHOOT":def.id===10?"SLAM":def.id===12?"TAP "+(k.sunRay||1)+" / 3":def.id===13?"MEND":def.id===14?"CLOSE":"STRIKE":""):def.name;
    button.setAttribute("aria-label",isBrakk()&&running?def.name+": "+label.textContent:def.name);
    button.classList.toggle("selected",k.actor===h?.id&&k.selected===def.id);
    button.classList.toggle("running",k.phase==="timing"&&k.actor===h?.id&&k.selected===def.id);
@@ -553,20 +565,23 @@
   root.classList.toggle("boss-announcing",!!k.intent);
   const bossMotion=k.motion&&c.units.find(u=>u.id===c.active)?.kind==="enemy";
   const pendingEnemy=c.pending&&c.units.find(u=>u.id===c.active)?.kind==="enemy";
-  const forced=k.motion?.talent===3,echo=c.talents?.echo,charge=c.dungeon?.charges.find(q=>q.actor===selectedEnemy)||c.dungeon?.charges[0];
+  const hiveWarning=c.hive?.warnings.find(q=>q.actor===selectedEnemy)||c.hive?.warnings[0];
+  const forced=k.motion?.talent===3,echo=c.talents?.echo,charge=(c.dungeon?.charges||state.sandbox?.charges||[]).find(q=>q.actor===selectedEnemy)||(c.dungeon?.charges||state.sandbox?.charges||[])[0];
   bossTitle.textContent=enemyName();
-  const icon=charge?"/assets/impact-guard-01.webp":echo?"/assets/aftershock-01.webp":forced?"/assets/upheaval-01.webp":k.intent&&art[k.intent.skill]?"/assets/"+art[k.intent.skill]+"-01.webp":"";
+  const icon=hiveWarning?(hiveWarning.kind==="tunnel-strike"?"/rpg/images/burrower-01.webp":"/rpg/images/acidweaver-01.webp"):charge?"/assets/impact-guard-01.webp":echo?"/assets/aftershock-01.webp":forced?"/assets/upheaval-01.webp":k.intent&&art[k.intent.skill]?"/assets/"+art[k.intent.skill]+"-01.webp":"";
   if(icon&&bossIcon.getAttribute("src")!==icon){bossIcon.setAttribute("src",icon);bossIcon.src=icon;}
-  bossIcon.hidden=!icon||icon===bossIconMissing;bossIcon.alt=charge?"Shield Bash":echo?"Aftershock":forced?"Upheaval":icon?k.intent.name:"";
-  bossBanner.hidden=(!k.intent&&!bossMotion&&!pendingEnemy&&!forced&&!echo&&!charge)||(isBrakk()&&!physicalBanner.hidden&&(pendingEnemy||bossMotion&&!forced));
-  if(charge&&!pendingEnemy&&!bossMotion&&!forced&&!echo){bossTitle.textContent=unitName(charge.actor);bossSkill.textContent="Shield Bash";bossCopy.textContent="Strikes the lit hexes next turn.";}
+  bossIcon.hidden=!icon||icon===bossIconMissing;bossIcon.alt=hiveWarning?(hiveWarning.kind==="tunnel-strike"?"Tunnel Strike":"Toxic Pool"):charge?"Shield Bash":echo?"Aftershock":forced?"Upheaval":icon?k.intent.name:"";
+  bossBanner.hidden=(!k.intent&&!bossMotion&&!pendingEnemy&&!forced&&!echo&&!charge&&!hiveWarning)||(isBrakk()&&!physicalBanner.hidden&&(pendingEnemy||bossMotion&&!forced));
+  if(hiveWarning&&!pendingEnemy&&!bossMotion&&!forced&&!echo&&!k.intent){bossTitle.textContent=unitName(hiveWarning.actor);bossSkill.textContent=hiveWarning.kind==="toxic-pool"?"Toxic Pool":"Tunnel Strike";bossCopy.textContent="The lit hexes are hit next turn.";}
+  else if(charge&&!pendingEnemy&&!bossMotion&&!forced&&!echo){bossTitle.textContent=unitName(charge.actor);bossSkill.textContent="Shield Bash";bossCopy.textContent="Strikes the lit hexes next turn.";}
   else if(echo){bossTitle.textContent=unitName(echo.actor);bossSkill.textContent="Aftershock";bossCopy.textContent="The original crack erupts. Hold positions.";}
   else if(forced){bossTitle.textContent=unitName(k.motion.caster);bossSkill.textContent="Upheaval";bossCopy.textContent=`Move ${unitName(k.motion.actor)}`;}
   else if(pendingEnemy){bossSkill.textContent=c.pending.kind==="turn"?"Turn":"Move";bossCopy.textContent=`Move ${unitName(c.active)}`;}
   else if(k.intent){const i=k.intent;bossSkill.textContent=i.name;
    bossCopy.textContent=i.step===4?"Charging — the marked beam fires next turn.":i.step===5?"Firing the marked beam.":i.step===1||i.step===2?`Move ${unitName(c.active)}`:i.target?`Target: ${unitName(i.target)}`:"Watch the marked area.";
   }else if(bossMotion){const m=k.motion;bossSkill.textContent=m.skill===7?"Lightstep":"Move / Turn";bossCopy.textContent=`Move ${unitName(m.actor)}`;}
-  prompt.textContent=textPrompt();
+  if(c.dungeon&&(pendingEnemy||bossMotion||k.intent&&[1,2].includes(k.intent.step)))bossBanner.hidden=true;
+  prompt.textContent=c.dungeon?(["aim","timing","preview","breach","leap"].includes(k.phase)?textPrompt():""):textPrompt();
  }
  function render(next,connected,busy,notice){
   const context=JSON.stringify([next.session.boot,next.session.generation,next.combat.revision,next.combat.skills?.units.map(u=>u.availability)]);

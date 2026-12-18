@@ -23,7 +23,7 @@ const base=process.argv[2],read=s=>JSON.parse(fs.readFileSync(base+s,"utf8"));
  const b=environment(read(".point"));await b.flush();await b.find("character-talents").emit("click");await b.find("talent-archetype-warrior").emit("click");await b.find("talent-node-breach").emit("click");
  assert.equal(b.find("talent-node-breach").getAttribute("data-state"),"available");
  const earnedBreach=environment(read(".breach-ready"));await earnedBreach.flush();assert.equal(earnedBreach.find("trial-skill-11").getAttribute("aria-disabled"),"false");
- await earnedBreach.find("character-talents").emit("click");await earnedBreach.find("talent-archetype-warrior").emit("click");assert.equal(earnedBreach.find("talent-node-breach").getAttribute("data-state"),"learned");assert.equal(earnedBreach.find("talent-points").textContent,"0 talent points");
+ await earnedBreach.find("character-talents").emit("click");await earnedBreach.find("talent-archetype-warrior").emit("click");assert.equal(earnedBreach.find("talent-node-breach").getAttribute("data-state"),"learned");assert.equal(earnedBreach.find("talent-points").textContent,"1 talent point");
  const p=environment(read(".practice"));await p.flush();await p.find("character-talents").emit("click");await p.find("talent-archetype-warrior").emit("click");
  assert(p.find("talent-points").textContent.includes("3"));assert.equal(p.find("talent-node-breach").getAttribute("data-state"),"learned");
  await p.find("talent-node-upheaval").emit("click");assert(!p.find("talent-learn").disabled);assert(p.find("talent-detail").textContent.includes("Keep it facing the same way"));

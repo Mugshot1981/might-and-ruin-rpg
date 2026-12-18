@@ -17,6 +17,7 @@ FakeSerial Serial;
 FakeWiFi WiFi;
 extern const uint8_t testCameraJs[] asm("_binary_phone_ui_camera_js_start")="test camera";
 extern const uint8_t testPregameJs[] asm("_binary_phone_ui_pregame_js_start")="test pregame";
+extern const uint8_t testWorldJs[] asm("_binary_phone_ui_world_layer_js_start")="test world layer";
 extern const uint8_t testAppJs[] asm("_binary_phone_ui_app_js_start")="test app";
 extern const uint8_t testTrialJs[] asm("_binary_phone_ui_trial_panel_js_start")="test trial js";
 extern const uint8_t testTalentsJs[] asm("_binary_phone_ui_talents_js_start")="test talents js";
@@ -56,7 +57,7 @@ TEST_BINARY(testAlegreyaBold,"phone_ui_assets_alegreya_bold_01_ttf_gz")
 float baseline[NUM_TEGELS][3]={};
 bool baselineGereed=true;
 static rpg::TileObservation tiles[NUM_TEGELS];
-static int ledCalls=0,audioCalls=0,skillAudioCalls=0;
+static int ledCalls=0,audioCalls=0,skillAudioCalls=0,skillPreparationCalls[15]={};
 extern "C" void esp_fill_random(void* destination,size_t length) {
   static uint8_t seed=1;auto* bytes=static_cast<uint8_t*>(destination);
   for(size_t i=0;i<length;++i)bytes[i]=seed++;
@@ -75,16 +76,27 @@ bool startLedTest(uint8_t tile,uint32_t) {++ledCalls;return tile>=1 && tile<=37;
 bool audioTestReady() {return true;}
 bool audioTestBusy() {return false;}
 bool startAudioTest() {++audioCalls;return true;}
-bool startSkillSound(uint8_t,uint8_t){++skillAudioCalls;return true;}
+bool startSkillSound(uint8_t skill,uint8_t quality){++skillAudioCalls;if(!quality&&skill<15)++skillPreparationCalls[skill];return true;}
 static bool lastAttackWasBreach=false,lastAttackWasFaultline=false;
 bool startAttackSound(bool faultline,uint8_t,uint8_t,bool breach){++skillAudioCalls;lastAttackWasFaultline=faultline;lastAttackWasBreach=breach;return true;}
 uint8_t loadAttackSounds(){return 6;}
 uint8_t attackSoundCount(){return 6;}
 void updateAttackAudio(){}
+static bool fakeNarrationAvailable=false;static uint32_t fakeNarrationStart=0;static uint8_t fakeNarrationCue=0;static uint32_t fakeNarrationFrames[4]={22050,22050,22050,22050};
+const AttackClip* narrationClip(uint8_t cue){static AttackClip clips[4];if(!fakeNarrationAvailable||cue<1||cue>4)return nullptr;clips[cue-1].frames=fakeNarrationFrames[cue-1];return &clips[cue-1];}
+const AttackClip* battleMusicClip(){return nullptr;}
+const AttackClip* insectClip(uint8_t){return nullptr;}
+bool startNarrationSound(uint8_t cue){if(!narrationClip(cue))return false;fakeNarrationCue=cue;fakeNarrationStart=millis();return true;}
+bool narrationSoundPlaying(){return fakeNarrationCue&&uint32_t(millis()-fakeNarrationStart)<fakeNarrationFrames[fakeNarrationCue-1]*1000/22050;}
+uint32_t narrationSoundPositionMs(){return fakeNarrationCue?std::min<uint32_t>(fakeNarrationFrames[fakeNarrationCue-1]*1000/22050,millis()-fakeNarrationStart):0;}
+void stopNarrationSound(){fakeNarrationCue=0;}
+bool startInsectAttackSound(uint8_t variant,uint8_t quality){return startAttackSound(false,variant,quality,false);}
+uint8_t lastInsectSound(){return 0;}
+void updateEffectSequences(){}
 static AudioVolumes fakeVolumes;
-static bool fakeAmbience=false;
+static bool fakeAmbience=false,fakeBattleMusic=false;
 const AttackClip* ambienceClip(){static AttackClip clip;return &clip;}
-void updateAmbiencePlayback(bool wanted){fakeAmbience=wanted;}
+void updateAmbiencePlayback(bool wanted,bool battle){fakeAmbience=wanted;fakeBattleMusic=battle;}
 bool audioAmbiencePlaying(){return fakeAmbience;}
 AudioVolumes audioVolumes(){return fakeVolumes;}
 bool setAudioVolumes(uint8_t bg,uint8_t fx,uint32_t revision){if(bg>100||fx>100||revision!=fakeVolumes.revision)return false;if(bg!=fakeVolumes.ambience||fx!=fakeVolumes.effects){fakeVolumes.ambience=bg;fakeVolumes.effects=fx;++fakeVolumes.revision;}return true;}

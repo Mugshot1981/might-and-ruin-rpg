@@ -32,6 +32,7 @@ int main(int argc,char** argv){
   }
   assert(field(sequence(),"stage")=="rest");
   assert(number(hero(),"hp")==number(hero(),"maxHp"));
+  if(wave==1){assert(number(growth(),"points")==2);auto root=action("talent-learn");root["talent"]="7";assert(call(HTTP_POST,"/api/combat/action",root,keys[0]).status==200);refresh();}
   assert(number(growth(),"points")==1);
   const auto hp=number(hero(),"hp"),xp=number(growth(),"xp");
   for(int n=0;n<10;++n){testClock()+=1000;refresh();assert(number(hero(),"hp")==hp&&number(growth(),"xp")==xp);}
@@ -49,7 +50,7 @@ int main(int argc,char** argv){
   const auto spawn=sequence();assert(field(spawn,"stage")=="place");
   put(number(spawn,"tile")-1,10,number(spawn,"facing"));refresh();
  }
- assert(number(growth(),"level")==7&&number(object(combat(),"talents"),"spent")==6);
+ assert(number(growth(),"level")==7&&number(object(combat(),"talents"),"spent")==7);
  assert(number(object(combat(),"inventory"),"gold")==18);save(".all-talents");
  assert(call(HTTP_POST,"/api/combat/action",action("finish-run"),keys[0]).status==200);refresh();
  assert(field(sequence(),"stage")=="complete"&&number(object(combat(),"inventory"),"gold")==18);save(".complete");

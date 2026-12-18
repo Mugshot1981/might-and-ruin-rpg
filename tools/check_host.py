@@ -43,7 +43,7 @@ def offline_assets():
     for name in ("room.js","ui.js","board.js","session.js","client-identity.js","combat.js","camera.js","pregame.js","app.js","board.css","style.css"):
         assert "phone-ui/"+name in ini and "/"+name in html,name
     print("Offline assets: image/font hashes, gzip decoding, embedded paths and local URLs passed",flush=True)
-    for name in ("trial-panel.js","trial-panel.css","talents.js","equipment.js"):
+    for name in ("trial-panel.js","world-layer.js","trial-panel.css","talents.js","equipment.js"):
         assert "phone-ui/"+name in ini and "/"+name in html,name
 
 def main():
@@ -68,26 +68,63 @@ def main():
         equipment_snapshot=Path(temporary)/"equipment.json"
         weapons_snapshot=Path(temporary)/"weapons.json"
         dungeon_snapshot=Path(temporary)/"dungeon.json"
+        audio_setup_snapshot=Path(temporary)/"audio_setup.json"
+        state_stream_snapshot=Path(temporary)/"state_stream"
+        narration_skip_snapshot=Path(temporary)/"narration_skip"
+        sandbox_snapshot=Path(temporary)/"sandbox"
+        sandbox_levels_snapshot=Path(temporary)/"sandbox_levels"
+        sandbox_weapons_snapshot=Path(temporary)/"sandbox_weapons"
+        venom_snapshot=Path(temporary)/"venom"
+        burrow_snapshot=Path(temporary)/"burrow"
         rules=["src/dungeon_definition.cpp","src/bord.cpp","src/room_definition.cpp","src/combat_profile.cpp","src/combat_rules.cpp","src/trial_skills.cpp","src/brakk_rules.cpp","src/equipment.cpp","src/loot.cpp"]
-        engine=[*rules,"src/dungeon_combat.cpp","src/dungeon_ai.cpp","src/piece_binding.cpp","src/combat_engine.cpp","src/combat_skills.cpp","src/brakk_skills.cpp","src/brakk_talents.cpp","src/boss_ai.cpp","src/combat_equipment.cpp","src/bow_attack.cpp"]
-        trial=[*engine,"src/dungeon_run.cpp","src/game_session.cpp","src/combat_trial.cpp"]
-        phone=[*trial,"src/dungeon_http.cpp","src/dungeon_feedback.cpp","src/phone_http.cpp","src/combat_http.cpp","src/skill_http.cpp","src/combat_feedback.cpp","src/trial_feedback.cpp","src/phone_service.cpp","src/quick_trial.cpp","src/sd_service.cpp","src/sd_http.cpp"]
+        engine=[*rules,"src/dungeon_combat.cpp","src/dungeon_ai.cpp","src/dawnweaver.cpp","src/piece_binding.cpp","src/combat_engine.cpp","src/combat_skills.cpp","src/brakk_skills.cpp","src/brakk_talents.cpp","src/boss_ai.cpp","src/combat_equipment.cpp","src/bow_attack.cpp","src/sandbox_engine.cpp","src/hive_combat.cpp","src/burrower_combat.cpp"]
+        trial=[*engine,"src/dungeon_run.cpp","src/dungeon_interaction.cpp","src/dungeon_narration.cpp","src/game_session.cpp","src/combat_trial.cpp","src/sandbox.cpp"]
+        phone=[*trial,"src/dungeon_http.cpp","src/dungeon_feedback.cpp","src/phone_http.cpp","src/combat_http.cpp","src/skill_http.cpp","src/combat_feedback.cpp","src/trial_feedback.cpp","src/phone_service.cpp","src/quick_trial.cpp","src/sd_service.cpp","src/sd_http.cpp","src/sandbox_http.cpp","src/hive_http.cpp"]
         sound=str(Path(temporary)/"audio_sound")
         run([compiler,"-std=c++11","-DPI=3.1415926535897932384626433832795","-Wall","-Wextra","-Werror","-Itest/support/audio","-Itest/support/web","-Itest/support","-Iinclude","src/audio_test.cpp","src/attack_audio.cpp","src/audio_mixer.cpp","src/sd_service.cpp","test/audio_sound_test.cpp","-o",sound])
         run([sound])
         attack_sound=str(Path(temporary)/"attack_audio")
         run([compiler,"-std=c++11","-DPI=3.1415926535897932384626433832795","-Wall","-Wextra","-Werror","-Itest/support/audio","-Itest/support/web","-Itest/support","-Iinclude","src/audio_test.cpp","src/attack_audio.cpp","src/audio_mixer.cpp","src/sd_service.cpp","test/attack_audio_test.cpp","-o",attack_sound])
         run([attack_sound])
+        dungeon_sound=str(Path(temporary)/"dungeon_audio")
+        run([compiler,"-std=c++11","-DPI=3.1415926535897932384626433832795","-Wall","-Wextra","-Werror","-Itest/support/audio","-Itest/support/web","-Itest/support","-Iinclude","src/audio_test.cpp","src/attack_audio.cpp","src/audio_mixer.cpp","src/sd_service.cpp","test/dungeon_audio_test.cpp","-o",dungeon_sound])
+        run([dungeon_sound])
+        dawn_sound=str(Path(temporary)/"dawnweaver_audio")
+        run([compiler,"-std=c++11","-DPI=3.1415926535897932384626433832795","-Wall","-Wextra","-Werror","-Itest/support/audio","-Itest/support/web","-Itest/support","-Iinclude","src/audio_test.cpp","src/attack_audio.cpp","src/audio_mixer.cpp","src/sd_service.cpp","test/dawnweaver_audio_test.cpp","-o",dawn_sound])
+        run([dawn_sound])
         mixer=str(Path(temporary)/"audio_mixer")
         run([compiler,"-std=c++11","-DPI=3.1415926535897932384626433832795","-Wall","-Wextra","-Werror","-Iinclude","src/audio_mixer.cpp","test/audio_mixer_test.cpp","-o",mixer])
         run([mixer])
         for name,sources in [
+            ("sorting_room",[*trial,"test/sorting_room_test.cpp"]),
+            ("sorting_food",[*trial,"test/sorting_food_test.cpp"]),
+            ("dawnweaver",[*engine,"src/brakk_feedback.cpp","test/dawnweaver_test.cpp"]),
+            ("dawn_timing",[*engine,"src/brakk_feedback.cpp","test/dawn_timing_test.cpp"]),
             ("dungeon_geometry",[*rules,"test/dungeon_geometry_test.cpp"]),
             ("dungeon_flow",[*engine,"test/dungeon_flow_test.cpp"]),
             ("dungeon_enemy",[*engine,"test/dungeon_enemy_test.cpp"]),
+            ("dungeon_actions",[*engine,"src/brakk_feedback.cpp","test/dungeon_actions_test.cpp"]),
             ("dungeon_run",[*trial,"test/dungeon_run_test.cpp"]),
             ("dungeon_feedback",[*trial,"src/combat_feedback.cpp","src/trial_feedback.cpp","src/dungeon_feedback.cpp","test/dungeon_feedback_test.cpp"]),
+            ("sorting_http",[*phone,"test/sorting_http_test.cpp"]),
+            ("dawnweaver_http",[*phone,"test/dawnweaver_http_test.cpp"]),
             ("dungeon_http",[*phone,"test/dungeon_http_test.cpp"]),
+            ("state_stream_http",[*phone,"test/state_stream_http_test.cpp"]),
+            ("narration_skip_http",[*phone,"test/narration_skip_http_test.cpp"]),
+            ("sandbox",[*trial,"test/sandbox_test.cpp"]),
+            ("sandbox_parity",[*trial,"test/sandbox_parity_test.cpp"]),
+            ("sandbox_http",[*phone,"test/sandbox_http_test.cpp"]),
+            ("sandbox_levels_http",[*phone,"test/sandbox_levels_http_test.cpp"]),
+            ("sandbox_level_effects",[*trial,"test/sandbox_level_effects_test.cpp"]),
+            ("sandbox_weapons_http",[*phone,"test/sandbox_weapons_http_test.cpp"]),
+            ("venomweaver_http",[*phone,"test/venomweaver_http_test.cpp"]),
+            ("hive_combat",[*trial,"test/hive_combat_test.cpp"]),
+            ("burrower",[*trial,"test/burrower_test.cpp"]),
+            ("burrower_http",[*phone,"test/burrower_http_test.cpp"]),
+            ("dungeon_context",[*trial,"test/dungeon_context_test.cpp"]),
+            ("dungeon_narration",[*trial,"test/dungeon_narration_test.cpp"]),
+            ("dungeon_narration_http",[*phone,"test/dungeon_narration_http_test.cpp"]),
+            ("dungeon_world_http",[*phone,"test/dungeon_world_http_test.cpp"]),
             ("dungeon_acceptance",[*phone,"test/dungeon_acceptance_test.cpp"]),
             ("dungeon_edge",[*trial,"test/dungeon_edge_test.cpp"]),
             ("physical_core",["src/physical_core.cpp","test/physical_core_test.cpp"]),
@@ -151,10 +188,22 @@ def main():
         ]:
             if "src/trial_feedback.cpp" in sources:sources=[*sources,"src/brakk_feedback.cpp"]
             binary=str(Path(temporary)/name)
-            web_support=["-Itest/support/web"] if name in {"dungeon_acceptance","dungeon_http","phone_session","combat_http","solo_board_api","sd_service","sd_http","party_http","lobby_http","boss_http","quick_http","brakk_http","brakk_progression_http","brakk_test_lab_http","brakk_skill_bar_http","brakk_range_http","brakk_xp_http","talent_http","grind_http","enemy_instruction_http","equipment_http","weapons_http","potion_engine","bow_attack","audio_http"} else []
+            web_support=["-Itest/support/web"] if name in {"burrower_http","sandbox_levels_http","sandbox_weapons_http","venomweaver_http","sandbox_http","narration_skip_http","state_stream_http","sorting_http","dawnweaver_http","dungeon_narration_http","dungeon_world_http","dungeon_acceptance","dungeon_http","phone_session","combat_http","solo_board_api","sd_service","sd_http","party_http","lobby_http","boss_http","quick_http","brakk_http","brakk_progression_http","brakk_test_lab_http","brakk_skill_bar_http","brakk_range_http","brakk_xp_http","talent_http","grind_http","enemy_instruction_http","equipment_http","weapons_http","potion_engine","bow_attack","audio_http"} else []
             run([compiler,"-std=c++11","-DPI=3.1415926535897932384626433832795","-Wall","-Wextra","-Werror",*web_support,"-Itest/support","-Iinclude",*sources,"-o",binary])
             extra=[str(equipment_snapshot)] if name=="equipment_http" else [str(range_snapshot)] if name=="brakk_range_http" else [str(bar_snapshot)] if name=="brakk_skill_bar_http" else [str(lab_snapshot)] if name=="brakk_test_lab_http" else [str(brakk_snapshot)] if name in {"brakk_http","brakk_progression_http"} else [str(Path(temporary)/"quick.json")] if name=="quick_http" else [str(boss_snapshot)] if name=="boss_http" else [str(Path(temporary)/"lobby.json")] if name=="lobby_http" else [str(api_snapshot)] if name=="phone_session" else [str(combat_snapshot)] if name=="combat_http" else [str(solo_snapshot)] if name=="solo_board_api" else []
+            if name=="audio_http":extra=[str(audio_setup_snapshot)]
+            if name=="state_stream_http":extra=[str(state_stream_snapshot)]
+            if name=="narration_skip_http":extra=[str(narration_skip_snapshot)]
+            if name=="sandbox_http":extra=[str(sandbox_snapshot)]
+            if name=="sandbox_levels_http":extra=[str(sandbox_levels_snapshot)]
+            if name=="sandbox_weapons_http":extra=[str(sandbox_weapons_snapshot)]
+            if name=="venomweaver_http":extra=[str(venom_snapshot)]
+            if name=="burrower_http":extra=[str(burrow_snapshot)]
+            if name=="sorting_http":extra=[str(dungeon_snapshot)+"-sorting"]
+            if name=="dawnweaver_http":extra=[str(dungeon_snapshot)+"-dawn"]
             if name=="dungeon_http":extra=[str(dungeon_snapshot)]
+            if name=="dungeon_narration_http":extra=[str(dungeon_snapshot)+"-narration"]
+            if name=="dungeon_world_http":extra=[str(dungeon_snapshot)+"-world"]
             if name=="dungeon_acceptance":extra=[str(dungeon_snapshot)+"-acceptance"]
             if name=="weapons_http":extra=[str(weapons_snapshot)]
             if name=="brakk_xp_http":extra=[str(xp_snapshot)]
@@ -187,10 +236,11 @@ def main():
         run([node,"--check","phone-ui/combat.js"])
         run([node,"--check","phone-ui/room.js"])
         run([node,"--check","phone-ui/ui.js"])
-        for name in ("camera.js","pregame.js","trial-panel.js","talents.js","equipment.js","quick-trial.js","app.js"):
+        for name in ("camera.js","pregame.js","trial-panel.js","world-layer.js","talents.js","equipment.js","quick-trial.js","app.js"):
             run([node,"--check","phone-ui/"+name])
         run([node,"test/session_ui_test.js","--api-state",str(api_snapshot),str(Path(temporary)/"lobby.json")])
         run([node,"test/combat_ui_test.js",str(combat_snapshot)])
+        run([node,"test/disconnect_ui_test.js"])
         run([node,"test/trial_panel_test.js",str(boss_snapshot)])
         run([node,"test/brakk_test_lab_ui_test.js",str(lab_snapshot)])
         run([node,"test/brakk_skill_bar_test.js",str(bar_snapshot)])
@@ -203,12 +253,24 @@ def main():
         run([node,"test/loot_ui_test.js",str(equipment_snapshot)])
         run([node,"test/weapons_ui_test.js",str(weapons_snapshot)])
         run([node,"test/dungeon_ui_test.js",str(dungeon_snapshot)])
+        run([node,"test/sorting_ui_test.js",str(dungeon_snapshot)+"-sorting"])
+        run([node,"test/dawnweaver_ui_test.js",str(dungeon_snapshot)+"-dawn"])
+        run([node,"test/dawn_timing_ui_test.js",str(dungeon_snapshot)+"-dawn"])
+        run([node,"test/dungeon_narration_ui_test.js",str(dungeon_snapshot)+"-narration"])
         run([node,"test/short_move_ui_test.js",str(grind_snapshot)])
         run([node,"test/brakk_level_switch_test.js",str(brakk_snapshot)])
         run([node,"test/brakk_progression_ui_test.js",str(brakk_snapshot)])
         run([node,"test/brakk_panel_test.js",str(brakk_snapshot)])
         run([node,"test/brakk_layout_test.js",str(brakk_snapshot),str(boss_snapshot)])
         run([node,"test/audio_ui_test.js",str(brakk_snapshot)])
+        run([node,"test/volume_setup_ui_test.js",str(audio_setup_snapshot)])
+        run([node,"test/state_stream_ui_test.js",str(state_stream_snapshot)])
+        run([node,"test/narration_skip_ui_test.js",str(narration_skip_snapshot)])
+        run([node,"test/sandbox_ui_test.js",str(sandbox_snapshot)])
+        run([node,"test/sandbox_levels_ui_test.js",str(sandbox_levels_snapshot)])
+        run([node,"test/sandbox_weapons_ui_test.js",str(sandbox_weapons_snapshot)])
+        run([node,"test/venomweaver_ui_test.js",str(venom_snapshot)])
+        run([node,"test/burrower_ui_test.js",str(burrow_snapshot)])
         run([node,"test/quick_trial_ui_test.js",str(Path(temporary)/"quick.json")])
         run([node,"test/room_ui_test.js",str(combat_snapshot),str(solo_snapshot)])
         solo=json.loads(solo_snapshot.read_text())

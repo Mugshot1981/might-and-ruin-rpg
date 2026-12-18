@@ -1,14 +1,13 @@
 #include "combat_engine.h"
 #include "brakk_rules.h"
 namespace rpg {
-void CombatEngine::advanceDungeonWorker(){
- if(dungeon_.exploring)return;
+bool CombatEngine::advanceDungeonWorker(){
+ if(dungeon_.exploring)return true;
  const auto actor=state_.active;auto& runtime=dungeon_.mobs[actor-1];
- if(!runtime.called){runtime.called=true;dungeon_.calls|=uint16_t(1)<<(actor-1);bump();completeEnemyActivation();return;}
- uint8_t target=0;for(const auto& u:state_.units)if(u.id&&u.hp&&u.team==CombatTeam::Party&&combatDirection(map_,state_.units[actor-1].tile,u.tile)>=0){target=u.id;break;}
- if(!target||state_.attacked){completeEnemyActivation();return;}
- if(attackDamage(actor,target)){damage(actor,target);return;}
- const auto& u=state_.units[actor-1];state_.pending.actor=actor;state_.pending.kind=CombatAction::Turn;state_.pending.to=u.tile;state_.pending.facing=combatDirection(map_,u.tile,state_.units[target-1].tile);state_.pending.cost=1;setBlock(CombatBlock::Moving,actor);bump();
+ if(runtime.courier)return !runtime.courierFight;
+ if(!runtime.called){runtime.called=true;dungeon_.calls|=uint16_t(1)<<(actor-1);bump();completeEnemyActivation();return true;}
+ // Once the alarm is spent, reuse the normal certain movement/turn/attack path.
+ return false;
 }
 bool CombatEngine::advanceDungeonGuardian(){
  if(dungeon_.exploring)return true;

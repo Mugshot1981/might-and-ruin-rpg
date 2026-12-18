@@ -9,11 +9,15 @@ CombatError CombatEngine::setSkillOrder(uint8_t controller,uint8_t actor,const u
   const auto& unit=state_.units[actor-1];
   if(!unit.id||unit.team!=CombatTeam::Party)return CombatError::Invalid;
   if(!controller||unit.controller!=controller)return CombatError::NotOwner;
-  if(state_.phase==CombatPhase::Playing&&state_.active!=actor)return CombatError::NotActive;
+  if(state_.phase==CombatPhase::Playing&&state_.active!=actor&&!sandboxEditable())return CombatError::NotActive;
   if(skillBusy()||state_.pending.active()||state_.block!=CombatBlock::None||state_.recovery)return CombatError::Blocked;
+  if(!earnedTalents())for(int n=0;n<6;++n)if(order[n]>11)return CombatError::Invalid;
   auto profile=state_.brakk;bool changed=false;
+  if(earnedTalents()){const auto& saved=characters_[unit.characterId-1];profile.level=state_.sandbox?65:saved.level;profile.selectedTalents=saved.talents;profile.customTalents=true;}
   for(int i=0;i<6;++i){changed|=profile.order[i]!=order[i];profile.order[i]=order[i];}
   if(!profile.valid())return CombatError::Invalid;
+  if(earnedTalents()){int filled=0;for(int n=0;n<6;++n)filled+=order[n]!=0;if(filled!=6)return CombatError::Invalid;}
+  if(earnedTalents()){auto& saved=characters_[unit.characterId-1].order;for(int n=0;n<6;++n){changed|=saved[n]!=order[n];saved[n]=order[n];}}
   if(changed){state_.brakk=profile;bump();}
   return CombatError::Ok;
 }
@@ -21,7 +25,8 @@ const char* CombatEngine::brakkSkillReason(uint8_t actor,Skill skill) const {
   if(!weaponRules(state_.ruleset)||actor<1||actor>COMBAT_MAX_UNITS||!brakkSkillAllowed(skill))return "unavailable";
   const auto& u=state_.units[actor-1];const auto& k=state_.skills;const auto id=static_cast<uint8_t>(skill);
   if(!u.id||u.team!=CombatTeam::Party)return "unavailable";
-  if(skill==Skill::Breach&&!(talentsFor(actor)&talentBit(Talent::Breach)))return state_.brakk.progression?"not-learned":"level-2";
+  if(dawnSkill(skill)&&!earnedTalents())return "unavailable";
+  if(!skillLearned(actor,skill))return "not-learned";
   if(state_.phase!=CombatPhase::Playing)return "not-playing";
   if(state_.active!=actor)return "not-your-turn";
   if(state_.block==CombatBlock::Sensors)return "uncertain-reading";
@@ -39,13 +44,17 @@ const char* CombatEngine::brakkSkillReason(uint8_t actor,Skill skill) const {
     if(breachLandings(actor))return "";
     return breachLandings(actor,false)?"uncertain-path":"no-landing";
   }
+  if(dawnSkill(skill)){
+    if(skill==Skill::MendingLight&&state_.ruleset==CombatRuleset::Dungeon&&dungeon_.exploring)return "combat-only";
+    return dawnArea(actor,skill,true)?"":"no-spell-target";
+  }
   if(!u.stats.damage)return "no-weapon";
   if(skill==Skill::Sword&&rangedAttack(actor))return bowTargets(actor)?"":"no-bow-target";
   const auto area=skill==Skill::Sword?skillRay(map_,u.tile,u.facing,1):skillRay(map_,u.tile,u.facing,3);
   if(!certainSkillPath(area))return "uncertain-path";
-  for(const auto& enemy:state_.units)if(enemy.id&&enemy.hp&&enemy.team!=u.team&&(area&(uint64_t(1)<<enemy.tile)))return "";
+  for(const auto& enemy:state_.units)if(combatPresent(enemy)&&enemy.team!=u.team&&(area&(uint64_t(1)<<enemy.tile)))return "";
   if(skill==Skill::Sword)for(const auto& enemy:state_.units)
-    if(enemy.id&&enemy.hp&&enemy.team!=u.team&&combatDirection(map_,u.tile,enemy.tile)>=0)return "face-enemy";
+    if(combatPresent(enemy)&&enemy.team!=u.team&&combatDirection(map_,u.tile,enemy.tile)>=0)return "face-enemy";
   return skill==Skill::Sword?"no-target":"no-line-target";
 }
 uint64_t CombatEngine::breachPath(uint8_t actor,int destination,bool requireFresh) const {
@@ -86,12 +95,13 @@ SkillRange CombatEngine::rangeView() const {
      (k.effect.sequence&&uint32_t(now_-k.effect.started)<1000))return SkillRange();
   const auto& u=state_.units[v.actor-1];
   if(!u.hp||u.tile!=v.origin||u.facing!=v.facing||!certainTile(u.tile))return SkillRange();
-  if(v.skill==Skill::Breach)v.area=breachLandings(v.actor);
+  if(dawnSkill(v.skill)){v.area=dawnArea(v.actor,v.skill);v.targets=dawnArea(v.actor,v.skill,true);}
+  else if(v.skill==Skill::Breach)v.area=breachLandings(v.actor);
   else if(v.skill==Skill::Sword&&rangedAttack(v.actor)){v.area=bowArea(v.actor);v.targets=bowTargets(v.actor);}
   else{
     int at=u.tile;const int reach=v.skill==Skill::Sword?1:3;
     for(int step=0;step<reach;++step){at=skillStep(map_,at,u.facing);if(at<0||!(map_.allowed&(uint64_t(1)<<at))||!certainTile(at))break;v.area|=uint64_t(1)<<at;}
-    for(const auto& enemy:state_.units)if(enemy.id&&enemy.hp&&enemy.team!=u.team&&(v.area&(uint64_t(1)<<enemy.tile)))v.targets|=uint64_t(1)<<enemy.tile;
+    for(const auto& enemy:state_.units)if(combatPresent(enemy)&&enemy.team!=u.team&&(v.area&(uint64_t(1)<<enemy.tile)))v.targets|=uint64_t(1)<<enemy.tile;
   }
   return v;
 }
@@ -130,7 +140,9 @@ CombatError CombatEngine::beginBrakkSkill(uint8_t actor,Skill skill){
   auto& k=state_.skills;const auto& unit=state_.units[actor-1];const auto id=static_cast<uint8_t>(skill);
   if(!k.enabled||(skillDefinition(skill).offensive&&state_.attacked)||skillRemaining(k.turns[actor-1],k.ready[actor-1][id]))return CombatError::NoAttack;
   if(skill==Skill::Breach&&!(talentsFor(actor)&talentBit(Talent::Breach)))return CombatError::NoAttack;
+  if(dawnSkill(skill))return beginDawnSkill(actor,skill);
   SkillRun run;run.skill=skill;run.actor=actor;run.phase=SkillPhase::Timing;run.origin=unit.tile;
+  const auto* weapon=basicWeapon(actor);run.weaponItem=weapon?weapon->id:0;run.weaponDamage=unit.stats.damage;
   run.facing=unit.facing;run.starts=now_+650;
   if(skill==Skill::Sword&&rangedAttack(actor)){
     run.phase=SkillPhase::Aim;run.ranged=true;run.starts=0;run.area=bowTargets(actor);
@@ -141,7 +153,7 @@ CombatError CombatEngine::beginBrakkSkill(uint8_t actor,Skill skill){
     if(!run.area)return CombatError::NoAttack;
   }else if(skill==Skill::Sword){
     const int tile=skillStep(map_,unit.tile,unit.facing);
-    for(const auto& target:state_.units)if(target.id&&target.hp&&target.team!=unit.team&&target.tile==tile&&attackDamage(actor,target.id)){
+    for(const auto& target:state_.units)if(combatPresent(target)&&target.team!=unit.team&&target.tile==tile&&attackDamage(actor,target.id)){
       run.target=target.id;run.area=uint64_t(1)<<tile;break;
     }
     if(!run.target)return CombatError::NoAttack;
@@ -150,7 +162,7 @@ CombatError CombatEngine::beginBrakkSkill(uint8_t actor,Skill skill){
   }else{
     run.area=skillRay(map_,unit.tile,unit.facing,3);
     bool target=false;
-    for(const auto& enemy:state_.units)if(enemy.id&&enemy.hp&&enemy.team!=unit.team&&(run.area&(uint64_t(1)<<enemy.tile)))target=true;
+    for(const auto& enemy:state_.units)if(combatPresent(enemy)&&enemy.team!=unit.team&&(run.area&(uint64_t(1)<<enemy.tile)))target=true;
     if(!target)return CombatError::NoAttack;
   }
   if(!certainSkillPath(run.area))return CombatError::NotReady;
@@ -163,14 +175,14 @@ void CombatEngine::resolveBrakkSkill(const SkillRun& run,int32_t elapsed){
   const bool expired=elapsed>=static_cast<int32_t>(brakkTimingDuration(run.skill));
   if(expired)state_.skills.timingFault=3;
   int bestError=1200;
-  for(auto& target:state_.units)if(target.id&&target.hp&&target.team!=actor.team&&(run.area&(uint64_t(1)<<target.tile))){
+  for(auto& target:state_.units)if(combatPresent(target)&&target.team!=actor.team&&(run.area&(uint64_t(1)<<target.tile))){
     const int error=expired?1200:run.skill==Skill::Sword?
       swirlError(skillDirection(map_,actor.tile,target.tile),run.facing,elapsed):
       faultlineError(uint8_t(skillDistance(map_,actor.tile,target.tile)-1),elapsed);
     const bool rear=run.skill==Skill::Sword&&facingDefense(map_,target.tile,target.facing,actor.tile)==Defense::Vulnerable;
     const auto quality=executionQuality(error);
     const bool direct=run.skill==Skill::Sword;
-    const auto amount=rpgDamage(actor.stats.damage,executionPermille(error),target.stats.armor,rear,fullWeight,direct&&directFracture(actor.id,target.id),direct&&directGuard(target.id));
+    const auto amount=rpgDamage(run.weaponDamage,executionPermille(error),target.stats.armor,rear,fullWeight,direct&&directFracture(actor.id,target.id),direct&&directGuard(target.id));
     skillDamage(actor.id,target.id,amount,quality==4,direct);
     if(run.skill==Skill::Faultline&&target.hp&&quality>=3){
       if(talents&talentBit(Talent::Fracture)){auto& mark=state_.skills.talents.fractures[target.id-1];mark.owner=actor.id;mark.until=state_.skills.turns[actor.id-1]+1;}

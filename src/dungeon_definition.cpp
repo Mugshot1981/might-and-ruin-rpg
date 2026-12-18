@@ -10,14 +10,14 @@ void route(DungeonRoomDefinition& room,int index,std::initializer_list<uint8_t> 
 struct Rooms {
  DungeonRoomDefinition values[2];
  Rooms(){
-  auto& a=values[0];a.name="Karpoort";
+  auto& a=values[0];a.name="Cart Gate";
   for(int r=-2;r<=2;++r)for(int q=(-2>-r-2?-2:-r-2);q<=(2<-r+2?2:-r+2);++q)add(a,q,r);
-  a.blocked=labels(a,{10,11});a.walkable=a.floor&~a.blocked;a.gather=labels(a,{3,7,12,16});a.exit=a.tile(3);
+  a.blocked=labels(a,{10,11});a.walkable=a.floor&~a.blocked;a.gather=labels(a,{3});a.exit=a.tile(3);
   const uint8_t heroesA[]={17,18,19,13},workersA[]={5,6,7};for(int n=0;n<4;++n)a.heroes[n]=a.tile(heroesA[n]);for(int n=0;n<3;++n)a.workers[n]=a.tile(workersA[n]);
   route(a,0,{5,4,1},{2,9,2});route(a,1,{6,2},{2,6});route(a,2,{7,3,7,12},{3,2,3,11});a.valid=a.count==19;
-  auto& b=values[1];b.name="Sorteernis";
+  auto& b=values[1];b.name="Sorting Alcove";
   for(int r=-2;r<=2;++r)for(int q=r==-2?-1:-2;q<=(r==2?1:2);++q)add(b,q,r);
-  b.blocked=labels(b,{6,8,11,13});b.walkable=b.floor&~b.blocked;b.gather=labels(b,{1,2,3,4});b.exit=b.tile(2);
+  b.blocked=labels(b,{6,8,11,13});b.walkable=b.floor&~b.blocked;b.gather=labels(b,{2});b.exit=b.tile(2);
   for(int n=0;n<4;++n)b.heroes[n]=b.tile(20+n);
   b.workers[0]=b.tile(5);b.workers[1]=b.tile(9);b.guardians[0]=b.tile(7);b.guardians[1]=b.tile(2);b.guardians[2]=b.tile(3);
   route(b,0,{5,1,2,1},{6,6,6,6});route(b,1,{9,4,3,4},{8,8,8,8});b.valid=b.count==23;
@@ -26,7 +26,7 @@ struct Rooms {
 }
 const DungeonRoomDefinition& dungeonRoom(uint8_t index){static const Rooms rooms;static const DungeonRoomDefinition empty;return index<2?rooms.values[index]:empty;}
 DungeonPopulation dungeonPopulation(uint8_t room,uint8_t heroes){DungeonPopulation out;if(room>1||heroes<1||heroes>4)return out;static const uint8_t w[2][4]={{1,1,2,3},{1,1,2,2}},g[2][4]={{0,0,0,0},{1,2,2,3}};out.valid=true;out.workers=w[room][heroes-1];out.guardians=g[room][heroes-1];return out;}
-CombatGeometry dungeonGeometry(const DungeonRoomDefinition& room){auto g=trialGeometry();g.allowed=room.walkable;return g;}
+CombatGeometry dungeonGeometry(const DungeonRoomDefinition& room){auto g=trialGeometry();g.allowed=room.walkable;g.effectFloor=room.floor;return g;}
 bool dungeonVisible(const DungeonRoomDefinition& room,int origin,int facing,int target){
  if(!room.valid||facing<0||facing>5||origin<0||origin>=TILE_COUNT||target<0||target>=TILE_COUNT||origin==target)return false;
  const auto g=dungeonGeometry(room);const int distance=combatDistance(g,origin,target);if(distance<1||distance>3||!combatLine(g,origin,target,3))return false;
